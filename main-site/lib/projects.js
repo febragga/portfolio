@@ -173,7 +173,7 @@ export const projects = [
     title: 'Edifício Solaris',
     image: '/img/arquitetura/05_EdConstrução/unnamed.jpg',
     thumbnail: '/img/arquitetura/05_EdConstrução/unnamed.jpg',
-    category: 'coorporativo',
+    category: 'corporativo',
     projectType: 'projeto acadêmico',
     location: 'são paulo - sp',
     year: 2025,
@@ -209,7 +209,7 @@ export const projects = [
     year: 2026,
     status: 'projeto',
     description: 'Projeto realizado para portfólio, de uma casa de campo localizada às margens de um lago, com grandes janelas e integração com a natureza.',
-    content: 'Projeto idelizado com desenhos à mão, modelado inicialmente no rhino, para idelização do espaço, com os terrenos e o lago traçados geoespacialmente pelo QGIS, e com os renders interiores feitos no 3DS Max, junto ao Corona Renderer, com os renders pós-editados no photoshop. Tempo de projeto: 2 semanas.',
+    content: 'Projeto idealizado com desenhos à mão, modelado inicialmente no rhino, para idealização do espaço, com os terrenos e o lago traçados geoespacialmente pelo QGIS, e com os renders interiores feitos no 3DS Max, junto ao Corona Renderer, com os renders pós-editados no photoshop. Tempo de projeto: 2 semanas.',
     gallery: [
       {
         id: 'pdf-01',
@@ -557,7 +557,7 @@ export const projects = [
     year: 2026,
     status: 'concluído',
     description: 'Projeto desenvolvido para a disciplina de Planejamento Urbano e Projeto da Paisagem.',
-    content: 'Minha participação no processo concentrou-se no desenvolvimento das platas e cortes e do TensoGen, um script em Python para Grasshopper que gera tensoestruturas para serem inseridas no parque. O corte foi desenhado no CAD a partir do perfil do terreno obtido com dados LiDAR e, posteriormente, recebeu pós-edição no Photoshop. Além das tensoesctructuras, o projeto contava com a consolidação de caminhos pré-existentes (caminhos do desejo), e também a elaboração de espelhos d\'águas e tobogãs de concreto como forma alternativa da rampa.',
+    content: 'Minha participação no processo concentrou-se no desenvolvimento das plantas e cortes e do TensoGen, um script em Python para Grasshopper que gera tensoestruturas para serem inseridas no parque. O corte foi desenhado no CAD a partir do perfil do terreno obtido com dados LiDAR e, posteriormente, recebeu pós-edição no Photoshop. Além das tensoestruturas, o projeto contava com a consolidação de caminhos pré-existentes (caminhos do desejo), e também a elaboração de espelhos d\'águas e tobogãs de concreto como forma alternativa da rampa.',
     gallery: [
       {
         id: 'img-01',
@@ -595,12 +595,39 @@ export const projects = [
 export const getCategories = () => [...new Set(projects.map(p => p.category))].sort()
 export const getProjectTypes = () => [...new Set(projects.map(p => p.projectType))].sort()
 export const getLocations = () => [...new Set(projects.map(p => p.location))].filter(l => l && l !== '-').sort()
-export const getYears = () => [...new Set(projects.map(p => p.year))].sort((a, b) => b - a)
+export const getYears = () => [...new Set(projects.map(p => p.year))]
+  .filter((year) => Number.isFinite(Number(year)))
+  .sort((a, b) => Number(b) - Number(a))
 export const getStatus = () => [...new Set(projects.map(p => p.status))]
 
+export const normalizeText = (value) => String(value ?? '')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+
+export const isMeaningfulValue = (value) => {
+  const normalized = String(value ?? '').trim()
+  return Boolean(normalized) && !['-', '–', '—'].includes(normalized)
+}
+
+export const getProjectYearLabel = (year) => (
+  isMeaningfulValue(year) ? String(year) : 'Acervo'
+)
+
+export const getProjectSearchString = (project) => normalizeText([
+  project.title,
+  project.slug,
+  project.projectType,
+  project.category,
+  isMeaningfulValue(project.location) ? project.location : '',
+  isMeaningfulValue(project.year) ? project.year : '',
+  project.status,
+].join(' '))
+
 export const formatLabel = (value) => {
-  if (!value || value === '-') return 'Sem localização'
-  return value.charAt(0).toUpperCase() + value.slice(1)
+  if (!isMeaningfulValue(value)) return 'Sem localização'
+  const text = String(value).trim()
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 // Buscar projeto por slug

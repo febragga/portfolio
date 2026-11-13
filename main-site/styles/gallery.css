@@ -31,9 +31,27 @@ body.media-locked {
 .atlas-gallery__stage {
   position: relative;
   min-height: 420px;
+  scroll-margin-top: calc(var(--header-height) + 1.5rem);
   background: var(--color-bg-raised);
   border: 1px solid var(--color-line);
   overflow: hidden;
+}
+
+.atlas-gallery__progress {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+
+.atlas-gallery__progress-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transition: transform 280ms var(--ease-out);
 }
 
 .atlas-media {
@@ -91,7 +109,7 @@ body.media-locked {
   align-items: center;
   gap: 0.7rem;
   padding-inline: 1rem;
-  background: rgba(8, 13, 22, 0.84);
+  background: rgba(12, 13, 14, 0.86);
   border: 1px solid var(--color-line-strong);
   color: var(--color-ink);
   font-family: var(--font-technical);
@@ -196,6 +214,7 @@ body.media-locked {
 .atlas-lightbox__footer button:hover {
   background: var(--color-blue);
   border-color: var(--color-blue);
+  color: var(--color-accent-ink);
 }
 
 .atlas-gallery__index {
@@ -414,7 +433,7 @@ body.media-locked {
   display: flex;
   align-items: center;
   padding-inline: 0.85rem;
-  background: rgba(8, 13, 22, 0.9);
+  background: rgba(12, 13, 14, 0.92);
   border: 1px solid rgba(237, 242, 251, 0.24);
   color: var(--color-ink);
   font-family: var(--font-technical);

@@ -1,9 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import Link from 'next/link'
-import Image from 'next/image'
+import { Drawer } from 'vaul'
+import NumberFlow from '@number-flow/react'
+import ArchSelect from '@/components/arch-select'
+import ProjectPreview from '@/components/project-preview'
 import {
   projects,
   getCategories,
@@ -12,6 +14,8 @@ import {
   getYears,
   getStatus,
   formatLabel,
+  normalizeText,
+  getProjectSearchString,
 } from '@/lib/projects'
 import '@/styles/projetos.css'
 
@@ -23,6 +27,13 @@ const FILTER_SECTIONS = [
   { key: 'location', label: 'Local', getOptions: getLocations },
 ]
 
+const SORT_OPTIONS = [
+  { value: 'featured', label: 'Curadoria' },
+  { value: 'newest', label: 'Mais recentes' },
+  { value: 'oldest', label: 'Mais antigos' },
+  { value: 'az', label: 'A–Z' },
+]
+
 const emptyFilters = {
   projectType: null,
   category: null,
@@ -31,16 +42,16 @@ const emptyFilters = {
   status: null,
 }
 
-const normalizeText = (value) => String(value ?? '')
-  .normalize('NFD')
-  .replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase()
+const getCardFormat = (project, index, totalCount) => {
+  const isDrawing = project.category === 'desenhos' || project.category === 'paisagismo'
+  if (totalCount === 1) return isDrawing ? 'drawing' : 'wide'
 
-const getCardFormat = (project, index) => {
-  if (project.category === 'desenhos' || project.category === 'paisagismo') return 'drawing'
-  if ([0, 5, 9].includes(index)) return 'wide'
-  if ([2, 7].includes(index)) return 'tall'
-  return 'standard'
+  const slot = index % 6
+  if (slot === 0) return isDrawing ? 'drawing-wide' : 'wide'
+  if (slot === 1) return isDrawing ? 'drawing-compact' : 'compact'
+  if (slot === 2) return isDrawing ? 'drawing-tall' : 'tall'
+  if (slot === 3) return isDrawing ? 'drawing-feature' : 'feature'
+  return isDrawing ? 'drawing' : 'standard'
 }
 
 export default function Projetos() {
@@ -50,25 +61,6 @@ export default function Projetos() {
   const [view, setView] = useState('grid')
   const [filtersOpen, setFiltersOpen] = useState(false)
   const activeArchiveTransition = useRef(null)
-  const filterTriggerRef = useRef(null)
-  const filterCloseRef = useRef(null)
-
-  useEffect(() => {
-    if (!filtersOpen) return undefined
-    const filterTrigger = filterTriggerRef.current
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setFiltersOpen(false)
-    }
-    document.body.classList.add('filters-locked')
-    window.addEventListener('keydown', closeOnEscape)
-    const focusFrame = window.requestAnimationFrame(() => filterCloseRef.current?.focus())
-    return () => {
-      window.cancelAnimationFrame(focusFrame)
-      document.body.classList.remove('filters-locked')
-      window.removeEventListener('keydown', closeOnEscape)
-      filterTrigger?.focus()
-    }
-  }, [filtersOpen])
 
   const filteredProjects = useMemo(() => {
     const normalizedQuery = normalizeText(query.trim())
@@ -79,23 +71,24 @@ export default function Projetos() {
       if (filters.year && project.year !== filters.year) return false
       if (filters.status && project.status !== filters.status) return false
       if (normalizedQuery) {
-        const haystack = normalizeText([
-          project.title,
-          project.category,
-          project.projectType,
-          project.location,
-          project.year,
-        ].join(' '))
-        if (!haystack.includes(normalizedQuery)) return false
+        if (!getProjectSearchString(project).includes(normalizedQuery)) return false
       }
       return true
     })
 
     if (sort === 'newest') {
-      return [...result].sort((a, b) => Number(b.year) - Number(a.year))
+      return [...result].sort((a, b) => {
+        const ya = Number.isFinite(Number(a.year)) ? Number(a.year) : -Infinity
+        const yb = Number.isFinite(Number(b.year)) ? Number(b.year) : -Infinity
+        return yb - ya
+      })
     }
     if (sort === 'oldest') {
-      return [...result].sort((a, b) => Number(a.year) - Number(b.year))
+      return [...result].sort((a, b) => {
+        const ya = Number.isFinite(Number(a.year)) ? Number(a.year) : Infinity
+        const yb = Number.isFinite(Number(b.year)) ? Number(b.year) : Infinity
+        return ya - yb
+      })
     }
     if (sort === 'az') {
       return [...result].sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'))
@@ -103,9 +96,9 @@ export default function Projetos() {
     return result
   }, [filters, query, sort])
 
-  const activeFilters = FILTER_SECTIONS.flatMap(({ key }) => {
+  const activeFilters = FILTER_SECTIONS.flatMap(({ key, label }) => {
     const value = filters[key]
-    return value ? [{ key, value }] : []
+    return value ? [{ key, label, value }] : []
   })
   const hasActiveFilters = activeFilters.length > 0 || query.trim().length > 0
 
@@ -145,6 +138,39 @@ export default function Projetos() {
     })
   }
 
+  const filterPanelContent = (
+    <>
+      <div className="archive-filters__body">
+        {FILTER_SECTIONS.map(({ key, label, getOptions }) => (
+          <section className="archive-filter" key={key}>
+            <h2 className="technical-label">{label}</h2>
+            <div className="archive-filter__options">
+              {getOptions().map((option) => {
+                const active = filters[key] === option
+                return (
+                  <button
+                    type="button"
+                    key={String(option)}
+                    className="archive-filter__option"
+                    aria-pressed={active}
+                    onClick={() => handleFilterChange(key, option)}
+                  >
+                    <span>{key === 'year' ? option : formatLabel(option)}</span>
+                    <span aria-hidden="true">{active ? '×' : '+'}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      {hasActiveFilters && (
+        <button type="button" className="archive-clear" onClick={clearFilters}>Limpar seleção</button>
+      )}
+    </>
+  )
+
   return (
     <main id="conteudo" className="archive-page">
       <header className="archive-hero site-grid grid-12">
@@ -164,47 +190,36 @@ export default function Projetos() {
       <div className="archive-shell site-grid">
         <aside
           id="archive-filters"
-          className={`archive-filters ${filtersOpen ? 'is-open' : ''}`}
+          className="archive-filters"
           aria-label="Filtros de projetos"
-          role={filtersOpen ? 'dialog' : undefined}
-          aria-modal={filtersOpen ? 'true' : undefined}
         >
-          <div className="archive-filters__mobile-head">
-            <span className="technical-label">Filtros</span>
-            <button ref={filterCloseRef} type="button" className="archive-icon-button" onClick={() => setFiltersOpen(false)} aria-label="Fechar filtros">×</button>
-          </div>
-
-          <div className="archive-filters__body">
-            {FILTER_SECTIONS.map(({ key, label, getOptions }) => (
-              <section className="archive-filter" key={key}>
-                <h2 className="technical-label">{label}</h2>
-                <div className="archive-filter__options">
-                  {getOptions().map((option) => {
-                    const active = filters[key] === option
-                    return (
-                      <button
-                        type="button"
-                        key={String(option)}
-                        className="archive-filter__option"
-                        aria-pressed={active}
-                        onClick={() => handleFilterChange(key, option)}
-                      >
-                        <span>{key === 'year' ? option : formatLabel(option)}</span>
-                        <span aria-hidden="true">{active ? '×' : '+'}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </section>
-            ))}
-          </div>
-
-          {hasActiveFilters && (
-            <button type="button" className="archive-clear" onClick={clearFilters}>Limpar seleção</button>
-          )}
+          {filterPanelContent}
         </aside>
 
-        {filtersOpen && <button className="archive-backdrop" type="button" aria-label="Fechar filtros" onClick={() => setFiltersOpen(false)} />}
+        <Drawer.Root open={filtersOpen} onOpenChange={setFiltersOpen}>
+          <Drawer.Portal>
+            <Drawer.Overlay className="vaul-overlay" />
+            <Drawer.Content className="vaul-content" aria-label="Filtros de projetos">
+              <div className="vaul-handle-wrap">
+                <span className="vaul-handle" aria-hidden="true" />
+              </div>
+              <div className="vaul-header">
+                <Drawer.Title className="technical-label">Filtros do arquivo</Drawer.Title>
+                <button
+                  type="button"
+                  className="archive-icon-button"
+                  onClick={() => setFiltersOpen(false)}
+                  aria-label="Fechar filtros"
+                >
+                  ×
+                </button>
+              </div>
+              <div className="vaul-body">
+                {filterPanelContent}
+              </div>
+            </Drawer.Content>
+          </Drawer.Portal>
+        </Drawer.Root>
 
         <div className="archive-content">
           <div className="archive-toolbar">
@@ -217,19 +232,30 @@ export default function Projetos() {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Nome, tipo ou local"
                 />
-                <span aria-hidden="true">⌕</span>
+                {query.length > 0 ? (
+                  <button
+                    type="button"
+                    className="archive-search__clear"
+                    onClick={() => setQuery('')}
+                    aria-label="Limpar busca"
+                  >
+                    ×
+                  </button>
+                ) : (
+                  <span aria-hidden="true">⌕</span>
+                )}
               </span>
             </label>
 
-            <label className="archive-sort">
-              <span className="technical-label">Ordenar</span>
-              <select value={sort} onChange={(event) => reorganizeArchive(() => setSort(event.target.value))}>
-                <option value="featured">Curadoria</option>
-                <option value="newest">Mais recentes</option>
-                <option value="oldest">Mais antigos</option>
-                <option value="az">A—Z</option>
-              </select>
-            </label>
+            <div className="archive-sort">
+              <span id="archive-sort-label" className="technical-label">Ordenar</span>
+              <ArchSelect
+                value={sort}
+                onValueChange={(nextSort) => reorganizeArchive(() => setSort(nextSort))}
+                options={SORT_OPTIONS}
+                labelId="archive-sort-label"
+              />
+            </div>
 
             <div className="archive-view" role="group" aria-label="Modo de visualização">
               <button type="button" aria-pressed={view === 'grid'} onClick={() => reorganizeArchive(() => setView('grid'))}>Grid</button>
@@ -237,7 +263,6 @@ export default function Projetos() {
             </div>
 
             <button
-              ref={filterTriggerRef}
               type="button"
               className="archive-filter-trigger"
               aria-controls="archive-filters"
@@ -250,51 +275,65 @@ export default function Projetos() {
 
           <div className="archive-results-head">
             <p className="technical-label" aria-live="polite">
-              {String(filteredProjects.length).padStart(2, '0')} resultado{filteredProjects.length === 1 ? '' : 's'}
+              <NumberFlow
+                value={filteredProjects.length}
+                format={{ minimumIntegerDigits: 2 }}
+              />{' '}
+              resultado{filteredProjects.length === 1 ? '' : 's'}
             </p>
             <div className="section-rule" />
           </div>
 
-          {activeFilters.length > 0 && (
+          {hasActiveFilters && (
             <div className="archive-active-filters" aria-label="Filtros ativos">
-              {activeFilters.map(({ key, value }) => (
-                <button type="button" key={`${key}-${value}`} onClick={() => handleFilterChange(key, value)}>
-                  {key === 'year' ? value : formatLabel(value)} <span aria-hidden="true">×</span>
+              {activeFilters.map(({ key, label, value }) => (
+                <button
+                  type="button"
+                  key={`${key}-${value}`}
+                  onClick={() => handleFilterChange(key, value)}
+                  aria-label={`Remover filtro ${label}: ${key === 'year' ? value : formatLabel(value)}`}
+                >
+                  <span className="archive-active-filters__key">{label}:</span>{' '}
+                  <span>{key === 'year' ? value : formatLabel(value)}</span>{' '}
+                  <span className="archive-active-filters__x" aria-hidden="true">×</span>
                 </button>
               ))}
+              {query.trim().length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label={`Limpar busca ${query.trim()}`}
+                >
+                  <span className="archive-active-filters__key">Busca:</span>{' '}
+                  <span>&ldquo;{query.trim()}&rdquo;</span>{' '}
+                  <span className="archive-active-filters__x" aria-hidden="true">×</span>
+                </button>
+              )}
+              {(activeFilters.length > 1 || (activeFilters.length >= 1 && query.trim().length > 0)) && (
+                <button
+                  type="button"
+                  className="archive-active-filters__reset"
+                  onClick={clearFilters}
+                >
+                  Limpar tudo
+                </button>
+              )}
             </div>
           )}
 
           <div className={`archive-projects archive-projects--${view}`}>
             {filteredProjects.map((project, index) => (
-              <Link
-                href={`/projetos/${project.slug}`}
-                className={`archive-card archive-card--${getCardFormat(project, index)}`}
+              <ProjectPreview
                 key={project.slug}
+                project={project}
+                variant="archive"
+                className={`archive-card archive-card--${getCardFormat(project, index, filteredProjects.length)}`}
                 style={{ viewTransitionName: `archive-${project.slug}` }}
-              >
-                <div className="archive-card__media">
-                  <Image
-                    src={project.thumbnail}
-                    alt=""
-                    fill
-                    loading="lazy"
-                    quality={76}
-                    sizes={view === 'list'
-                      ? '(max-width: 820px) 1px, 18vw'
-                      : '(max-width: 820px) 100vw, 42vw'}
-                  />
-                </div>
-                <div className="archive-card__info">
-                  <span className="archive-card__number technical-label">{String(project.id).padStart(2, '0')}</span>
-                  <h2>{project.title}</h2>
-                  <div className="archive-card__meta technical-label">
-                    <span>{formatLabel(project.projectType)}</span>
-                    <span>{formatLabel(project.category)}</span>
-                  </div>
-                  <span className="archive-card__year technical-label">{project.year}</span>
-                </div>
-              </Link>
+                imageQuality={76}
+                imageSizes={view === 'list'
+                  ? '(max-width: 820px) 1px, 18vw'
+                  : '(max-width: 820px) 100vw, 42vw'}
+              />
             ))}
           </div>
 

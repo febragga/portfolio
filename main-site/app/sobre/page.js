@@ -73,24 +73,38 @@ export default function Sobre() {
         </header>
 
         <div className="trajectory-list">
-          {trajectory.map((item, index) => (
-            <article className={`trajectory-entry grid-12 ${!item.image ? 'trajectory-entry--textual' : ''}`} key={item.year}>
-              <div className="trajectory-entry__year">
-                <span>{item.year}</span>
-                <small className="technical-label">{String(index + 1).padStart(2, '0')} / 03</small>
-              </div>
-              {item.image && (
-                <figure className="trajectory-entry__visual">
-                  <img src={item.image} alt={item.title} style={{ objectFit: item.fit, width: item.logoWidth, height: 'auto' }} loading="lazy" decoding="async" />
-                </figure>
-              )}
-              <div className="trajectory-entry__copy">
-                <span className="technical-label technical-label--blue">{item.subtitle}</span>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </div>
-            </article>
-          ))}
+          {trajectory.map((item, index) => {
+            const hasVisual = Boolean(item.image)
+            return (
+              <article
+                className={`trajectory-entry grid-12 ${hasVisual ? 'trajectory-entry--media' : 'trajectory-entry--textual'}`}
+                key={item.year}
+              >
+                <div className="trajectory-entry__year">
+                  <span>{item.year}</span>
+                  <small className="technical-label">
+                    {String(index + 1).padStart(2, '0')} / {String(trajectory.length).padStart(2, '0')}
+                  </small>
+                </div>
+                {hasVisual && (
+                  <figure className="trajectory-entry__visual">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      style={{ objectFit: item.fit, maxWidth: item.logoWidth }}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </figure>
+                )}
+                <div className="trajectory-entry__copy">
+                  <span className="technical-label technical-label--blue">{item.subtitle}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </section>
 

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { projects } from '@/lib/projects'
+import { projects, isMeaningfulValue } from '@/lib/projects'
 import ProjetoDetailClient from './projeto-detail-client'
 import { absoluteUrl, serializeJsonLd, site, titled } from '@/lib/site'
 import '@/styles/projeto-detalhes.css'
@@ -40,7 +40,7 @@ export default async function ProjetoDetail({ params }) {
   const currentIndex = projects.findIndex((item) => item.slug === slug)
   const previousProject = currentIndex > 0 ? projects[currentIndex - 1] : null
   const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex + 1] : null
-  const meaningful = (value) => value && !['-', '–', '—'].includes(String(value).trim())
+  const meaningful = isMeaningfulValue
   const projectUrl = absoluteUrl(`/projetos/${project.slug}`)
   const structuredData = {
     '@context': 'https://schema.org',

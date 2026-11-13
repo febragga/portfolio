@@ -45,7 +45,7 @@ export default function TechnicalField() {
 
         context.beginPath()
         context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2)
-        context.fillStyle = 'rgba(91, 136, 255, .38)'
+        context.fillStyle = 'rgba(181, 218, 242, 0.24)'
         context.fill()
 
         particles.slice(index + 1).forEach((next) => {
@@ -54,7 +54,7 @@ export default function TechnicalField() {
             context.beginPath()
             context.moveTo(particle.x, particle.y)
             context.lineTo(next.x, next.y)
-            context.strokeStyle = `rgba(45, 108, 255, ${0.12 * (1 - distance / 150)})`
+            context.strokeStyle = `rgba(137, 200, 250, ${0.09 * (1 - distance / 150)})`
             context.lineWidth = 0.5
             context.stroke()
           }

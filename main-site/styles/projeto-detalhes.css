@@ -247,7 +247,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(8, 13, 22, 0.92), rgba(8, 13, 22, 0.02) 70%);
+  background: linear-gradient(to top, rgba(12, 13, 14, 0.92), rgba(12, 13, 14, 0.04) 70%);
 }
 
 .case-pagination__item span,
@@ -352,8 +352,9 @@
   }
 
   .case-title-block h1 {
-    font-size: clamp(4rem, 20vw, 7rem);
-    line-height: 0.84;
+    font-size: clamp(3.1rem, 14vw, 5.5rem);
+    line-height: 0.88;
+    overflow-wrap: break-word;
   }
 
   .case-meta {

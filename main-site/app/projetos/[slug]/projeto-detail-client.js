@@ -4,12 +4,9 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import ProjectGallery from '@/components/projectgallery'
-import { formatLabel } from '@/lib/projects'
-
-const isMeaningful = (value) => {
-  const normalized = String(value ?? '').trim()
-  return normalized && !['-', '–', '—'].includes(normalized)
-}
+import ProjectMetadata from '@/components/project-metadata'
+import EditorialSection from '@/components/editorial-section'
+import { formatLabel, getProjectYearLabel, isMeaningfulValue } from '@/lib/projects'
 
 function PortfolioImage({ src, alt = '', quality, sizes, priority = false }) {
   return <Image src={src} alt={alt} fill priority={priority} loading={priority ? 'eager' : 'lazy'} quality={quality} sizes={sizes} />
@@ -28,11 +25,12 @@ export default function ProjetoDetailClient({ project, previousProject, nextProj
   const [atlasSection, setAtlasSection] = useState({ section: '01', label: 'Abertura' })
   const editorialType = getEditorialType(project)
   const metadata = [
-    ['Ano', project.year],
-    ['Local', project.location],
+    ['Natureza', formatLabel(project.projectType)],
     ['Tipologia', formatLabel(project.category)],
+    ['Ano', getProjectYearLabel(project.year)],
+    ['Local', project.location],
     ['Status', formatLabel(project.status)],
-  ].filter(([, value]) => isMeaningful(value) && value !== 'Sem localização')
+  ].filter(([, value]) => isMeaningfulValue(value) && value !== 'Sem localização')
 
   useEffect(() => {
     const sections = [...document.querySelectorAll('[data-atlas-section]')]
@@ -75,14 +73,7 @@ export default function ProjetoDetailClient({ project, previousProject, nextProj
             <span className="technical-label technical-label--blue">{formatLabel(project.projectType)}</span>
             <h1>{project.title}</h1>
           </div>
-          <dl className="case-meta">
-            {metadata.map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{label === 'Local' ? String(value).toUpperCase() : value}</dd>
-              </div>
-            ))}
-          </dl>
+          <ProjectMetadata items={metadata} />
         </div>
       </header>
 
@@ -103,7 +94,7 @@ export default function ProjetoDetailClient({ project, previousProject, nextProj
       </figure>
 
       <div className="case-body site-grid">
-        <section className="case-intro grid-12" aria-labelledby="case-concept-title" data-atlas-section="02" data-atlas-label="Contexto">
+        <EditorialSection className="case-intro grid-12" aria-labelledby="case-concept-title" data-atlas-section="02" data-atlas-label="Contexto">
           <div className="case-intro__label">
             <span className="technical-label section-index">02 · Contexto</span>
           </div>
@@ -113,7 +104,7 @@ export default function ProjetoDetailClient({ project, previousProject, nextProj
           <div className="case-intro__text">
             <p>{project.content}</p>
           </div>
-        </section>
+        </EditorialSection>
 
         <ProjectGallery
           gallery={project.gallery}
@@ -128,7 +119,7 @@ export default function ProjetoDetailClient({ project, previousProject, nextProj
             <PortfolioImage src={previousProject.thumbnail} quality={80} sizes="(max-width: 820px) 100vw, 42vw" />
             <span className="technical-label">← Projeto anterior · {String(previousProject.id).padStart(2, '0')}</span>
             <strong>{previousProject.title}</strong>
-            <small className="technical-label">{formatLabel(previousProject.category)} · {isMeaningful(previousProject.year) ? previousProject.year : formatLabel(previousProject.projectType)}</small>
+            <small className="technical-label">{formatLabel(previousProject.category)} · {getProjectYearLabel(previousProject.year)}</small>
           </Link>
         ) : <span />}
 
@@ -137,7 +128,7 @@ export default function ProjetoDetailClient({ project, previousProject, nextProj
             <PortfolioImage src={nextProject.thumbnail} quality={82} sizes="(max-width: 820px) 100vw, 58vw" />
             <span className="technical-label">{String(nextProject.id).padStart(2, '0')} · Próximo projeto →</span>
             <strong>{nextProject.title}</strong>
-            <small className="technical-label">{formatLabel(nextProject.category)} · {isMeaningful(nextProject.year) ? nextProject.year : formatLabel(nextProject.projectType)}</small>
+            <small className="technical-label">{formatLabel(nextProject.category)} · {getProjectYearLabel(nextProject.year)}</small>
           </Link>
         ) : <span />}
       </nav>

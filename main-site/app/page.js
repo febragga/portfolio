@@ -2,6 +2,9 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { projects, formatLabel } from '@/lib/projects'
 import TechnicalField from '@/components/technical-field'
+import CopyAction from '@/components/copy-action'
+import ProjectPreview from '@/components/project-preview'
+import EditorialSection from '@/components/editorial-section'
 import { pageMetadata } from '@/lib/site'
 import '@/styles/home.css'
 
@@ -83,32 +86,14 @@ export default function HomePage() {
 
         <div className="selected-grid">
           {selectedProjects.slice(1).map((project, index) => (
-            <Link
-              href={`/projetos/${project.slug}`}
-              className={`selected-project selected-project--${index + 1}`}
-              data-slug={project.slug}
+            <ProjectPreview
               key={project.slug}
-            >
-              <div className="selected-project__media">
-                <Image
-                  src={project.thumbnail}
-                  alt=""
-                  fill
-                  loading="lazy"
-                  quality={82}
-                  sizes="(max-width: 820px) 100vw, 62vw"
-                />
-                <span className="selected-project__open" aria-hidden="true">↗</span>
-              </div>
-              <div className="selected-project__caption">
-                <span className="selected-project__index technical-label">{String(index + 2).padStart(2, '0')}</span>
-                <h3>{project.title}</h3>
-                <div className="selected-project__meta technical-label">
-                  <span>{formatLabel(project.category)}</span>
-                  <span>{project.year}</span>
-                </div>
-              </div>
-            </Link>
+              project={project}
+              variant="selected"
+              indexLabel={String(index + 2).padStart(2, '0')}
+              className={`selected-project selected-project--${index + 1}`}
+              imageSizes="(max-width: 820px) 100vw, 62vw"
+            />
           ))}
         </div>
 
@@ -122,7 +107,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-about site-grid grid-12" aria-labelledby="home-about-title">
+      <EditorialSection className="home-about site-grid grid-12" aria-labelledby="home-about-title">
         <div className="home-about__label">
           <span className="technical-label section-index">02 · Autor</span>
         </div>
@@ -133,17 +118,24 @@ export default function HomePage() {
           </p>
           <Link href="/sobre" className="text-link">Conhecer a trajetória</Link>
         </div>
-      </section>
+      </EditorialSection>
 
-      <section className="home-contact site-grid grid-12" aria-labelledby="home-contact-title">
+      <EditorialSection className="home-contact site-grid grid-12" aria-labelledby="home-contact-title">
         <span className="technical-label section-index home-contact__label">03 · Contato</span>
         <div className="home-contact__copy">
           <h2 id="home-contact-title">Projetos, colaborações e conversas.</h2>
-          <a href="mailto:contato@fernandobragaportfolio.com.br" className="home-contact__email">
-            contato@fernandobragaportfolio.com.br
-          </a>
+          <div className="copy-inline-group">
+            <a href="mailto:contato@fernandobragaportfolio.com.br" className="home-contact__email">
+              contato@fernandobragaportfolio.com.br
+            </a>
+            <CopyAction
+              value="contato@fernandobragaportfolio.com.br"
+              label="Copiar e-mail"
+              toastTitle="E-mail copiado"
+            />
+          </div>
         </div>
-      </section>
+      </EditorialSection>
     </main>
   )
 }

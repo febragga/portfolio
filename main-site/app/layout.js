@@ -1,6 +1,23 @@
+import { Geist, Geist_Mono } from 'next/font/google'
 import '@/styles/globals.css'
+import '@/styles/ui-system.css'
 import SiteHeader from '@/components/site-header'
+import UiProviders from '@/components/ui-providers'
 import { serializeJsonLd, site } from '@/lib/site'
+
+const geistSans = Geist({
+  subsets: ['latin'],
+  weight: ['200', '300', '400', '500', '600'],
+  variable: '--font-geist',
+  display: 'swap',
+})
+
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-geist-mono',
+  display: 'swap',
+})
 
 export const metadata = {
   metadataBase: new URL(site.url),
@@ -54,7 +71,7 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#080d16',
+  themeColor: '#0C0D0E',
   colorScheme: 'dark',
 }
 
@@ -84,39 +101,41 @@ const structuredData = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
         <a className="skip-link" href="#conteudo">Ir para o conteúdo</a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
-        <SiteHeader />
-        {children}
-        <footer className="site-footer">
-          <div className="site-grid grid-12 site-footer__grid">
-            <div className="site-footer__brand">
-              <img
-                src="/assinatura.svg"
-                alt="Fernando Braga"
-                className="site-footer__signature"
-                loading="lazy"
-              />
-              <span className="technical-label">Arquitetura · Urbanismo · Visualização</span>
-            </div>
+        <UiProviders>
+          <SiteHeader />
+          {children}
+          <footer className="site-footer">
+            <div className="site-grid grid-12 site-footer__grid">
+              <div className="site-footer__brand">
+                <img
+                  src="/assinatura.svg"
+                  alt="Fernando Braga"
+                  className="site-footer__signature"
+                  loading="lazy"
+                />
+                <span className="technical-label">Arquitetura · Urbanismo · Visualização</span>
+              </div>
 
-            <div className="site-footer__meta technical-label">
-              <span>Uberlândia — MG</span>
-              <span>São Paulo — SP</span>
-              <span>© {new Date().getFullYear()}</span>
-            </div>
+              <div className="site-footer__meta technical-label">
+                <span>Uberlândia — MG</span>
+                <span>São Paulo — SP</span>
+                <span>© {new Date().getFullYear()}</span>
+              </div>
 
-            <div className="site-footer__links">
-              <a className="site-footer__link" href="mailto:contato@fernandobragaportfolio.com.br">E-mail</a>
-              <a className="site-footer__link" href="https://www.instagram.com/inf_bragga" target="_blank" rel="noreferrer">Instagram</a>
+              <div className="site-footer__links">
+                <a className="site-footer__link" href="mailto:contato@fernandobragaportfolio.com.br">E-mail</a>
+                <a className="site-footer__link" href="https://www.instagram.com/inf_bragga" target="_blank" rel="noreferrer">Instagram</a>
+              </div>
             </div>
-          </div>
-        </footer>
+          </footer>
+        </UiProviders>
       </body>
     </html>
   )

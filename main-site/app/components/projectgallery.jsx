@@ -2,6 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { AnimatePresence, motion } from 'framer-motion'
+import NumberFlow from '@number-flow/react'
+import { toast } from 'sonner'
+import ArchTooltip from '@/components/arch-tooltip'
+import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion'
 import '@/styles/gallery.css'
 
 const mediaLabel = {
@@ -347,10 +352,14 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
     try {
       await navigator.clipboard.writeText(url.toString())
       setCopied(true)
+      toast.success('Link da prancha copiado', {
+        description: currentItem?.title || undefined,
+      })
       window.clearTimeout(copyTimerRef.current)
       copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800)
     } catch {
       setCopied(false)
+      toast.error('Não foi possível copiar o link')
     }
   }
 
@@ -476,11 +485,24 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
         onTouchEnd={handleTouchEnd}
         aria-label={`Visualizador: ${currentItem.title}`}
       >
-        <div
-          key={currentItem.id || currentItem.src}
-          className={`atlas-media atlas-media--${currentItem.type} ${technicalPresentation ? 'atlas-media--technical' : ''}`}
-        >
-          {renderMedia(currentItem)}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={currentItem.id || currentItem.src}
+            className={`atlas-media atlas-media--${currentItem.type} ${technicalPresentation ? 'atlas-media--technical' : ''}`}
+            initial={{ opacity: 0.35, transform: 'scale(0.994)' }}
+            animate={{ opacity: 1, transform: 'scale(1)' }}
+            exit={{ opacity: 0.25 }}
+            transition={{ duration: MOTION_DURATION.menu, ease: MOTION_EASE }}
+          >
+            {renderMedia(currentItem)}
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="atlas-gallery__progress" aria-hidden="true">
+          <span
+            className="atlas-gallery__progress-bar"
+            style={{ transform: `scaleX(${(currentIndex + 1) / gallery.length})` }}
+          />
         </div>
 
         {currentItem.type === 'image' && (
@@ -514,10 +536,14 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
           </button>
           <div className="atlas-gallery__navigation">
             <span className="atlas-gallery__counter technical-label">
-              {String(currentIndex + 1).padStart(2, '0')} / {String(gallery.length).padStart(2, '0')}
+              <NumberFlow value={currentIndex + 1} format={{ minimumIntegerDigits: 2 }} /> / {String(gallery.length).padStart(2, '0')}
             </span>
-            <button type="button" onClick={previous} aria-label="Item anterior">←</button>
-            <button type="button" onClick={next} aria-label="Próximo item">→</button>
+            <ArchTooltip label="Item anterior (←)">
+              <button type="button" onClick={previous} aria-label="Item anterior">←</button>
+            </ArchTooltip>
+            <ArchTooltip label="Próximo item (→)">
+              <button type="button" onClick={next} aria-label="Próximo item">→</button>
+            </ArchTooltip>
           </div>
         </div>
       </div>
@@ -581,10 +607,12 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
           <footer className="atlas-lightbox__footer">
             {technicalPresentation ? (
               <button type="button" className="atlas-drawing-reset" onClick={resetDrawingView} disabled={drawingView.scale === 1}>
-                {String(currentIndex + 1).padStart(2, '0')} / {String(gallery.length).padStart(2, '0')} · {Math.round(drawingView.scale * 100)}% — Reset
+                {String(currentIndex + 1).padStart(2, '0')} / {String(gallery.length).padStart(2, '0')} · <NumberFlow value={Math.round(drawingView.scale * 100)} suffix="%" /> — Reset
               </button>
             ) : (
-              <span className="technical-label">{String(currentIndex + 1).padStart(2, '0')} / {String(gallery.length).padStart(2, '0')}</span>
+              <span className="technical-label">
+                <NumberFlow value={currentIndex + 1} format={{ minimumIntegerDigits: 2 }} /> / {String(gallery.length).padStart(2, '0')}
+              </span>
             )}
             <div>
               <button type="button" onClick={previous} aria-label="Item anterior">←</button>

@@ -1,4 +1,5 @@
 import '@/styles/contato.css'
+import CopyAction from '@/components/copy-action'
 import { pageMetadata } from '@/lib/site'
 
 export const metadata = pageMetadata({
@@ -8,10 +9,35 @@ export const metadata = pageMetadata({
 })
 
 const contactLinks = [
-  { index: '01', label: 'E-mail', value: 'contato@fernandobragaportfolio.com.br', href: 'mailto:contato@fernandobragaportfolio.com.br' },
-  { index: '02', label: 'Telefone', value: '(11) 91774-4243', href: 'tel:+5511917744243' },
-  { index: '03', label: 'Instagram', value: '@inf_bragga', href: 'https://www.instagram.com/inf_bragga' },
-  { index: '04', label: 'LinkedIn', value: '/in/fe-braga-arq', href: 'https://www.linkedin.com/in/fe-braga-arq' },
+  {
+    index: '01',
+    label: 'E-mail',
+    value: 'contato@fernandobragaportfolio.com.br',
+    href: 'mailto:contato@fernandobragaportfolio.com.br',
+    copyLabel: 'Copiar e-mail',
+    toastTitle: 'E-mail copiado',
+    isEmail: true,
+  },
+  {
+    index: '02',
+    label: 'Telefone',
+    value: '(11) 91774-4243',
+    href: 'tel:+5511917744243',
+    copyLabel: 'Copiar telefone',
+    toastTitle: 'Telefone copiado',
+  },
+  {
+    index: '03',
+    label: 'Instagram',
+    value: '@inf_bragga',
+    href: 'https://www.instagram.com/inf_bragga',
+  },
+  {
+    index: '04',
+    label: 'LinkedIn',
+    value: '/in/fe-braga-arq',
+    href: 'https://www.linkedin.com/in/fe-braga-arq',
+  },
 ]
 
 export default function Contato() {
@@ -20,15 +46,29 @@ export default function Contato() {
       <section className="contact-hero site-grid grid-12">
         <span className="contact-hero__index technical-label technical-label--blue section-index">03 · Contato</span>
         <div className="contact-hero__title">
-          <h1>Vamos conversar.</h1>
+          <h1>Vamos<br />conversar.</h1>
         </div>
         <div className="contact-hero__intro">
           <p>Projetos, oportunidades, colaborações ou uma conversa sobre arquitetura e representação.</p>
         </div>
-        <a className="contact-hero__email" href="mailto:contato@fernandobragaportfolio.com.br">
-          <span>contato@fernandobragaportfolio.com.br</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+        <div className="contact-hero__email-wrap">
+          <a className="contact-hero__email" href="mailto:contato@fernandobragaportfolio.com.br">
+            <span className="contact-hero__email-text">contato@fernandobragaportfolio.com.br</span>
+            <span className="contact-hero__arrow" aria-hidden="true">↗</span>
+          </a>
+          <div className="copy-inline-group">
+            <CopyAction
+              value="contato@fernandobragaportfolio.com.br"
+              label="Copiar e-mail"
+              toastTitle="E-mail copiado"
+            />
+            <CopyAction
+              value="(11) 91774-4243"
+              label="Copiar telefone"
+              toastTitle="Telefone copiado"
+            />
+          </div>
+        </div>
       </section>
 
       <section className="contact-index site-grid" aria-labelledby="contact-index-title">
@@ -39,18 +79,30 @@ export default function Contato() {
 
         <div className="contact-list">
           {contactLinks.map((item) => (
-            <a
-              className="contact-row"
-              href={item.href}
-              target={item.href.startsWith('http') ? '_blank' : undefined}
-              rel={item.href.startsWith('http') ? 'noreferrer' : undefined}
-              key={item.index}
-            >
-              <span className="technical-label technical-label--blue">{item.index}</span>
-              <span className="technical-label">{item.label}</span>
-              <strong>{item.value}</strong>
-              <span aria-hidden="true">↗</span>
-            </a>
+            <div className="contact-row" key={item.index}>
+              <span className="contact-row__index technical-label technical-label--blue">{item.index}</span>
+              <span className="contact-row__label technical-label">{item.label}</span>
+              <a
+                className="contact-row__link"
+                href={item.href}
+                target={item.href.startsWith('http') ? '_blank' : undefined}
+                rel={item.href.startsWith('http') ? 'noreferrer' : undefined}
+              >
+                <strong className={`contact-row__value ${item.isEmail ? 'contact-row__value--email' : ''}`.trim()}>
+                  {item.value}
+                </strong>
+              </a>
+              <div className="contact-row__actions">
+                {item.copyLabel && (
+                  <CopyAction
+                    value={item.value}
+                    label={item.copyLabel}
+                    toastTitle={item.toastTitle}
+                  />
+                )}
+                <span className="contact-row__arrow" aria-hidden="true">↗</span>
+              </div>
+            </div>
           ))}
         </div>
       </section>

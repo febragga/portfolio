@@ -12,6 +12,7 @@ import {
   getProjectYearLabel,
   normalizeText,
 } from '@/lib/projects'
+import { builtIns, getBuiltInSearchString } from '@/lib/built-ins'
 import { site } from '@/lib/site'
 
 const pages = [
@@ -19,6 +20,7 @@ const pages = [
   { href: '/projetos', number: '01', label: 'Arquivo de projetos', meta: `${projects.length} entradas` },
   { href: '/sobre', number: '02', label: 'Sobre Fernando Braga', meta: 'Trajetória & CV' },
   { href: '/contato', number: '03', label: 'Contato', meta: 'Canais diretos' },
+  { href: '/built-ins', number: '04', label: 'Built-ins', meta: `${builtIns.length} ferramenta` },
 ]
 
 const accentInsensitiveFilter = (value, search) => {
@@ -150,6 +152,24 @@ export default function CommandPalette({ open, onOpenChange }) {
                   ))}
                 </Command.Group>
 
+                <Command.Group heading="Built-ins" className="command-group">
+                  {builtIns.map((tool) => (
+                    <Command.Item
+                      key={tool.slug}
+                      value={getBuiltInSearchString(tool)}
+                      onSelect={() => navigate(`/built-ins/${tool.slug}`)}
+                      className="command-item"
+                    >
+                      <span className="command-item__index">{tool.index}</span>
+                      <span className="command-item__body">
+                        <span className="command-item__title">{tool.name}</span>
+                        <span className="command-item__meta">{tool.platform} · {tool.category} · {tool.year}</span>
+                      </span>
+                      <span className="command-item__arrow" aria-hidden="true">↗</span>
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+
                 <Command.Group heading="Projetos" className="command-group">
                   {projects.map((project) => {
                     const meta = `${formatLabel(project.projectType)} · ${formatLabel(project.category)} · ${getProjectYearLabel(project.year)}`
@@ -172,6 +192,23 @@ export default function CommandPalette({ open, onOpenChange }) {
                 </Command.Group>
 
                 <Command.Group heading="Ações" className="command-group">
+                  {builtIns[0] && (
+                    <Command.Item
+                      value={`Abrir ${builtIns[0].name} aplicacao web three.js`}
+                      onSelect={() => {
+                        handleOpenChange(false)
+                        window.open(builtIns[0].url, '_blank', 'noopener,noreferrer')
+                      }}
+                      className="command-item"
+                    >
+                      <span className="command-item__index">↗</span>
+                      <span className="command-item__body">
+                        <span className="command-item__title">Abrir {builtIns[0].name}</span>
+                        <span className="command-item__meta">Aplicação web · Nova aba</span>
+                      </span>
+                      <span className="command-item__arrow" aria-hidden="true">↗</span>
+                    </Command.Item>
+                  )}
                   <Command.Item
                     value="Copiar e-mail de contato email mailto"
                     onSelect={copyEmail}

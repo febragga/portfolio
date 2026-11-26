@@ -1,12 +1,13 @@
-/* UI System V3.1 — Architectural Editorial Primitives & Ice-Blue Accent */
+/* UI System V3.3 — Architectural Editorial Primitives & Ice-Blue Accent */
 
 /* 1. Header Command Trigger */
 .site-header__actions {
-  grid-column: 7 / -1;
+  grid-column: 6 / -1;
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: clamp(0.75rem, 1.8vw, 1.75rem);
+  gap: clamp(0.65rem, 1.4vw, 1.5rem);
+  min-width: 0;
 }
 
 .site-header__actions .site-nav {
@@ -639,10 +640,17 @@
   }
 }
 
+@media (max-width: 1180px) {
+  .site-header__actions {
+    grid-column: 4 / -1;
+  }
+}
+
 @media (max-width: 820px) {
   .site-header__actions {
-    grid-column: 2 / -1;
-    gap: 0.5rem;
+    grid-column: 2;
+    gap: 0.4rem;
+    min-width: 0;
   }
 
   .command-trigger__label {

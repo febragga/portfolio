@@ -12,6 +12,7 @@ const navigation = [
   { href: '/projetos', label: 'Projetos', number: '01' },
   { href: '/sobre', label: 'Sobre', number: '02' },
   { href: '/contato', label: 'Contato', number: '03' },
+  { href: '/built-ins', label: 'Built-ins', number: '04' },
 ]
 
 export default function SiteHeader() {

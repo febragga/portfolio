@@ -5,6 +5,8 @@ import TechnicalField from '@/components/technical-field'
 import CopyAction from '@/components/copy-action'
 import ProjectPreview from '@/components/project-preview'
 import EditorialSection from '@/components/editorial-section'
+import BuiltInMark from '@/components/built-in-mark'
+import { builtIns } from '@/lib/built-ins'
 import { pageMetadata } from '@/lib/site'
 import '@/styles/home.css'
 
@@ -28,6 +30,7 @@ export default function HomePage() {
     .map((slug) => projects.find((project) => project.slug === slug))
     .filter(Boolean)
   const featured = selectedProjects[0]
+  const featuredBuiltIn = builtIns[0]
 
   return (
     <main id="conteudo" className="home">
@@ -119,6 +122,28 @@ export default function HomePage() {
           <Link href="/sobre" className="text-link">Conhecer a trajetória</Link>
         </div>
       </EditorialSection>
+
+      {featuredBuiltIn && (
+        <EditorialSection className="home-builtins site-grid grid-12" aria-labelledby="home-builtins-title">
+          <div className="home-builtins__label">
+            <span className="technical-label section-index">04 · Built-ins</span>
+          </div>
+          <div className="home-builtins__copy">
+            <div className="home-builtins__eyebrow technical-label">
+              <BuiltInMark logo={featuredBuiltIn.logo} size={13} decorative />
+              <span>{featuredBuiltIn.index} · {featuredBuiltIn.name} · {featuredBuiltIn.category}</span>
+            </div>
+            <h2 id="home-builtins-title">Ferramentas computacionais como extensão do projeto.</h2>
+            <p>
+              Além dos trabalhos de arquitetura e representação, desenvolvo aplicações autorais voltadas à geometria computacional, visualização interativa e fabricação digital.
+            </p>
+            <div className="home-builtins__actions">
+              <Link href="/built-ins" className="text-link">Explorar built-ins</Link>
+              <Link href={`/built-ins/${featuredBuiltIn.slug}`} className="text-link">Ver {featuredBuiltIn.name}</Link>
+            </div>
+          </div>
+        </EditorialSection>
+      )}
 
       <EditorialSection className="home-contact site-grid grid-12" aria-labelledby="home-contact-title">
         <span className="technical-label section-index home-contact__label">03 · Contato</span>

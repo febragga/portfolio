@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Geist, Geist_Mono } from 'next/font/google'
 import '@/styles/globals.css'
 import '@/styles/ui-system.css'
@@ -27,7 +28,7 @@ export const metadata = {
     template: '%s — Fernando Braga',
   },
   description: site.description,
-  keywords: ['arquitetura', 'urbanismo', 'representação arquitetônica', 'visualização 3D', 'Fernando Braga'],
+  keywords: ['arquitetura', 'urbanismo', 'representação arquitetônica', 'visualização 3D', 'geometria computacional', 'fabricação digital', 'Fernando Braga'],
   authors: [{ name: 'Fernando Braga', url: site.url }],
   creator: 'Fernando Braga',
   publisher: 'Fernando Braga',
@@ -130,6 +131,10 @@ export default function RootLayout({ children }) {
               </div>
 
               <div className="site-footer__links">
+                <Link className="site-footer__link" href="/projetos">Projetos</Link>
+                <Link className="site-footer__link" href="/sobre">Sobre</Link>
+                <Link className="site-footer__link" href="/contato">Contato</Link>
+                <Link className="site-footer__link" href="/built-ins">Built-ins</Link>
                 <a className="site-footer__link" href="mailto:contato@fernandobragaportfolio.com.br">E-mail</a>
                 <a className="site-footer__link" href="https://www.instagram.com/inf_bragga" target="_blank" rel="noreferrer">Instagram</a>
               </div>

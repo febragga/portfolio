@@ -1,0 +1,231 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import BuiltInMark from '@/components/built-in-mark'
+import BuiltInGallery from '@/components/built-in-gallery'
+import ProjectMetadata from '@/components/project-metadata'
+import EditorialSection from '@/components/editorial-section'
+import { getBuiltInMetadataItems } from '@/lib/built-ins'
+
+export default function BuiltInDetailClient({ tool }) {
+  const [atlasSection, setAtlasSection] = useState({ section: '01', label: 'Abertura' })
+  const [galleryIndex, setGalleryIndex] = useState(0)
+  const metadataItems = getBuiltInMetadataItems(tool)
+
+  const spotlightItems = (tool.spotlightIds || [])
+    .map((id) => ({
+      item: tool.gallery.find((entry) => entry.id === id),
+      index: tool.gallery.findIndex((entry) => entry.id === id),
+    }))
+    .filter((entry) => Boolean(entry.item))
+
+  useEffect(() => {
+    const sections = [...document.querySelectorAll('[data-atlas-section]')]
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top))
+
+        if (!visible.length) return
+        const target = visible[0].target
+        setAtlasSection({
+          section: target.dataset.atlasSection,
+          label: target.dataset.atlasLabel,
+        })
+      },
+      { rootMargin: '-18% 0px -62% 0px', threshold: 0 },
+    )
+
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      window.dispatchEvent(
+        new CustomEvent('atlas-section-change', {
+          detail: { project: tool.index, ...atlasSection },
+        }),
+      )
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [atlasSection, tool.index])
+
+  const inspectInGallery = (index) => {
+    setGalleryIndex(index)
+    const target = document.getElementById('galeria-funcionalidades')
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  return (
+    <main id="conteudo" className="builtin-detail" data-atlas-project={tool.index}>
+      <header className="case-opening site-grid" data-atlas-section="01" data-atlas-label="Abertura">
+        <div className="case-opening__top grid-12">
+          <Link href="/built-ins" className="case-back">
+            <span aria-hidden="true">←</span> Built-ins
+          </Link>
+          <span className="case-coordinate technical-label">
+            BLT—{tool.index} · {tool.platform.toUpperCase()} / LOCAL-FIRST
+          </span>
+        </div>
+
+        <div className="case-opening__title grid-12">
+          <div className="case-number" aria-hidden="true">{tool.index}</div>
+
+          <div className="case-title-block">
+            <span className="technical-label technical-label--blue">{tool.category}</span>
+            <div className="builtin-detail__title-row">
+              <span className="builtin-brand-mark">
+                <BuiltInMark logo={tool.logo} size={24} decorative />
+              </span>
+              <h1>{tool.name}</h1>
+            </div>
+            <div className="builtin-detail__lead-actions">
+              <a
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="builtin-cta builtin-cta--primary"
+              >
+                Abrir aplicação <span aria-hidden="true">↗</span>
+              </a>
+              <a href="#galeria-funcionalidades" className="builtin-cta builtin-cta--secondary">
+                Explorar módulos <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+          </div>
+
+          <ProjectMetadata items={metadataItems} />
+        </div>
+      </header>
+
+      <figure className="case-hero">
+        <div className="builtin-plate__media">
+          <Image
+            src={tool.heroImage.src}
+            alt={tool.heroImage.alt}
+            fill
+            priority
+            fetchPriority="high"
+            quality={92}
+            sizes="100vw"
+          />
+        </div>
+        <figcaption className="site-grid technical-label">
+          <span>{tool.heroImage.caption}</span>
+          <span>Arquivo BLT—{tool.index}</span>
+        </figcaption>
+      </figure>
+
+      <div className="builtin-detail__body site-grid">
+        <EditorialSection
+          className="case-intro grid-12"
+          aria-labelledby="builtin-context-title"
+          data-atlas-section="02"
+          data-atlas-label="Contexto"
+        >
+          <div className="case-intro__label">
+            <span className="technical-label section-index">02 · Contexto</span>
+          </div>
+          <div className="case-intro__lead">
+            <h2 id="builtin-context-title">{tool.description}</h2>
+          </div>
+          <div className="case-intro__text">
+            <p>{tool.context}</p>
+            <p style={{ marginTop: '1.25rem' }}>
+              Desenvolvido com processamento integralmente local no navegador, o sistema interpreta modelos GLB 2.0 acompanhados ou não de manifesto JSON, preservando a privacidade dos arquivos de pesquisa e mantendo a precisão métrica em milímetros.
+            </p>
+          </div>
+        </EditorialSection>
+
+        {spotlightItems.length > 0 && (
+          <section
+            className="builtin-spotlight"
+            aria-labelledby="detail-spotlight-title"
+            data-atlas-section="03"
+            data-atlas-label="Fabricação"
+          >
+            <header className="builtin-spotlight__head grid-12">
+              <div className="builtin-spotlight__label">
+                <span className="technical-label section-index">03 · Fabricação digital</span>
+              </div>
+              <div className="builtin-spotlight__intro">
+                <h3 id="detail-spotlight-title">Knolling &amp; Catálogo de componentes</h3>
+                <p>
+                  Organização planar e documentação sistemática para conferência de peças, preparação de corte e montagem de maquetes desmontáveis.
+                </p>
+              </div>
+            </header>
+
+            <div className="builtin-spotlight__grid">
+              {spotlightItems.map(({ item, index }) => (
+                <article className="builtin-spotlight__card" key={item.id}>
+                  <div className="builtin-spotlight__media">
+                    <Image
+                      src={item.src}
+                      alt={`${tool.name} — ${item.title}`}
+                      fill
+                      loading="lazy"
+                      quality={88}
+                      sizes="(max-width: 820px) 100vw, 46vw"
+                    />
+                  </div>
+                  <div className="builtin-spotlight__body">
+                    <span className="technical-label technical-label--blue">
+                      {item.index} · {item.module}
+                    </span>
+                    <h4>{item.title}</h4>
+                    <p>{item.summary}</p>
+                    <button
+                      type="button"
+                      className="builtin-spotlight__trigger"
+                      onClick={() => inspectInGallery(index)}
+                    >
+                      Inspecionar na galeria <span aria-hidden="true">↓</span>
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <BuiltInGallery
+          gallery={tool.gallery}
+          toolIndex={tool.index}
+          toolName={tool.name}
+          selectedIndex={galleryIndex}
+          onSelectIndex={setGalleryIndex}
+        />
+      </div>
+
+      <section
+        className="case-contact site-grid grid-12"
+        aria-labelledby="builtin-contact-title"
+        data-atlas-section="05"
+        data-atlas-label="Contato"
+      >
+        <span className="technical-label section-index">05 · Contato</span>
+        <div>
+          <h2 id="builtin-contact-title">Conversar sobre esta ferramenta.</h2>
+          <div className="builtin-detail__lead-actions">
+            <a
+              href={tool.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="builtin-cta builtin-cta--primary"
+            >
+              Abrir aplicação <span aria-hidden="true">↗</span>
+            </a>
+            <a href="mailto:contato@fernandobragaportfolio.com.br" className="text-link">
+              Enviar e-mail
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  )
+}

@@ -5,6 +5,7 @@ import '@/styles/ui-system.css'
 import SiteHeader from '@/components/site-header'
 import UiProviders from '@/components/ui-providers'
 import { serializeJsonLd, site } from '@/lib/site'
+import { THEME_COLORS, themeInitScript } from '@/lib/theme'
 
 const geistSans = Geist({
   subsets: ['latin'],
@@ -72,8 +73,6 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0C0D0E',
-  colorScheme: 'dark',
 }
 
 const structuredData = {
@@ -102,7 +101,11 @@ const structuredData = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="pt-BR" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <meta name="theme-color" content={THEME_COLORS.light} suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         <a className="skip-link" href="#conteudo">Ir para o conteúdo</a>
         <script
@@ -115,12 +118,7 @@ export default function RootLayout({ children }) {
           <footer className="site-footer">
             <div className="site-grid grid-12 site-footer__grid">
               <div className="site-footer__brand">
-                <img
-                  src="/assinatura.svg"
-                  alt="Fernando Braga"
-                  className="site-footer__signature"
-                  loading="lazy"
-                />
+                <span className="author-signature site-footer__signature" role="img" aria-label="Fernando Braga" />
                 <span className="technical-label">Arquitetura · Urbanismo · Visualização</span>
               </div>
 

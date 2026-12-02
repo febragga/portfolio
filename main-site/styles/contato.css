@@ -1,5 +1,5 @@
 .contact-hero {
-  min-height: calc(100svh - var(--header-height));
+  border-bottom: 1px solid var(--color-border);
   padding-block: clamp(3.5rem, 8vw, 8rem);
   align-items: start;
 }
@@ -14,10 +14,10 @@
 }
 
 .contact-hero__title h1 {
-  font-size: clamp(3rem, 11vw, 11.5rem);
+  font-size: clamp(3rem, 9vw, 9.5rem);
   font-weight: 200;
   letter-spacing: -0.07em;
-  line-height: 0.88;
+  line-height: 0.94;
 }
 
 .contact-hero__intro {

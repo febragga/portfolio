@@ -11,7 +11,8 @@ export const builtIns = [
     architecture: 'Processamento local no navegador',
     technologies: ['TypeScript', 'React', 'Next.js', 'Three.js', 'WebGL'],
     formats: ['GLB 2.0', 'Manifesto JSON'],
-    url: 'https://geogenviewer.vercel.app',
+    url: 'https://geogenviewer.fernandobragaportfolio.com.br/',
+    documentationUrl: 'https://geogenviewer.fernandobragaportfolio.com.br/#documentacao',
     tagline: 'Da geometria à montagem.',
     description:
       'O GeoGenViewer é uma plataforma de visualização, inspeção e documentação de modelos arquitetônicos, desenvolvida a partir de investigações sobre geometria computacional e fabricação digital. A ferramenta permite explorar sistemas construtivos, comparar protótipos, organizar componentes e apresentar sequências de montagem diretamente no navegador.',
@@ -25,9 +26,9 @@ export const builtIns = [
       label: 'GeoGenViewer',
     },
     heroImage: {
-      src: '/img/built-ins/geogenviewer/01-launchpad.png',
-      alt: 'Interface inicial do GeoGenViewer com lançador local-first e pré-visualização axonométrica',
-      caption: 'Lançador local-first · Demonstrações sintéticas e pré-visualização axonométrica',
+      src: '/img/built-ins/geogenviewer/10-home-editorial.jpg',
+      alt: 'Home do GeoGenViewer com uma vista explodida axonométrica do pavilhão desmontável',
+      caption: 'Página inicial do GeoGenViewer · Pavilhão desmontável em vista explodida',
     },
     spotlightIds: ['knolling', 'catalogo'],
     gallery: [

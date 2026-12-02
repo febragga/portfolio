@@ -57,7 +57,7 @@ export default function BuiltInDetailClient({ tool }) {
   const inspectInGallery = (index) => {
     setGalleryIndex(index)
     const target = document.getElementById('galeria-funcionalidades')
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    target?.scrollIntoView({ block: 'start' })
   }
 
   return (
@@ -73,8 +73,6 @@ export default function BuiltInDetailClient({ tool }) {
         </div>
 
         <div className="case-opening__title grid-12">
-          <div className="case-number" aria-hidden="true">{tool.index}</div>
-
           <div className="case-title-block">
             <span className="technical-label technical-label--blue">{tool.category}</span>
             <div className="builtin-detail__title-row">
@@ -95,10 +93,12 @@ export default function BuiltInDetailClient({ tool }) {
               <a href="#galeria-funcionalidades" className="builtin-cta builtin-cta--secondary">
                 Explorar módulos <span aria-hidden="true">↓</span>
               </a>
+              <a href={tool.documentationUrl} className="text-link" target="_blank" rel="noreferrer">
+                Documentação
+              </a>
             </div>
           </div>
 
-          <ProjectMetadata items={metadataItems} />
         </div>
       </header>
 
@@ -108,10 +108,9 @@ export default function BuiltInDetailClient({ tool }) {
             src={tool.heroImage.src}
             alt={tool.heroImage.alt}
             fill
-            priority
-            fetchPriority="high"
-            quality={92}
-            sizes="100vw"
+            preload
+            quality={88}
+            sizes="(min-width: 1440px) 1440px, 92vw"
           />
         </div>
         <figcaption className="site-grid technical-label">
@@ -122,7 +121,7 @@ export default function BuiltInDetailClient({ tool }) {
 
       <div className="builtin-detail__body site-grid">
         <EditorialSection
-          className="case-intro grid-12"
+          className="case-intro builtin-detail__context grid-12"
           aria-labelledby="builtin-context-title"
           data-atlas-section="02"
           data-atlas-label="Contexto"
@@ -138,6 +137,9 @@ export default function BuiltInDetailClient({ tool }) {
             <p style={{ marginTop: '1.25rem' }}>
               Desenvolvido com processamento integralmente local no navegador, o sistema interpreta modelos GLB 2.0 acompanhados ou não de manifesto JSON, preservando a privacidade dos arquivos de pesquisa e mantendo a precisão métrica em milímetros.
             </p>
+          </div>
+          <div className="builtin-overview__meta">
+            <ProjectMetadata items={metadataItems} />
           </div>
         </EditorialSection>
 

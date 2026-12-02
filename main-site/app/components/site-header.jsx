@@ -3,10 +3,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { motion } from 'framer-motion'
 import CommandPalette from '@/components/command-palette'
 import ArchTooltip from '@/components/arch-tooltip'
-import { MOTION_SPRING } from '@/lib/motion'
+import ThemeMenu from '@/components/theme-menu'
 
 const navigation = [
   { href: '/projetos', label: 'Projetos', number: '01' },
@@ -63,14 +62,6 @@ export default function SiteHeader() {
                   className="site-nav__link"
                   aria-current={isActive ? 'page' : undefined}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="site-nav-indicator"
-                      className="site-nav__indicator"
-                      transition={MOTION_SPRING.indicator}
-                      aria-hidden="true"
-                    />
-                  )}
                   <span className="site-nav__number" aria-hidden="true">{item.number}</span>
                   <span>{item.label}</span>
                 </Link>
@@ -78,18 +69,22 @@ export default function SiteHeader() {
             })}
           </nav>
 
-          <ArchTooltip label="Abrir índice rápido (⌘K / Ctrl+K)">
-            <button
-              type="button"
-              className="command-trigger"
-              onClick={() => setCommandOpen(true)}
-              aria-label="Abrir índice rápido de projetos"
-              aria-expanded={commandOpen}
-            >
-              <span className="command-trigger__label">Índice</span>
-              <span className="command-trigger__kbd" aria-hidden="true">⌘K</span>
-            </button>
-          </ArchTooltip>
+          <div className="site-header__tools">
+            <ThemeMenu />
+            <ArchTooltip label="Abrir índice rápido (⌘K / Ctrl+K)">
+              <button
+                type="button"
+                className="command-trigger"
+                onClick={() => setCommandOpen(true)}
+                aria-haspopup="dialog"
+                aria-keyshortcuts="Control+K Meta+K"
+                aria-expanded={commandOpen}
+              >
+                <span className="command-trigger__label">Índice</span>
+                <kbd className="command-trigger__kbd" aria-hidden="true">⌘K</kbd>
+              </button>
+            </ArchTooltip>
+          </div>
         </div>
       </div>
 

@@ -22,16 +22,12 @@ export default function BuiltInShowcase({ tool }) {
   const inspectInGallery = (index) => {
     setGalleryIndex(index)
     const target = document.getElementById('galeria-funcionalidades')
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    target?.scrollIntoView({ block: 'start' })
   }
 
   return (
     <article className="builtin-entry site-grid" aria-labelledby={`builtin-title-${tool.slug}`}>
       <header className="builtin-entry__head grid-12">
-        <div className="builtin-entry__number" aria-hidden="true">
-          {tool.index}
-        </div>
-
         <div className="builtin-entry__identity">
           <span className="technical-label technical-label--blue">
             {tool.index} · {tool.category}
@@ -71,10 +67,9 @@ export default function BuiltInShowcase({ tool }) {
             src={tool.heroImage.src}
             alt={tool.heroImage.alt}
             fill
-            priority
-            fetchPriority="high"
-            quality={92}
-            sizes="(max-width: 820px) 100vw, 92vw"
+            preload
+            quality={88}
+            sizes="(min-width: 1440px) 1440px, 92vw"
           />
         </div>
         <figcaption className="technical-label">

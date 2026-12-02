@@ -183,7 +183,7 @@ export default function Projetos() {
         </div>
         <div className="archive-hero__count" aria-label={`${projects.length} projetos no arquivo`}>
           <span>{String(projects.length).padStart(2, '0')}</span>
-          <small className="technical-label">Entradas<br />2024—26</small>
+          <small className="technical-label">Projetos no arquivo</small>
         </div>
       </header>
 
@@ -205,6 +205,7 @@ export default function Projetos() {
               </div>
               <div className="vaul-header">
                 <Drawer.Title className="technical-label">Filtros do arquivo</Drawer.Title>
+                <Drawer.Description className="visually-hidden">Selecione os critérios para refinar os projetos exibidos.</Drawer.Description>
                 <button
                   type="button"
                   className="archive-icon-button"
@@ -258,8 +259,8 @@ export default function Projetos() {
             </div>
 
             <div className="archive-view" role="group" aria-label="Modo de visualização">
-              <button type="button" aria-pressed={view === 'grid'} onClick={() => reorganizeArchive(() => setView('grid'))}>Grid</button>
-              <button type="button" aria-pressed={view === 'list'} onClick={() => reorganizeArchive(() => setView('list'))}>Lista</button>
+              <button type="button" aria-pressed={view === 'grid'} onClick={() => reorganizeArchive(() => setView('grid'))}>Galeria</button>
+              <button type="button" aria-pressed={view === 'list'} onClick={() => reorganizeArchive(() => setView('list'))}>Índice</button>
             </div>
 
             <button

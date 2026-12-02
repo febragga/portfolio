@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { Dialog } from '@base-ui/react/dialog'
 import NumberFlow from '@number-flow/react'
 import { toast } from 'sonner'
 import ArchTooltip from '@/components/arch-tooltip'
@@ -46,7 +47,7 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
   const [copied, setCopied] = useState(false)
   const touchStart = useRef(null)
   const closeButtonRef = useRef(null)
-  const lightboxRef = useRef(null)
+  const expandButtonRef = useRef(null)
   const stageRef = useRef(null)
   const currentIndexRef = useRef(safeInitialIndex)
   const copyTimerRef = useRef(null)
@@ -58,6 +59,7 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
   const [drawingView, setDrawingView] = useState(initialDrawingView)
   const [drawingHint, setDrawingHint] = useState(false)
   const [failedMedia, setFailedMedia] = useState(null)
+  const reducedMotion = useReducedMotion()
 
   const currentItem = gallery[currentIndex]
   const technicalPresentation = isTechnicalMedia(currentItem)
@@ -188,6 +190,7 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
     setCurrentIndex(normalizedIndex)
     setCopied(false)
     setFailedMedia(null)
+    if (gallery[normalizedIndex].type !== 'image') setFullscreen(false)
 
     if (updateUrl && typeof window !== 'undefined') {
       const url = new URL(window.location.href)
@@ -220,67 +223,46 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
     window.clearTimeout(drawingHintTimerRef.current)
   }, [])
 
+  const handleLightboxKeys = (event) => {
+    if (technicalPresentation) {
+      if (event.key === '+' || event.key === '=') {
+        event.preventDefault()
+        zoomDrawing(drawingViewRef.current.scale * 1.35)
+        return
+      }
+      if (event.key === '-') {
+        event.preventDefault()
+        zoomDrawing(drawingViewRef.current.scale / 1.35)
+        return
+      }
+      if (event.key === '0') {
+        event.preventDefault()
+        resetDrawingView()
+        return
+      }
+      if (drawingViewRef.current.scale > 1 && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+        event.preventDefault()
+        const distance = event.shiftKey ? 120 : 52
+        const current = drawingViewRef.current
+        applyDrawingView({
+          ...current,
+          x: current.x + (event.key === 'ArrowLeft' ? distance : event.key === 'ArrowRight' ? -distance : 0),
+          y: current.y + (event.key === 'ArrowUp' ? distance : event.key === 'ArrowDown' ? -distance : 0),
+        })
+        return
+      }
+    }
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      if (event.key === 'ArrowLeft') previous()
+      else next()
+    }
+  }
+
   useEffect(() => {
     if (!fullscreen) return undefined
 
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setFullscreen(false)
-        return
-      }
-
-      if (event.key === 'Tab') {
-        const focusable = [...(lightboxRef.current?.querySelectorAll(
-          'a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])',
-        ) || [])].filter((element) => !element.hasAttribute('aria-hidden'))
-        const first = focusable[0]
-        const last = focusable.at(-1)
-        if (first && last && event.shiftKey && document.activeElement === first) {
-          event.preventDefault()
-          last.focus()
-        } else if (first && last && !event.shiftKey && document.activeElement === last) {
-          event.preventDefault()
-          first.focus()
-        }
-      }
-
-      if (technicalPresentation) {
-        if (event.key === '+' || event.key === '=') {
-          event.preventDefault()
-          zoomDrawing(drawingViewRef.current.scale * 1.35)
-          return
-        }
-        if (event.key === '-') {
-          event.preventDefault()
-          zoomDrawing(drawingViewRef.current.scale / 1.35)
-          return
-        }
-        if (event.key === '0') {
-          event.preventDefault()
-          resetDrawingView()
-          return
-        }
-        if (drawingViewRef.current.scale > 1 && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
-          event.preventDefault()
-          const distance = event.shiftKey ? 120 : 52
-          const current = drawingViewRef.current
-          applyDrawingView({
-            ...current,
-            x: current.x + (event.key === 'ArrowLeft' ? distance : event.key === 'ArrowRight' ? -distance : 0),
-            y: current.y + (event.key === 'ArrowUp' ? distance : event.key === 'ArrowDown' ? -distance : 0),
-          })
-          return
-        }
-      }
-
-      if (event.key === 'ArrowLeft') previous()
-      if (event.key === 'ArrowRight') next()
-    }
-
-    document.body.classList.add('media-locked')
-    window.addEventListener('keydown', onKeyDown)
-
-    const previousStage = stageRef.current
     const setupFrame = window.requestAnimationFrame(() => {
       resetDrawingView()
       drawingPointersRef.current.clear()
@@ -290,19 +272,14 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
       if (technicalPresentation) {
         setDrawingHint(true)
         drawingHintTimerRef.current = window.setTimeout(() => setDrawingHint(false), 2200)
-        drawingViewportRef.current?.focus()
       } else {
         setDrawingHint(false)
-        closeButtonRef.current?.focus()
       }
     })
 
     return () => {
       window.cancelAnimationFrame(setupFrame)
-      document.body.classList.remove('media-locked')
-      window.removeEventListener('keydown', onKeyDown)
       window.clearTimeout(drawingHintTimerRef.current)
-      previousStage?.focus()
     }
   }, [fullscreen, gallery.length, currentIndex, technicalPresentation])
 
@@ -489,10 +466,10 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
           <motion.div
             key={currentItem.id || currentItem.src}
             className={`atlas-media atlas-media--${currentItem.type} ${technicalPresentation ? 'atlas-media--technical' : ''}`}
-            initial={{ opacity: 0.35, transform: 'scale(0.994)' }}
+            initial={reducedMotion ? false : { opacity: 0.35, transform: 'scale(0.994)' }}
             animate={{ opacity: 1, transform: 'scale(1)' }}
-            exit={{ opacity: 0.25 }}
-            transition={{ duration: MOTION_DURATION.menu, ease: MOTION_EASE }}
+            exit={reducedMotion ? undefined : { opacity: 0.25 }}
+            transition={{ duration: reducedMotion ? 0 : MOTION_DURATION.menu, ease: MOTION_EASE }}
           >
             {renderMedia(currentItem)}
           </motion.div>
@@ -506,7 +483,7 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
         </div>
 
         {currentItem.type === 'image' && (
-          <button type="button" className="atlas-gallery__action" onClick={() => setFullscreen(true)}>
+          <button ref={expandButtonRef} type="button" className="atlas-gallery__action" onClick={() => setFullscreen(true)}>
             {technicalPresentation ? 'Inspecionar' : 'Expandir'} <span aria-hidden="true">↗</span>
           </button>
         )}
@@ -551,76 +528,96 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
       <div className="atlas-gallery__index" aria-label="Índice da galeria">
         {gallery.map((item, index) => {
           const previewSrc = item.thumbnail || item.poster
+          const position = String(index + 1).padStart(2, '0')
+          const fileLabel = item.type === 'pdf' ? 'PDF' : item.type === 'video' ? 'VID' : ''
           return (
             <button
             type="button"
             key={item.id || `${item.src}-${index}`}
             className="atlas-thumbnail"
             aria-current={index === currentIndex ? 'true' : undefined}
-            aria-label={`Ver ${item.title}`}
             onClick={() => selectMedia(index)}
           >
             <span className="atlas-thumbnail__preview">
               {previewSrc && item.type === 'image' ? (
                 <AtlasImage src={previewSrc} alt="" quality={66} sizes="100px" hidden />
               ) : (
-                <span className="atlas-thumbnail__file technical-label">{item.type === 'pdf' ? 'PDF' : 'VID'}</span>
+                <span className="atlas-thumbnail__file technical-label">{fileLabel}</span>
               )}
             </span>
-            <span className="atlas-thumbnail__number technical-label">{String(index + 1).padStart(2, '0')}</span>
+            <span className="atlas-thumbnail__number technical-label">{position}</span>
+            <span className="visually-hidden">{item.title}</span>
           </button>
           )
         })}
       </div>
 
-      {fullscreen && currentItem.type === 'image' && (
-        <div ref={lightboxRef} className="atlas-lightbox" role="dialog" aria-modal="true" aria-label={currentItem.title}>
-          <header className="atlas-lightbox__header">
-            <div>
-              <span className="technical-label technical-label--blue">{projectNumber} / {currentMediaLabel}</span>
-              <span className="technical-label">{currentItem.title}</span>
-            </div>
-            <button ref={closeButtonRef} type="button" onClick={() => setFullscreen(false)} aria-label="Fechar visualização">Fechar ×</button>
-          </header>
-          <div
-            ref={drawingViewportRef}
-            key={currentItem.id || currentItem.src}
-            className={`atlas-lightbox__media ${technicalPresentation ? 'atlas-lightbox__media--technical' : ''}`}
-            tabIndex={technicalPresentation ? 0 : undefined}
-            aria-label={technicalPresentation ? 'Desenho técnico ampliável. Use scroll, gesto de pinça ou as teclas mais e menos para ampliar; zero para redefinir.' : undefined}
-            onDoubleClick={technicalPresentation ? (event) => zoomDrawing(drawingViewRef.current.scale > 1 ? 1 : 2.25, event.clientX, event.clientY) : undefined}
-            onPointerDown={technicalPresentation ? handleDrawingPointerDown : undefined}
-            onPointerMove={technicalPresentation ? handleDrawingPointerMove : undefined}
-            onPointerUp={technicalPresentation ? handleDrawingPointerEnd : undefined}
-            onPointerCancel={technicalPresentation ? handleDrawingPointerEnd : undefined}
-            onLostPointerCapture={technicalPresentation ? handleDrawingPointerEnd : undefined}
-            onTouchStart={technicalPresentation ? undefined : handleTouchStart}
-            onTouchEnd={technicalPresentation ? undefined : handleTouchEnd}
+      <Dialog.Root open={fullscreen && currentItem.type === 'image'} onOpenChange={setFullscreen}>
+        <Dialog.Portal>
+          <Dialog.Popup
+            className="atlas-lightbox"
+            aria-label={currentItem.title}
+            initialFocus={technicalPresentation ? drawingViewportRef : closeButtonRef}
+            finalFocus={() => expandButtonRef.current ?? stageRef.current}
+            onKeyDown={handleLightboxKeys}
           >
-            {renderMedia(currentItem, true, drawingImageStyle)}
-            {technicalPresentation && (
-              <span className={`atlas-drawing-hint ${drawingHint ? 'is-visible' : ''}`} aria-hidden="true">
-                Scroll / pinch to zoom
-              </span>
-            )}
-          </div>
-          <footer className="atlas-lightbox__footer">
-            {technicalPresentation ? (
-              <button type="button" className="atlas-drawing-reset" onClick={resetDrawingView} disabled={drawingView.scale === 1}>
-                {String(currentIndex + 1).padStart(2, '0')} / {String(gallery.length).padStart(2, '0')} · <NumberFlow value={Math.round(drawingView.scale * 100)} suffix="%" /> — Reset
+            <header className="atlas-lightbox__header">
+              <div>
+                <span className="technical-label technical-label--blue">{projectNumber} / {currentMediaLabel}</span>
+                <span className="technical-label">{currentItem.title}</span>
+              </div>
+              <button ref={closeButtonRef} type="button" onClick={() => setFullscreen(false)} aria-label="Fechar visualização">
+                Fechar <span aria-hidden="true">×</span>
               </button>
-            ) : (
-              <span className="technical-label">
-                <NumberFlow value={currentIndex + 1} format={{ minimumIntegerDigits: 2 }} /> / {String(gallery.length).padStart(2, '0')}
-              </span>
-            )}
-            <div>
-              <button type="button" onClick={previous} aria-label="Item anterior">←</button>
-              <button type="button" onClick={next} aria-label="Próximo item">→</button>
+            </header>
+            <div
+              ref={drawingViewportRef}
+              className={`atlas-lightbox__media ${technicalPresentation ? 'atlas-lightbox__media--technical' : ''}`}
+              tabIndex={technicalPresentation ? 0 : undefined}
+              aria-label={technicalPresentation ? 'Desenho técnico ampliável. Use scroll, gesto de pinça ou as teclas mais e menos para ampliar; zero para redefinir.' : undefined}
+              onDoubleClick={technicalPresentation ? (event) => zoomDrawing(drawingViewRef.current.scale > 1 ? 1 : 2.25, event.clientX, event.clientY) : undefined}
+              onPointerDown={technicalPresentation ? handleDrawingPointerDown : undefined}
+              onPointerMove={technicalPresentation ? handleDrawingPointerMove : undefined}
+              onPointerUp={technicalPresentation ? handleDrawingPointerEnd : undefined}
+              onPointerCancel={technicalPresentation ? handleDrawingPointerEnd : undefined}
+              onLostPointerCapture={technicalPresentation ? handleDrawingPointerEnd : undefined}
+              onTouchStart={technicalPresentation ? undefined : handleTouchStart}
+              onTouchEnd={technicalPresentation ? undefined : handleTouchEnd}
+            >
+              {renderMedia(currentItem, true, drawingImageStyle)}
+              {technicalPresentation && (
+                <span className={`atlas-drawing-hint ${drawingHint ? 'is-visible' : ''}`} aria-hidden="true">
+                  Role ou faça pinça para ampliar
+                </span>
+              )}
             </div>
-          </footer>
-        </div>
-      )}
+            <footer className="atlas-lightbox__footer">
+              {technicalPresentation ? (
+                <div className="atlas-drawing-tools" role="group" aria-label="Ampliação de desenho">
+                  <button type="button" aria-label="Reduzir ampliação" onClick={() => zoomDrawing(drawingView.scale / 1.35)} disabled={drawingView.scale === 1}>−</button>
+                  <button type="button" className="atlas-drawing-reset" aria-label={`Redefinir ampliação, ${Math.round(drawingView.scale * 100)}%`} onClick={resetDrawingView}>
+                    <NumberFlow value={Math.round(drawingView.scale * 100)} suffix="%" />
+                  </button>
+                  <button type="button" aria-label="Ampliar desenho" onClick={() => zoomDrawing(drawingView.scale * 1.35)} disabled={drawingView.scale === 5}>+</button>
+                </div>
+              ) : (
+                <span className="technical-label">
+                  <NumberFlow value={currentIndex + 1} format={{ minimumIntegerDigits: 2 }} /> / {String(gallery.length).padStart(2, '0')}
+                </span>
+              )}
+              <div>
+                {technicalPresentation && (
+                  <span className="technical-label atlas-lightbox__position">
+                    {String(currentIndex + 1).padStart(2, '0')} / {String(gallery.length).padStart(2, '0')}
+                  </span>
+                )}
+                <button type="button" onClick={previous} aria-label="Item anterior">←</button>
+                <button type="button" onClick={next} aria-label="Próximo item">→</button>
+              </div>
+            </footer>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
     </section>
   )
 }

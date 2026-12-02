@@ -161,7 +161,7 @@
 .builtin-plate__media {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   background: var(--color-bg-raised);
   border: 1px solid var(--color-border);
   overflow: hidden;
@@ -288,7 +288,7 @@
 .builtin-spotlight__media {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   background: var(--color-bg);
   border-bottom: 1px solid var(--color-border);
   overflow: hidden;
@@ -361,6 +361,7 @@
 .builtin-gallery {
   padding-top: clamp(3rem, 6vw, 5.5rem);
   border-top: 1px solid var(--color-line);
+  scroll-margin-top: calc(var(--header-height) + 1.25rem);
 }
 
 .builtin-gallery__head {
@@ -458,7 +459,7 @@
 .builtin-gallery__frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   background: var(--color-bg);
 }
 
@@ -522,7 +523,7 @@
 .builtin-thumb__media {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   background: var(--color-bg-raised);
   border: 1px solid var(--color-border);
   overflow: hidden;

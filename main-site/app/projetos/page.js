@@ -43,7 +43,7 @@ const emptyFilters = {
 }
 
 const getCardFormat = (project, index, totalCount) => {
-  const isDrawing = project.category === 'desenhos' || project.category === 'paisagismo'
+  const isDrawing = project.thumbnailFit === 'contain' || project.category === 'desenhos' || project.category === 'paisagismo'
   if (totalCount === 1) return isDrawing ? 'drawing' : 'wide'
 
   const slot = index % 6

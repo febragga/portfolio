@@ -409,7 +409,15 @@ html.archive-reorganizing::view-transition-group(*) {
 .archive-card--drawing-compact .archive-card__media,
 .archive-card--drawing-tall .archive-card__media,
 .archive-card--drawing-feature .archive-card__media {
-  background: #eef1f5;
+  background: var(--media-mat);
+}
+
+.archive-card[data-slug="shigeru-ban"] .archive-card__media {
+  background: var(--color-bg-soft);
+}
+
+.archive-card[data-slug="projeto-da-paisagem"] .archive-card__media {
+  background: #020305;
 }
 
 .archive-card__media::after {

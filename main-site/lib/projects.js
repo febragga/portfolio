@@ -5,6 +5,7 @@ export const projects = [
     title: 'Estúdio A',
     image: '/img/arquitetura/01_Estúdio_A/render_04.png',
     thumbnail: '/img/arquitetura/01_Estúdio_A/render_04.png',
+    heroMedia: { width: 3840, height: 2160, fit: 'contain', kind: 'render', surface: 'auto' },
     category: 'comercial',
     projectType: 'projeto acadêmico',
     location: 'são paulo - sp',
@@ -16,6 +17,9 @@ export const projects = [
       {
         id: 'img-01',
         type: 'image',
+        mediaKind: 'axonometric',
+        width: 6000,
+        height: 3169,
         src: '/img/arquitetura/01_Estúdio_A/lines.png',
         title: 'Axométrica',
         thumbnail: '/img/arquitetura/01_Estúdio_A/lines.png'
@@ -23,6 +27,9 @@ export const projects = [
       {
         id: 'img-02',
         type: 'image',
+        mediaKind: 'render',
+        width: 3840,
+        height: 2160,
         src: '/img/arquitetura/01_Estúdio_A/render_test.png',
         title: 'Exterior',
         thumbnail: '/img/arquitetura/01_Estúdio_A/render_test.png'
@@ -30,6 +37,9 @@ export const projects = [
       {
         id: 'img-03',
         type: 'image',
+        mediaKind: 'render',
+        width: 3840,
+        height: 2160,
         src: '/img/arquitetura/01_Estúdio_A/render_02.png',
         thumbnail: '/img/arquitetura/01_Estúdio_A/render_02.png',
         title: 'Exterior 2'
@@ -49,6 +59,8 @@ export const projects = [
     title: 'Log Paper House',
     image: '/img/arquitetura/02_ShigeruBan/test_2.png',
     thumbnail: '/img/arquitetura/02_ShigeruBan/test_2.png',
+    heroMedia: { width: 1280, height: 720, fit: 'contain', kind: 'model', surface: 'model' },
+    thumbnailFit: 'contain',
     category: 'habitação',
     projectType: 'projeto de extensão',
     location: 'Bienal de Arquitetura de São Paulo',
@@ -88,6 +100,9 @@ export const projects = [
       {
         id: 'img-01',
         type: 'image',
+        mediaKind: 'render',
+        width: 1280,
+        height: 720,
         src: '/img/arquitetura/02_ShigeruBan/test_1.png',
         title: 'Iso Night View Render',
         thumbnail: '/img/arquitetura/02_ShigeruBan/test_1.png'
@@ -95,6 +110,9 @@ export const projects = [
       {
         id: 'img-02',
         type: 'image',
+        mediaKind: 'render',
+        width: 1280,
+        height: 720,
         src: '/img/arquitetura/02_ShigeruBan/test_3.png',
         title: 'Front View Render',
         thumbnail: '/img/arquitetura/02_ShigeruBan/test_3.png'
@@ -102,6 +120,9 @@ export const projects = [
       {
         id: 'img-03',
         type: 'image',
+        mediaKind: 'photo',
+        width: 1600,
+        height: 1200,
         src: '/img/arquitetura/02_ShigeruBan/build.jpg',
         title: 'Front View Render',
         thumbnail: '/img/arquitetura/02_ShigeruBan/build.jpg'
@@ -114,6 +135,7 @@ export const projects = [
     title: 'Interior Terracota',
     image: '/img/arquitetura/03_Interior_Terracota/untitled.png',
     thumbnail: '/img/arquitetura/03_Interior_Terracota/untitled.png',
+    heroMedia: { width: 1920, height: 1080, fit: 'contain', kind: 'render', surface: 'auto' },
     category: 'habitação',
     projectType: 'projeto pessoal',
     location: '-',
@@ -129,6 +151,7 @@ export const projects = [
     title: 'Edifício Flamboyant',
     image: '/img/arquitetura/04_Projeto2/Image.png',
     thumbnail: '/img/arquitetura/04_Projeto2/Image.png',
+    heroMedia: { width: 2560, height: 1440, fit: 'contain', kind: 'render', surface: 'auto' },
     category: 'Uso misto',
     projectType: 'projeto acadêmico',
     location: 'são paulo - sp',
@@ -140,6 +163,9 @@ export const projects = [
       {
         id: 'img-01',
         type: 'image',
+        mediaKind: 'render',
+        width: 2560,
+        height: 1440,
         src: '/img/arquitetura/04_Projeto2/image2.png',
         title: 'Front View Render',
         thumbnail: '/img/arquitetura/04_Projeto2/image2.png'
@@ -147,6 +173,9 @@ export const projects = [
       {
         id: 'img-02',
         type: 'image',
+        mediaKind: 'plan',
+        width: 2288,
+        height: 1533,
         src: '/img/arquitetura/04_Projeto2/implantação.1.png',
         title: 'Implantação',
         thumbnail: '/img/arquitetura/04_Projeto2/implantação.1.png'
@@ -154,6 +183,9 @@ export const projects = [
       {
         id: 'img-03',
         type: 'image',
+        mediaKind: 'plan',
+        width: 9449,
+        height: 5315,
         src: '/img/arquitetura/04_Projeto2/Plantas23.jpg',
         title: 'Plantas Andares 2 e 3',
         thumbnail: '/img/arquitetura/04_Projeto2/Plantas23.jpg'
@@ -161,6 +193,9 @@ export const projects = [
       {
         id: 'img-04',
         type: 'image',
+        mediaKind: 'diagram',
+        width: 1129,
+        height: 1743,
         src: '/img/arquitetura/04_Projeto2/Santa_Cecília.png',
         title: 'Localização Bairro',
         thumbnail: '/img/arquitetura/04_Projeto2/Santa_Cecília.png'
@@ -173,6 +208,7 @@ export const projects = [
     title: 'Edifício Solaris',
     image: '/img/arquitetura/05_EdConstrução/unnamed.jpg',
     thumbnail: '/img/arquitetura/05_EdConstrução/unnamed.jpg',
+    heroMedia: { width: 1024, height: 572, fit: 'contain', kind: 'render', surface: 'auto' },
     category: 'corporativo',
     projectType: 'projeto acadêmico',
     location: 'são paulo - sp',
@@ -203,6 +239,7 @@ export const projects = [
     title: 'Casa do Lago',
     image: '/img/arquitetura/06_casa_do_lago/2_ps_pp.png',
     thumbnail: '/img/arquitetura/06_casa_do_lago/2_ips.png',
+    heroMedia: { width: 1920, height: 1080, fit: 'contain', kind: 'render', surface: 'auto' },
     category: 'habitação unifamiliar',
     projectType: 'projeto pessoal',
     location: 'uberlândia - mg',
@@ -221,6 +258,9 @@ export const projects = [
       {
         id: 'img-01',
         type: 'image',
+        mediaKind: 'render',
+        width: 1536,
+        height: 1024,
         src: '/img/arquitetura/06_casa_do_lago/2.png',
         title: 'Render Exterior',
         thumbnail: '/img/arquitetura/06_casa_do_lago/2.png'
@@ -228,6 +268,9 @@ export const projects = [
       {
         id: 'img-02',
         type: 'image',
+        mediaKind: 'render',
+        width: 1536,
+        height: 1024,
         src: '/img/arquitetura/06_casa_do_lago/2_ip.png',
         title: 'Render Interior',
         thumbnail: '/img/arquitetura/06_casa_do_lago/2_ip.png'
@@ -235,6 +278,9 @@ export const projects = [
       {
         id: 'img-03',
         type: 'image',
+        mediaKind: 'render',
+        width: 1920,
+        height: 1080,
         src: '/img/arquitetura/06_casa_do_lago/2_ips.png',
         title: 'Render Conceitual',
         thumbnail: '/img/arquitetura/06_casa_do_lago/2_ips.png'
@@ -261,6 +307,8 @@ export const projects = [
     title: 'Desenhos',
     image: '/img/desenhos/Untitled-1.png',
     thumbnail: '/img/desenhos/Untitled-2.png',
+    heroMedia: { width: 2000, height: 2700, fit: 'contain', kind: 'drawing', surface: 'mat' },
+    thumbnailFit: 'contain',
     category: 'desenhos',
     projectType: 'projeto pessoal',
     location: '-',
@@ -272,27 +320,39 @@ export const projects = [
       {
         id: 'img-01',
         type: 'image',
+        mediaKind: 'drawing',
+        width: 2000,
+        height: 2700,
         src: '/img/desenhos/Untitled-1.png',
         title: 'Desenho 01',
         thumbnail: '/img/desenhos/Untitled-1.png'
       },
-            {
+      {
         id: 'img-02',
         type: 'image',
+        mediaKind: 'drawing',
+        width: 5334,
+        height: 3000,
         src: '/img/desenhos/cow-1.png',
         title: 'Desenho 02',
         thumbnail: '/img/desenhos/cow-1.png'
       },
-            {
+      {
         id: 'img-03',
         type: 'image',
+        mediaKind: 'drawing',
+        width: 4960,
+        height: 3508,
         src: '/img/desenhos/salmao.png',
         title: 'Desenho 03',
         thumbnail: '/img/desenhos/salmao.png'
       },
-            {
+      {
         id: 'img-04',
         type: 'image',
+        mediaKind: 'drawing',
+        width: 2000,
+        height: 2000,
         src: '/img/desenhos/Untitled-2.png',
         title: 'Desenho 04',
         thumbnail: '/img/desenhos/Untitled-2.png'
@@ -305,6 +365,8 @@ export const projects = [
     title: 'Objetos 3D',
     image: '/img/objetos/02_REDblueChair/render_5.jpg',
     thumbnail: '/img/objetos/02_REDblueChair/render_5.jpg',
+    heroMedia: { width: 2560, height: 1440, fit: 'contain', kind: 'render', surface: 'studio' },
+    contextLayout: 'paired-prose',
     category: 'Objeto 3D',
     projectType: 'projeto pessoal',
     location: '-',
@@ -344,6 +406,9 @@ export const projects = [
       {
         id: 'postal-mail-cover',
         type: 'image',
+        mediaKind: 'render',
+        width: 1600,
+        height: 1016,
         src: '/img/objetos/04_Post_Mail_Texture_Painting/1.png',
         title: 'Postal Mail — Render',
         thumbnail: '/img/objetos/04_Post_Mail_Texture_Painting/1.png'
@@ -351,9 +416,14 @@ export const projects = [
       {
         id: 'postal-mail-video',
         type: 'video',
+        mediaKind: 'video',
+        width: 1600,
+        height: 3200,
+        duration: 10.04,
         src: '/img/objetos/04_Post_Mail_Texture_Painting/05_DaVinci/final_07.mp4',
         title: 'Postal Mail — Cena de Movimento',
-        thumbnail: '/img/objetos/04_Post_Mail_Texture_Painting/1.png'
+        poster: '/img/objetos/04_Post_Mail_Texture_Painting/2.png',
+        thumbnail: '/img/objetos/04_Post_Mail_Texture_Painting/2.png'
       },
       {
         id: 'eero-saarinen-womb-cover',
@@ -398,6 +468,8 @@ export const projects = [
     title: 'Escola',
     image: '/img/arquitetura/07_Escola/implantacao.png',
     thumbnail: '/img/arquitetura/07_Escola/implantacao.png',
+    heroMedia: { width: 6000, height: 3375, fit: 'contain', kind: 'plan', surface: 'mat' },
+    thumbnailFit: 'contain',
     category: 'edifício público',
     projectType: 'projeto acadêmico',
     location: 'são paulo - sp',
@@ -428,6 +500,8 @@ export const projects = [
     title: 'Escola Transitória Modelo Rural',
     image: '/img/arquitetura/08_lele/explodida4.png',
     thumbnail: '/img/arquitetura/08_lele/explodida4.png',
+    heroMedia: { width: 3308, height: 1666, fit: 'contain', kind: 'axonometric', surface: 'paper' },
+    thumbnailFit: 'contain',
     category: 'edifício público',
     projectType: 'projeto acadêmico',
     location: 'abadiânia - go',
@@ -472,6 +546,8 @@ export const projects = [
     title: 'Biblioteca Alceu Amoroso Lima',
     image: '/img/arquitetura/09_Biblioteca_AML/desenho_geral.png',
     thumbnail: '/img/arquitetura/09_Biblioteca_AML/desenho_geral.png',
+    heroMedia: { width: 1280, height: 700, fit: 'contain', kind: 'drawing', surface: 'mat' },
+    thumbnailFit: 'contain',
     category: 'edifício público',
     projectType: 'projeto acadêmico',
     location: 'são paulo - sp',
@@ -497,6 +573,9 @@ export const projects = [
       {
         id: 'img-01',
         type: 'image',
+        mediaKind: 'drawing',
+        width: 1280,
+        height: 700,
         src: '/img/arquitetura/09_Biblioteca_AML/desenho_geral.png',
         title: 'Desenho Geral',
         poster: '/img/arquitetura/09_Biblioteca_AML/desenho_geral.png'
@@ -504,6 +583,9 @@ export const projects = [
       {
         id: 'img-02',
         type: 'image',
+        mediaKind: 'diagram',
+        width: 2132,
+        height: 1306,
         src: '/img/arquitetura/09_Biblioteca_AML/building_3D_antes.png',
         title: 'Building 3D Antes da Intervenção com Brises',
         poster: '/img/arquitetura/09_Biblioteca_AML/building_3D_antes.png'
@@ -511,6 +593,9 @@ export const projects = [
       {
         id: 'img-03',
         type: 'image',
+        mediaKind: 'diagram',
+        width: 2116,
+        height: 1292,
         src: '/img/arquitetura/09_Biblioteca_AML/building_3D_depois.png',
         title: 'Building 3D Depois da Intervenção com Brises',
         poster: '/img/arquitetura/09_Biblioteca_AML/building_3D_depois.png'
@@ -518,6 +603,9 @@ export const projects = [
       {
         id: 'img-04',
         type: 'image',
+        mediaKind: 'section',
+        width: 2116,
+        height: 1006,
         src: '/img/arquitetura/09_Biblioteca_AML/corte_3D_antes.png',
         title: 'Corte 3D Antes da Intervenção com Brises',
         poster: '/img/arquitetura/09_Biblioteca_AML/corte_3D_antes.png'
@@ -525,6 +613,9 @@ export const projects = [
       {
         id: 'img-05',
         type: 'image',
+        mediaKind: 'section',
+        width: 2110,
+        height: 994,
         src: '/img/arquitetura/09_Biblioteca_AML/corte_3D_depois.png',
         title: 'Corte 3D Depois da Intervenção com Brises',
         poster: '/img/arquitetura/09_Biblioteca_AML/corte_3D_depois.png'
@@ -532,6 +623,9 @@ export const projects = [
       {
         id: 'img-06',
         type: 'image',
+        mediaKind: 'diagram',
+        width: 3748,
+        height: 2383,
         src: '/img/arquitetura/09_Biblioteca_AML/termo_building.png',
         title: 'Edifício sobre análise de incidência solar durante o ano todo',
         poster: '/img/arquitetura/09_Biblioteca_AML/termo_building.png'
@@ -539,6 +633,9 @@ export const projects = [
       {
         id: 'img-07',
         type: 'image',
+        mediaKind: 'diagram',
+        width: 3933,
+        height: 2381,
         src: '/img/arquitetura/09_Biblioteca_AML/termo_building_2.png',
         title: 'Edifício sobre análise de incidência solar durante o ano todo, ângulo 2',
         poster: '/img/arquitetura/09_Biblioteca_AML/termo_building_2.png'
@@ -551,6 +648,8 @@ export const projects = [
     title: 'Projeto da Paisagem',
     image: '/img/arquitetura/10_Projeto_da_Paisagem/PROJETO PROPOSTA AREA 4-CORTE_POS_EDT.png',
     thumbnail: '/img/arquitetura/10_Projeto_da_Paisagem/PROJETO PROPOSTA AREA 4-CORTE_POS_EDT.png',
+    heroMedia: { width: 3840, height: 2160, fit: 'contain', kind: 'section', surface: 'dark' },
+    thumbnailFit: 'contain',
     category: 'paisagismo',
     projectType: 'projeto acadêmico',
     location: 'são paulo - sp',
@@ -562,6 +661,9 @@ export const projects = [
       {
         id: 'img-01',
         type: 'image',
+        mediaKind: 'plan',
+        width: 3840,
+        height: 2160,
         src: '/img/arquitetura/10_Projeto_da_Paisagem/PROJETO PROPOSTA AREA 4-PLANTA.png',
         title: 'Planta da Proposta',
         thumbnail: '/img/arquitetura/10_Projeto_da_Paisagem/PROJETO PROPOSTA AREA 4-PLANTA.png'
@@ -569,6 +671,9 @@ export const projects = [
       {
         id: 'img-02',
         type: 'image',
+        mediaKind: 'section',
+        width: 3840,
+        height: 2160,
         src: '/img/arquitetura/10_Projeto_da_Paisagem/PROJETO PROPOSTA AREA 4-CORTE_POS_EDT.png',
         title: 'Corte da Proposta',
         thumbnail: '/img/arquitetura/10_Projeto_da_Paisagem/PROJETO PROPOSTA AREA 4-CORTE_POS_EDT.png'
@@ -576,6 +681,9 @@ export const projects = [
       {
         id: 'img-03',
         type: 'image',
+        mediaKind: 'diagram',
+        width: 2458,
+        height: 1404,
         src: '/img/arquitetura/10_Projeto_da_Paisagem/TensoGen_gh.png',
         title: 'TensoGen - Script no Grasshopper',
         thumbnail: '/img/arquitetura/10_Projeto_da_Paisagem/TensoGen_gh.png'
@@ -583,6 +691,9 @@ export const projects = [
       {
         id: 'img-04',
         type: 'image',
+        mediaKind: 'render',
+        width: 2497,
+        height: 1498,
         src: '/img/arquitetura/10_Projeto_da_Paisagem/TensoGen_output.png',
         title: 'TensoGen - Resultado',
         thumbnail: '/img/arquitetura/10_Projeto_da_Paisagem/TensoGen_output.png'
@@ -632,3 +743,28 @@ export const formatLabel = (value) => {
 
 // Buscar projeto por slug
 export const getProjectBySlug = (slug) => projects.find(p => p.slug === slug)
+
+export const getProjectHeroMedia = (project) => {
+  const meta = project?.heroMedia || {}
+  const width = Number.isFinite(meta.width) && meta.width > 0 ? meta.width : 16
+  const height = Number.isFinite(meta.height) && meta.height > 0 ? meta.height : 9
+  return {
+    width,
+    height,
+    ratio: width / height,
+    aspectRatio: `${width} / ${height}`,
+    fit: meta.fit || 'contain',
+    kind: meta.kind || 'render',
+    surface: meta.surface || 'auto',
+    focalPoint: meta.focalPoint || 'center',
+  }
+}
+
+export const getProjectContextLayout = (project) => {
+  if (project?.contextLayout) return project.contextLayout
+  const leadText = String(project?.editorialLead || project?.description || '').trim()
+  const bodyText = String(project?.content || '').trim()
+  if (leadText.length > 165) return 'paired-prose'
+  if (bodyText.length > 440) return 'editorial-stack'
+  return 'editorial-split'
+}

@@ -1,0 +1,62 @@
+:root {
+  color-scheme: light dark;
+
+  /* GeoGenViewer v0.9.14 primitives. */
+  --paper: #f6f5f1;
+  --paper-panel: #fdfdfb;
+  --paper-board: #e9e8e4;
+  --paper-active: #e9e7e0;
+  --paper-border: #d9d8d3;
+  --graphite: #0c0d0e;
+  --graphite-panel: #17191a;
+  --graphite-raised: #202223;
+  --graphite-active: #2a2d2f;
+  --graphite-border: #343637;
+  --steel-blue: #24668b;
+  --steel-blue-hover: #154a66;
+  --ice-blue: #b5daf2;
+  --ice-blue-hover: #89c8fa;
+  --brand-blue: #3b82f6;
+
+  /* Semantics shared by route styles and interactive primitives. */
+  --color-bg: light-dark(var(--paper), var(--graphite));
+  --color-surface: light-dark(var(--paper-panel), var(--graphite-panel));
+  --color-bg-raised: var(--color-surface);
+  --color-bg-soft: light-dark(var(--paper-board), var(--graphite-raised));
+  --color-surface-elevated: var(--color-bg-soft);
+  --color-active: light-dark(var(--paper-active), var(--graphite-active));
+  --color-border: light-dark(var(--paper-border), var(--graphite-border));
+  --color-line: var(--color-border);
+  --color-line-strong: light-dark(#aaa9a1, rgb(241 241 238 / 28%));
+  --color-ink: light-dark(#242627, #f1f1ee);
+  --color-ink-dim: light-dark(#454a4c, #b4b8b7);
+  --color-ink-faint: light-dark(#616668, #949897);
+  --color-accent: light-dark(var(--steel-blue), var(--ice-blue));
+  --color-accent-interactive: light-dark(var(--steel-blue-hover), var(--ice-blue-hover));
+  --color-accent-muted: light-dark(#648495, #6b8394);
+  --color-accent-soft: light-dark(var(--steel-blue-hover), #d9edfa);
+  --color-accent-wash: light-dark(rgb(36 102 139 / 9%), rgb(181 218 242 / 12%));
+  --color-accent-ink: light-dark(#fff, var(--graphite));
+  --color-blue: var(--color-accent-interactive);
+  --color-blue-bright: var(--color-accent);
+
+  /* Component surfaces. The media mat and ink over photography are fixed. */
+  --media-mat: #edf0f3;
+  --ink-on-media: #f1f1ee;
+  --overlay-scrim: light-dark(rgb(36 38 39 / 45%), rgb(0 0 0 / 70%));
+  --overlay-shadow: light-dark(rgb(36 38 39 / 15%), rgb(0 0 0 / 48%));
+  --signature-filter: light-dark(#242627, #f1f1ee);
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --target-size: 44px;
+}
+
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+.author-signature {
+  display: block;
+  aspect-ratio: 110.05 / 53.26;
+  background: var(--signature-filter);
+  mask: url('/assinatura.svg') center / contain no-repeat;
+}

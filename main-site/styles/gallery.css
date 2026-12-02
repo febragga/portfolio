@@ -69,7 +69,7 @@ body.media-locked {
 }
 
 .atlas-media--technical {
-  background: #edf0f3;
+  background: var(--media-mat);
 }
 
 .atlas-media__image {
@@ -109,7 +109,7 @@ body.media-locked {
   align-items: center;
   gap: 0.7rem;
   padding-inline: 1rem;
-  background: rgba(12, 13, 14, 0.86);
+  background: var(--color-surface);
   border: 1px solid var(--color-line-strong);
   color: var(--color-ink);
   font-family: var(--font-technical);
@@ -352,7 +352,7 @@ body.media-locked {
   z-index: 1000;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  background: #03060b;
+  background: var(--color-bg);
   animation: lightboxIn 280ms var(--ease-out) both;
 }
 
@@ -409,7 +409,7 @@ body.media-locked {
 
 .atlas-lightbox__media--technical {
   padding: 0;
-  background: #edf0f3;
+  background: var(--media-mat);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -433,8 +433,8 @@ body.media-locked {
   display: flex;
   align-items: center;
   padding-inline: 0.85rem;
-  background: rgba(12, 13, 14, 0.92);
-  border: 1px solid rgba(237, 242, 251, 0.24);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
   color: var(--color-ink);
   font-family: var(--font-technical);
   font-size: 0.72rem;

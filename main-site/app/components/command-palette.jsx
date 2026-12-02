@@ -14,6 +14,9 @@ import {
 } from '@/lib/projects'
 import { builtIns, getBuiltInSearchString } from '@/lib/built-ins'
 import { site } from '@/lib/site'
+import { THEME_OPTIONS } from '@/lib/theme'
+import { ThemeIcon } from '@/components/theme-menu'
+import { setThemePreference, useThemePreference } from '@/components/use-theme'
 
 const pages = [
   { href: '/', number: '00', label: 'Início', meta: 'Página inicial' },
@@ -35,11 +38,13 @@ export default function CommandPalette({ open, onOpenChange }) {
   const router = useRouter()
   const [search, setSearch] = useState('')
   const inputRef = useRef(null)
+  const preference = useThemePreference()
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if (!event.repeat && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
+        if (open) setSearch('')
         onOpenChange(!open)
       }
     }
@@ -77,13 +82,13 @@ export default function CommandPalette({ open, onOpenChange }) {
       <Dialog.Portal>
         <Dialog.Backdrop className="command-overlay" />
         <Dialog.Popup
-          className="command-overlay"
-          style={{ background: 'transparent', backdropFilter: 'none', pointerEvents: 'none' }}
+          className="command-positioner"
           aria-label="Índice rápido do portfólio"
+          initialFocus={inputRef}
         >
-          <div className="command-dialog" style={{ pointerEvents: 'auto' }}>
+          <div className="command-dialog">
             <div className="command-head">
-              <span className="technical-label technical-label--blue">PRJ / Índice rápido</span>
+              <Dialog.Title className="command-head__title">Índice rápido</Dialog.Title>
               <button
                 type="button"
                 className="command-head__close"
@@ -103,7 +108,6 @@ export default function CommandPalette({ open, onOpenChange }) {
                 <span className="command-input-wrap__prompt" aria-hidden="true">⌕</span>
                 <Command.Input
                   ref={inputRef}
-                  autoFocus
                   value={search}
                   onValueChange={setSearch}
                   placeholder="Buscar projeto, tipologia, natureza, ano ou local..."
@@ -236,6 +240,25 @@ export default function CommandPalette({ open, onOpenChange }) {
                     </span>
                     <span className="command-item__arrow" aria-hidden="true">↗</span>
                   </Command.Item>
+                </Command.Group>
+                <Command.Group heading="Tema" className="command-group">
+                  {THEME_OPTIONS.map(({ value, label }) => (
+                    <Command.Item
+                      key={value}
+                      value={`Tema ${label} ${value}`}
+                      onSelect={() => {
+                        setThemePreference(value)
+                        handleOpenChange(false)
+                      }}
+                      className="command-item"
+                    >
+                      <span className="command-item__index"><ThemeIcon theme={value} /></span>
+                      <span className="command-item__body">
+                        <span className="command-item__title">{label}</span>
+                        {preference === value && <span className="command-item__meta">Tema atual</span>}
+                      </span>
+                    </Command.Item>
+                  ))}
                 </Command.Group>
               </Command.List>
             </Command>

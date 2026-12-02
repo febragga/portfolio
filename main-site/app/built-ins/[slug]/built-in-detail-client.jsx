@@ -23,25 +23,52 @@ export default function BuiltInDetailClient({ tool }) {
 
   useEffect(() => {
     const sections = [...document.querySelectorAll('[data-atlas-section]')]
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top))
+    if (!sections.length) return undefined
 
-        if (!visible.length) return
-        const target = visible[0].target
-        setAtlasSection({
-          section: target.dataset.atlasSection,
-          label: target.dataset.atlasLabel,
-        })
-      },
-      { rootMargin: '-18% 0px -62% 0px', threshold: 0 },
-    )
+    let rafId = null
+    const computeActiveSection = () => {
+      rafId = null
+      const headerHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 68
+      const readingLine = headerHeight + Math.min(window.innerHeight * 0.24, 220)
+      const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48
 
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
-  }, [])
+      let active = sections[0]
+      if (nearBottom) {
+        active = sections[sections.length - 1]
+      } else {
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top <= readingLine) {
+            active = section
+          }
+        }
+      }
+
+      const nextSection = active.dataset.atlasSection
+      const nextLabel = active.dataset.atlasLabel
+      setAtlasSection((prev) => (
+        prev.section === nextSection && prev.label === nextLabel
+          ? prev
+          : { section: nextSection, label: nextLabel }
+      ))
+    }
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return
+      rafId = window.requestAnimationFrame(computeActiveSection)
+    }
+
+    scheduleUpdate()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate, { passive: true })
+    window.addEventListener('hashchange', scheduleUpdate)
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      window.removeEventListener('hashchange', scheduleUpdate)
+    }
+  }, [tool.slug])
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {

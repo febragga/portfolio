@@ -32,4 +32,43 @@ A assinatura usa a forma do SVG original e uma cor de tinta ajustada ao tema ati
 - Interações comuns usam 150 ms. Transições maiores usam 220 ms, com a curva `cubic-bezier(0.2, 0, 0, 1)`. O índice rápido abre imediatamente. Os movimentos aplicados a fotos ficam restritos a dispositivos com ponteiro preciso e preferência de movimento compatível.
 - O seletor de tema usa Base UI. O índice usa Base UI e cmdk. As galerias aproveitam Framer Motion onde a troca de mídia pede continuidade.
 
-Veja o [contrato de preferências de tema](SHARED_THEME_CONTRACT.md) e o [relato da sprint](PORTFOLIO_REDESIGN_V2.md).
+## Escala tipográfica editorial (v2.1)
+
+Definida em `main-site/styles/tokens.css` com fórmulas fluidas `clamp()` que combinam unidades `rem + vw` e mantêm razão máxima ≤ 2,5× entre limites (WCAG 1.4.4 Resize Text):
+
+| Função | Token | Intervalo aproximado | Uso |
+| --- | --- | --- | --- |
+| Display | `--type-display` | `44–100 px` | Aberturas institucionais (`/contato`, `/sobre`) |
+| Título de projeto | `--type-project-title` | `38–80 px` | `<h1>` nas páginas de projeto |
+| Título de seção | `--type-section-title` | `30–52 px` | `Arquivo visual`, `Contato direto`, chamadas de seção |
+| Lead editorial | `--type-editorial-lead` | `22–31 px` | Introduções curtas (`≤ 165` caracteres) |
+| Texto introdutório | `--type-intro` | `18–22 px` | Parágrafos iniciais extensos em `paired-prose` |
+| Parágrafo | `--type-body` | `16–18,5 px` | Corpo textual (`45–66ch`, `line-height: 1.7–1.72`) |
+| Legenda | `--type-caption` | `13–15 px` | Legendas e notas editoriais |
+| Metadados / Técnico | `--type-meta` | `11,5–13 px` | Índices, fichas técnicas e rótulos em Geist Mono |
+
+### Composição adaptativa da seção de contexto
+
+O template de projetos (`getProjectContextLayout` em `main-site/lib/projects.js`) adapta automaticamente a diagramação de `02 · Contexto` à extensão real do conteúdo sem alterar textos autorais:
+
+- **`editorial-split`:** lead conciso e corpo médio em duas colunas equilibradas.
+- **`paired-prose`:** quando a descrição inicial é um parágrafo extenso (como em `Objetos 3D`), as duas colunas recebem escalas de leitura compatíveis (`--type-intro` + `--type-body`), evitando linhas curtas e desequilíbrio vertical.
+- **`editorial-stack`:** quando a narrativa principal é extensa (`> 440` caracteres), lead e corpo empilham na mesma coluna de leitura (`max-width: 66ch`), eliminando vazios laterais sem intenção compositiva.
+
+## Política de integridade de mídias
+
+O container adapta-se à mídia; `object-fit: cover` não é aplicado indiscriminadamente a desenhos técnicos, maquetes isoladas ou vídeos.
+
+| Contexto | Política aplicada |
+| --- | --- |
+| Imagem de abertura (`case-hero`) | Proporção intrínseca (`--hero-aspect` / `--hero-ratio`) com `object-fit: contain` e suporte controlado (`auto`, `model`, `mat`, `paper`, `studio`, `dark`). |
+| Desenhos técnicos, plantas, cortes e axonometrias | `object-fit: contain` integral em galeria, abertura e lightbox, com zoom/pan acessíveis e suporte neutro (`--media-mat` ou `#FFFFFF` para pranchas CAD). |
+| Vídeos (`EditorialVideoPlayer`) | `object-fit: contain` preservando a orientação original (ex.: vertical `1600×3200`), poster compatível, `preload="metadata"`, controle central antes do play e barra inferior discreta com scrubber, tempo, mudo e tela cheia. |
+| Capturas de ferramentas (`GeoGenViewer`) | Proporção intrínseca `16 / 10` em todos os containers de destaque e galeria. |
+| Miniaturas de arquivo e paginação | `cover` controlado para renders fotográficos; `contain` para maquetes isoladas (`Log Paper House`) e desenhos técnicos (`Escola`, `Lelé`, `Biblioteca AML`, `Desenhos`, `Paisagem`). |
+
+## Linhas editoriais interativas (`Contato direto`)
+
+Todas as linhas compartilham o mesmo grid de quatro trilhas (`índice | categoria | valor | ações`) com largura fixa na coluna de ações e `padding-inline` simétrico, garantindo alinhamento vertical rigoroso dos valores e espaçamento consistente das ações mesmo quando a linha não possui botão de copiar. O feedback de cópia ocorre inline no próprio controle com ícone de confirmação e estado `aria-live="polite"`.
+
+Veja o [contrato de preferências de tema](SHARED_THEME_CONTRACT.md), o [relato do redesign v2](PORTFOLIO_REDESIGN_V2.md) e o [relato da sprint v2.1](PORTFOLIO_V2.1_REFINEMENT.md).

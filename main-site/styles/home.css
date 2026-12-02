@@ -640,7 +640,7 @@
 .home-builtins__plate a {
   position: relative;
   display: block;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   background: var(--color-bg-soft);
 }
 

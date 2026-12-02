@@ -78,32 +78,40 @@ export default function Contato() {
         </header>
 
         <div className="contact-list">
-          {contactLinks.map((item) => (
-            <div className="contact-row" key={item.index}>
-              <span className="contact-row__index technical-label technical-label--blue">{item.index}</span>
-              <span className="contact-row__label technical-label">{item.label}</span>
-              <a
-                className="contact-row__link"
-                href={item.href}
-                target={item.href.startsWith('http') ? '_blank' : undefined}
-                rel={item.href.startsWith('http') ? 'noreferrer' : undefined}
-              >
-                <strong className={`contact-row__value ${item.isEmail ? 'contact-row__value--email' : ''}`.trim()}>
-                  {item.value}
-                </strong>
-              </a>
-              <div className="contact-row__actions">
-                {item.copyLabel && (
-                  <CopyAction
-                    value={item.value}
-                    label={item.copyLabel}
-                    toastTitle={item.toastTitle}
-                  />
-                )}
-                <span className="contact-row__arrow" aria-hidden="true">↗</span>
+          {contactLinks.map((item) => {
+            const isExternal = item.href.startsWith('http')
+            return (
+              <div className="contact-row" key={item.index}>
+                <span className="contact-row__index technical-label technical-label--blue">{item.index}</span>
+                <span className="contact-row__label technical-label">{item.label}</span>
+                <a
+                  className="contact-row__link"
+                  href={item.href}
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                >
+                  <strong className={`contact-row__value ${item.isEmail ? 'contact-row__value--email' : ''}`.trim()}>
+                    {item.value}
+                  </strong>
+                </a>
+                <div className="contact-row__actions">
+                  {item.copyLabel && (
+                    <CopyAction
+                      value={item.value}
+                      label={item.copyLabel}
+                      toastTitle={item.toastTitle}
+                    />
+                  )}
+                  <span className="contact-row__open" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square">
+                      <path d="M7 17L17 7" />
+                      <path d="M9 7H17V15" />
+                    </svg>
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </section>
 

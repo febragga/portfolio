@@ -212,18 +212,22 @@
 }
 
 .certificate-row {
-  min-height: 118px;
+  position: relative;
+  min-height: 98px;
   display: grid;
   grid-template-columns: 1fr 5fr 4fr 2fr;
   gap: var(--grid-gap);
   align-items: center;
+  padding-inline: clamp(0.85rem, 1.5vw, 1.5rem);
   border-bottom: 1px solid var(--color-line);
-  transition: padding-inline var(--duration-medium) var(--ease-out), background var(--duration-fast);
+  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
 }
 
-.certificate-row:hover {
-  padding-inline: 1rem;
-  background: var(--color-bg-raised);
+@media (hover: hover) and (pointer: fine) {
+  .certificate-row:hover {
+    background: var(--color-surface);
+    border-color: var(--color-accent-muted);
+  }
 }
 
 .certificate-row h3 {

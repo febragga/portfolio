@@ -7,6 +7,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import NumberFlow from '@number-flow/react'
 import { toast } from 'sonner'
 import ArchTooltip from '@/components/arch-tooltip'
+import EditorialVideoPlayer from '@/components/editorial-video-player'
 import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion'
 import '@/styles/gallery.css'
 
@@ -16,9 +17,14 @@ const mediaLabel = {
   pdf: 'PDF',
 }
 
-const technicalMediaPattern = /(planta|corte|elevação|axonom|implantação|prancha|análise|mapa|desenho geral|detalhe construtivo|view 1:20)/i
+const technicalMediaKinds = new Set(['drawing', 'plan', 'section', 'axonometric', 'diagram'])
+const technicalMediaPattern = /(planta|corte|elevação|axom[eé]tr|axonom|implantação|prancha|análise|mapa|desenho geral|detalhe construtivo|view 1:20)/i
 const mediaHash = (index) => `galeria-${String(index + 1).padStart(2, '0')}`
-const isTechnicalMedia = (item) => item?.type === 'image' && technicalMediaPattern.test(item.title || '')
+const isTechnicalMedia = (item) => (
+  item?.type === 'image' && (
+    technicalMediaKinds.has(item.mediaKind) || technicalMediaPattern.test(item.title || '')
+  )
+)
 const initialDrawingView = { scale: 1, x: 0, y: 0 }
 const clamp = (value, minimum, maximum) => Math.min(Math.max(value, minimum), maximum)
 
@@ -203,19 +209,30 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
   const next = () => selectMedia(currentIndexRef.current + 1)
 
   useEffect(() => {
-    const match = window.location.hash.match(/^#galeria-(\d{2})$/)
-    if (!match) return
-    const requestedIndex = Number(match[1]) - 1
-    if (requestedIndex >= 0 && requestedIndex < gallery.length) {
-      const frame = window.requestAnimationFrame(() => {
+    const syncFromHash = (shouldScroll = false) => {
+      const match = window.location.hash.match(/^#galeria-(\d{2})$/)
+      if (!match) return
+      const requestedIndex = Number(match[1]) - 1
+      if (requestedIndex >= 0 && requestedIndex < gallery.length) {
         currentIndexRef.current = requestedIndex
         setCurrentIndex(requestedIndex)
         setCopied(false)
         setFailedMedia(null)
-      })
-      return () => window.cancelAnimationFrame(frame)
+        if (shouldScroll) {
+          window.requestAnimationFrame(() => {
+            stageRef.current?.scrollIntoView({ block: 'start' })
+          })
+        }
+      }
     }
-    return undefined
+
+    const frame = window.requestAnimationFrame(() => syncFromHash(Boolean(window.location.hash)))
+    const onHashChange = () => syncFromHash(true)
+    window.addEventListener('hashchange', onHashChange)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('hashchange', onHashChange)
+    }
   }, [gallery.length])
 
   useEffect(() => () => {
@@ -340,12 +357,6 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
     }
   }
 
-  const playCurrentVideo = () => {
-    const video = stageRef.current?.querySelector('video')
-    video?.play()
-    video?.focus()
-  }
-
   const renderMedia = (item, isFullscreen = false, drawingStyle) => {
     if (!item) return null
 
@@ -355,23 +366,21 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
           <div className="atlas-media__fallback">
             <span className="technical-label technical-label--blue">Vídeo indisponível</span>
             <strong>{item.title}</strong>
-            <a href={item.src} className="text-link">Abrir arquivo</a>
+            <a href={item.src} className="text-link" target="_blank" rel="noopener noreferrer">Abrir arquivo</a>
           </div>
         )
       }
       return (
-        <video
-          className="atlas-media__video"
-          controls
-          playsInline
-          preload="metadata"
-          poster={item.thumbnail}
+        <EditorialVideoPlayer
           key={item.src}
+          src={item.src}
+          poster={item.poster || item.thumbnail}
+          title={item.title}
+          width={item.width}
+          height={item.height}
+          durationHint={item.duration}
           onError={() => setFailedMedia(item.src)}
-        >
-          <source src={item.src} type="video/mp4" />
-          Seu navegador não suporta vídeo.
-        </video>
+        />
       )
     }
 
@@ -492,9 +501,6 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
             Abrir PDF <span aria-hidden="true">↗</span>
           </a>
         )}
-        {currentItem.type === 'video' && (
-          <button type="button" className="atlas-gallery__action" onClick={playCurrentVideo}>Reproduzir</button>
-        )}
       </div>
 
       <div className="atlas-gallery__controlbar">
@@ -539,8 +545,13 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
             onClick={() => selectMedia(index)}
           >
             <span className="atlas-thumbnail__preview">
-              {previewSrc && item.type === 'image' ? (
-                <AtlasImage src={previewSrc} alt="" quality={66} sizes="100px" hidden />
+              {previewSrc && (item.type === 'image' || item.type === 'video') ? (
+                <>
+                  <AtlasImage src={previewSrc} alt="" quality={66} sizes="100px" hidden />
+                  {item.type === 'video' && (
+                    <span className="atlas-thumbnail__badge technical-label" aria-hidden="true">VID</span>
+                  )}
+                </>
               ) : (
                 <span className="atlas-thumbnail__file technical-label">{fileLabel}</span>
               )}

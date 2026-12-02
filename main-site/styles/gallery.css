@@ -197,14 +197,15 @@
   border: 1px solid var(--color-line-strong);
   color: var(--color-ink);
   font-size: 1.15rem;
-  transition: background var(--duration-fast), border-color var(--duration-fast);
 }
 
-.atlas-gallery__navigation button:hover,
-.atlas-lightbox__footer button:hover {
-  background: var(--color-blue);
-  border-color: var(--color-blue);
-  color: var(--color-accent-ink);
+@media (hover: hover) and (pointer: fine) {
+  .atlas-gallery__navigation button:not(:disabled):hover,
+  .atlas-lightbox__footer button:not(:disabled):hover {
+    background: var(--color-accent-wash);
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
 }
 
 .atlas-gallery__index {

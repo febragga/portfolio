@@ -114,6 +114,7 @@ html.archive-reorganizing::view-transition-group(*) {
   text-align: left;
   font-size: 0.8125rem;
   line-height: 1.35;
+  -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
 }
 
@@ -126,13 +127,15 @@ html.archive-reorganizing::view-transition-group(*) {
   flex-shrink: 0;
 }
 
-.archive-filter__option:hover > span:first-child {
-  transform: translateX(4px);
-}
+@media (hover: hover) and (pointer: fine) {
+  .archive-filter__option:hover > span:first-child {
+    transform: translateX(4px);
+  }
 
-.archive-filter__option:hover {
-  color: var(--color-ink);
-  border-color: var(--color-line-strong);
+  .archive-filter__option:hover {
+    color: var(--color-ink);
+    border-color: var(--color-line-strong);
+  }
 }
 
 .archive-filter__option[aria-pressed="true"] {
@@ -685,6 +688,7 @@ html.archive-reorganizing::view-transition-group(*) {
   }
 
   .archive-filter-trigger {
+  -webkit-tap-highlight-color: transparent;
     display: inline-flex;
     align-items: center;
     justify-content: center;

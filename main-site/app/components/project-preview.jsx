@@ -33,7 +33,6 @@ export default function ProjectPreview({
             quality={imageQuality}
             sizes={imageSizes}
           />
-          <span className="selected-project__open" aria-hidden="true">↗</span>
         </div>
         <div className="selected-project__caption">
           <div className="selected-project__head technical-label">

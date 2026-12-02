@@ -7,81 +7,52 @@
 
 /* 1. Page Opening (/built-ins) */
 .builtins-hero {
-  padding-block: clamp(2.5rem, 5vw, 4.75rem);
+  padding-block: clamp(2.15rem, 3.8vw, 3.5rem);
   align-items: end;
   border-bottom: 1px solid var(--color-line);
 }
 
 .builtins-hero__index {
-  grid-column: 1 / span 3;
+  grid-column: 1 / span 2;
   align-self: start;
 }
 
 .builtins-hero__title {
-  grid-column: 4 / span 6;
-  min-width: 0;
+  display: contents;
 }
 
 .builtins-hero__title h1 {
-  font-size: clamp(3.3rem, 7.2vw, 8rem);
+  grid-column: 3 / span 5;
+  font-size: clamp(3.3rem, 6.7vw, 7.75rem);
   font-weight: 200;
   letter-spacing: -0.07em;
   line-height: 0.86;
 }
 
 .builtins-hero__title p {
+  grid-column: 8 / -1;
   max-width: 48ch;
-  margin-top: 1.35rem;
   color: var(--color-ink-dim);
   font-size: clamp(1rem, 1.25vw, 1.2rem);
   line-height: 1.62;
 }
 
-.builtins-hero__count {
-  grid-column: 10 / -1;
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
-  gap: 1rem;
-}
 
-.builtins-hero__count > span {
-  color: var(--color-accent);
-  font-size: clamp(3.2rem, 5.6vw, 6rem);
-  font-weight: 200;
-  letter-spacing: -0.07em;
-  line-height: 0.78;
-  font-variant-numeric: tabular-nums;
-}
 
-.builtins-hero__count-meta {
-  display: grid;
-  gap: 0.25rem;
-}
 
 /* 2. Featured Tool Entry Header */
 .builtin-entry {
-  padding-top: clamp(3rem, 6vw, 6rem);
+  padding-top: clamp(2.5rem, 4vw, 4rem);
 }
 
 .builtin-entry__head {
   align-items: end;
-  padding-bottom: clamp(2rem, 4vw, 3.5rem);
+  padding-bottom: clamp(1.75rem, 2.75vw, 2.5rem);
 }
 
-.builtin-entry__number {
-  grid-column: 1 / span 2;
-  align-self: start;
-  color: var(--color-accent);
-  font-size: clamp(3.75rem, 7vw, 7.5rem);
-  font-weight: 200;
-  letter-spacing: -0.08em;
-  line-height: 0.76;
-  font-variant-numeric: tabular-nums;
-}
 
 .builtin-entry__identity {
-  grid-column: 3 / span 6;
+  grid-column: 1 / span 7;
   min-width: 0;
   display: grid;
   gap: 1rem;
@@ -190,7 +161,7 @@
 .builtin-plate__media {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   background: var(--color-bg-raised);
   border: 1px solid var(--color-border);
   overflow: hidden;
@@ -220,7 +191,7 @@
 }
 
 .builtin-overview__copy {
-  grid-column: 3 / span 6;
+  grid-column: 1 / span 7;
   min-width: 0;
   display: grid;
   gap: 1.5rem;
@@ -317,7 +288,7 @@
 .builtin-spotlight__media {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   background: var(--color-bg);
   border-bottom: 1px solid var(--color-border);
   overflow: hidden;
@@ -461,13 +432,13 @@
   }
 }
 
-.builtin-pill[aria-selected="true"] {
+.builtin-pill[aria-pressed="true"] {
   background: var(--color-surface-elevated);
   border-color: var(--color-accent);
   color: var(--color-ink);
 }
 
-.builtin-pill[aria-selected="true"] .builtin-pill__index {
+.builtin-pill[aria-pressed="true"] .builtin-pill__index {
   color: var(--color-accent);
 }
 
@@ -487,7 +458,7 @@
 .builtin-gallery__frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   background: var(--color-bg);
 }
 
@@ -551,7 +522,7 @@
 .builtin-thumb__media {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   background: var(--color-bg-raised);
   border: 1px solid var(--color-border);
   overflow: hidden;
@@ -650,6 +621,19 @@
   padding-top: var(--section-space);
 }
 
+.builtin-detail__context .case-intro__lead {
+  grid-column: 3 / span 6;
+}
+
+.builtin-detail__context .case-intro__text {
+  grid-column: 3 / span 6;
+}
+
+.builtin-detail__context .builtin-overview__meta {
+  grid-column: 9 / -1;
+  grid-row: 1 / span 2;
+}
+
 .builtin-detail__body .builtin-spotlight,
 .builtin-detail__body .builtin-gallery {
   margin-top: var(--section-space);
@@ -657,14 +641,6 @@
 
 /* 10. Responsive Adjustments */
 @media (max-width: 1050px) {
-  .builtin-entry__number {
-    grid-column: 1 / span 2;
-  }
-
-  .builtin-entry__identity {
-    grid-column: 3 / span 6;
-  }
-
   .builtin-entry__actions {
     grid-column: 9 / -1;
   }
@@ -688,14 +664,16 @@
   }
 
   .builtins-hero__index,
-  .builtins-hero__title,
-  .builtins-hero__count,
-  .builtin-entry__number,
+  .builtins-hero__title h1,
+  .builtins-hero__title p,
   .builtin-entry__identity,
   .builtin-entry__actions,
   .builtin-overview__label,
   .builtin-overview__copy,
   .builtin-overview__meta,
+  .builtin-detail__context .case-intro__lead,
+  .builtin-detail__context .case-intro__text,
+  .builtin-detail__context .builtin-overview__meta,
   .builtin-spotlight__label,
   .builtin-spotlight__intro,
   .builtin-gallery__label,
@@ -705,9 +683,12 @@
     grid-column: 1 / -1;
   }
 
-  .builtins-hero__count,
   .builtin-entry__actions {
     justify-content: flex-start;
+  }
+
+  .builtin-detail__context .builtin-overview__meta {
+    grid-row: auto;
   }
 
   .builtin-entry__head {
@@ -779,10 +760,6 @@
 @media (min-width: 1920px) {
   .builtins-hero__title h1 {
     font-size: clamp(8rem, 4.4vw, 10.5rem);
-  }
-
-  .builtin-entry__number {
-    font-size: clamp(7.5rem, 4vw, 9.5rem);
   }
 
   .builtin-entry__identity h2 {

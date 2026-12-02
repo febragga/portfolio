@@ -24,6 +24,7 @@
 html {
   background: var(--color-bg);
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 0.75rem);
 }
 
 body {
@@ -597,4 +598,14 @@ select:focus-visible,
     border-color: var(--color-accent);
   }
 }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

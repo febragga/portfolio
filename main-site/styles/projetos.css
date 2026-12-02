@@ -8,7 +8,7 @@ html.archive-reorganizing::view-transition-new(root) {
 }
 
 html.archive-reorganizing::view-transition-group(*) {
-  animation-duration: 380ms;
+  animation-duration: var(--duration-medium);
   animation-timing-function: var(--ease-out);
 }
 
@@ -314,7 +314,7 @@ html.archive-reorganizing::view-transition-group(*) {
   align-items: center;
   gap: 0.4rem;
   padding: 0.4rem 0.75rem;
-  background: rgba(181, 218, 242, 0.08);
+  background: var(--color-accent-wash);
   border: 1px solid var(--color-accent-muted);
   border-radius: 4px;
   color: var(--color-ink);
@@ -326,7 +326,7 @@ html.archive-reorganizing::view-transition-group(*) {
 }
 
 .archive-active-filters button:hover {
-  background: rgba(181, 218, 242, 0.14);
+  background: var(--color-active);
   border-color: var(--color-accent-interactive);
 }
 

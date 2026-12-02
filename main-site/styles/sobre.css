@@ -1,5 +1,5 @@
 .about-hero {
-  min-height: calc(100svh - var(--header-height));
+  border-bottom: 1px solid var(--color-border);
   padding-block: clamp(4rem, 8vw, 8rem);
   align-items: start;
 }
@@ -14,10 +14,10 @@
 
 .about-hero__title h1 {
   max-width: 11ch;
-  font-size: clamp(4rem, 8.5vw, 9.5rem);
+  font-size: clamp(3.5rem, 6.8vw, 8.25rem);
   font-weight: 200;
   letter-spacing: -0.075em;
-  line-height: 0.86;
+  line-height: 0.96;
   text-wrap: balance;
 }
 
@@ -41,7 +41,7 @@
 .about-hero__intro {
   grid-column: 3 / span 6;
   align-self: end;
-  margin-top: clamp(3rem, 8vw, 8rem);
+  margin-top: clamp(1.5rem, 3.5vw, 4rem);
 }
 
 .about-hero__intro p {
@@ -108,15 +108,6 @@
 
 .trajectory-entry:hover .trajectory-entry__year > span {
   color: var(--color-accent);
-}
-
-.trajectory-entry__year small {
-  color: var(--color-accent-muted);
-  transition: color var(--duration-fast);
-}
-
-.trajectory-entry:hover .trajectory-entry__year small {
-  color: var(--color-ink-dim);
 }
 
 .trajectory-entry__visual {

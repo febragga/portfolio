@@ -72,16 +72,17 @@ export default function SiteHeader() {
           <div className="site-header__tools">
             <ThemeMenu />
             <ArchTooltip label="Abrir índice rápido (⌘K / Ctrl+K)">
-            <button
-              type="button"
-              className="command-trigger"
-              onClick={() => setCommandOpen(true)}
-              aria-label="Abrir índice rápido de projetos"
-              aria-expanded={commandOpen}
-            >
-              <span className="command-trigger__label">Índice</span>
-              <kbd className="command-trigger__kbd" aria-hidden="true">⌘K</kbd>
-            </button>
+              <button
+                type="button"
+                className="command-trigger"
+                onClick={() => setCommandOpen(true)}
+                aria-haspopup="dialog"
+                aria-keyshortcuts="Control+K Meta+K"
+                aria-expanded={commandOpen}
+              >
+                <span className="command-trigger__label">Índice</span>
+                <kbd className="command-trigger__kbd" aria-hidden="true">⌘K</kbd>
+              </button>
             </ArchTooltip>
           </div>
         </div>

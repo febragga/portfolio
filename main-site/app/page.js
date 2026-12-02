@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { projects, formatLabel } from '@/lib/projects'
-import TechnicalField from '@/components/technical-field'
+import { projects, formatLabel, isMeaningfulValue } from '@/lib/projects'
 import CopyAction from '@/components/copy-action'
 import ProjectPreview from '@/components/project-preview'
 import EditorialSection from '@/components/editorial-section'
@@ -31,21 +30,19 @@ export default function HomePage() {
     .filter(Boolean)
   const featured = selectedProjects[0]
   const featuredBuiltIn = builtIns[0]
+  const builtInPlate = featuredBuiltIn?.gallery.find(({ id }) => id === 'vista-explodida')
 
   return (
     <main id="conteudo" className="home">
       <section className="home-hero">
-        <TechnicalField />
-        <div className="home-hero__gridlines" aria-hidden="true" />
-
         <div className="site-grid grid-12 home-hero__layout">
           <div className="home-intro">
-            <span className="technical-label technical-label--blue section-index">Arquivo 2024—26</span>
-            <img className="home-intro__signature" src="/assinatura.svg" alt="Fernando Braga" />
-            <h1>Arquitetura, computação e representação.</h1>
+            <span className="author-signature home-intro__signature" role="img" aria-label="Fernando Braga" />
+            <h1><span>Arquitetura,</span>{' '}<span>computação e</span>{' '}<span>representação.</span></h1>
             <p>
               Uma seleção de projetos entre desenho técnico, visualização, urbanismo e investigação espacial.
             </p>
+            <Link className="text-link" href="/projetos">Ver arquivo de projetos</Link>
           </div>
 
           <Link href={`/projetos/${featured.slug}`} className="featured-project">
@@ -55,21 +52,19 @@ export default function HomePage() {
                 alt={featured.title}
                 className="featured-project__image"
                 fill
-                priority
-                quality={88}
-                sizes="(max-width: 820px) 100vw, 62vw"
+                preload
+                quality={82}
+                sizes="(max-width: 820px) 92vw, (min-width: 1920px) 1030px, 55vw"
               />
-              <span className="featured-project__coordinate technical-label" aria-hidden="true">23°33′S / 46°38′W</span>
             </div>
             <div className="featured-project__caption">
               <div>
-                <span className="technical-label technical-label--blue">Projeto em destaque · 01</span>
+                <span className="technical-label technical-label--blue">Projeto em destaque · {String(featured.id).padStart(2, '0')}</span>
                 <h2>{featured.title}</h2>
               </div>
               <div className="featured-project__meta technical-label">
-                <span>{formatLabel(featured.projectType)}</span>
-                <span>{featured.year}</span>
-                <span>Abrir projeto ↗</span>
+                <span>{formatLabel(featured.category)} · {featured.year}</span>
+                {isMeaningfulValue(featured.location) && <span>{formatLabel(featured.location)}</span>}
               </div>
             </div>
           </Link>
@@ -79,7 +74,7 @@ export default function HomePage() {
       <section className="home-selected site-grid" aria-labelledby="selected-title">
         <header className="home-section-header grid-12">
           <div className="home-section-header__label">
-            <span className="technical-label section-index">01 · Seleção</span>
+            <span className="technical-label section-index">Projetos</span>
           </div>
           <div className="home-section-header__title">
             <h2 id="selected-title">Trabalhos selecionados</h2>
@@ -93,15 +88,17 @@ export default function HomePage() {
               key={project.slug}
               project={project}
               variant="selected"
-              indexLabel={String(index + 2).padStart(2, '0')}
+              indexLabel={String(project.id).padStart(2, '0')}
               className={`selected-project selected-project--${index + 1}`}
-              imageSizes="(max-width: 820px) 100vw, 62vw"
+              imageSizes={index === 4
+                ? '(min-width: 2560px) 2048px, (min-width: 1920px) 1800px, 100vw'
+                : `(max-width: 820px) 92vw, ${[56, 30, 32, 46][index]}vw`}
             />
           ))}
         </div>
 
         <div className="archive-entry grid-12">
-          <div className="archive-entry__number">12</div>
+          <div className="archive-entry__number" aria-label={`${projects.length} projetos`}>{String(projects.length).padStart(2, '0')}</div>
           <div className="archive-entry__copy">
             <span className="technical-label technical-label--blue">Arquivo completo</span>
             <h2>Todos os projetos, organizados por natureza, tipologia, ano e local.</h2>
@@ -125,10 +122,8 @@ export default function HomePage() {
 
       {featuredBuiltIn && (
         <EditorialSection className="home-builtins site-grid grid-12" aria-labelledby="home-builtins-title">
-          <div className="home-builtins__label">
-            <span className="technical-label section-index">04 · Built-ins</span>
-          </div>
           <div className="home-builtins__copy">
+            <span className="technical-label section-index">04 · Built-ins</span>
             <div className="home-builtins__eyebrow technical-label">
               <BuiltInMark logo={featuredBuiltIn.logo} size={13} decorative />
               <span>{featuredBuiltIn.index} · {featuredBuiltIn.name} · {featuredBuiltIn.category}</span>
@@ -142,6 +137,20 @@ export default function HomePage() {
               <Link href={`/built-ins/${featuredBuiltIn.slug}`} className="text-link">Ver {featuredBuiltIn.name}</Link>
             </div>
           </div>
+          {builtInPlate && (
+            <figure className="home-builtins__plate">
+              <Link href={`/built-ins/${featuredBuiltIn.slug}`} aria-label={`Conhecer ${featuredBuiltIn.name}`}>
+                <Image
+                  src={builtInPlate.src}
+                  alt="Vista explodida de um pavilhão no GeoGenViewer"
+                  fill
+                  quality={82}
+                  sizes="(max-width: 820px) 92vw, 45vw"
+                />
+              </Link>
+              <figcaption className="technical-label">{featuredBuiltIn.name} · {builtInPlate.title}</figcaption>
+            </figure>
+          )}
         </EditorialSection>
       )}
 

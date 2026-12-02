@@ -9,7 +9,7 @@ import EditorialSection from '@/components/editorial-section'
 import { formatLabel, getProjectYearLabel, isMeaningfulValue } from '@/lib/projects'
 
 function PortfolioImage({ src, alt = '', quality, sizes, priority = false }) {
-  return <Image src={src} alt={alt} fill priority={priority} loading={priority ? 'eager' : 'lazy'} quality={quality} sizes={sizes} />
+  return <Image src={src} alt={alt} fill preload={priority} quality={quality} sizes={sizes} />
 }
 
 const getEditorialType = (project) => {
@@ -64,11 +64,10 @@ export default function ProjetoDetailClient({ project, previousProject, nextProj
           <Link href="/projetos" className="case-back">
             <span aria-hidden="true">←</span> Arquivo de projetos
           </Link>
-          <span className="case-coordinate technical-label">PRJ—{projectNumber} · 23°33′S / 46°38′W</span>
+          <span className="case-coordinate technical-label">Projeto {projectNumber}</span>
         </div>
 
         <div className="case-opening__title grid-12">
-          <div className="case-number" aria-hidden="true">{projectNumber}</div>
           <div className="case-title-block">
             <span className="technical-label technical-label--blue">{formatLabel(project.projectType)}</span>
             <h1>{project.title}</h1>
@@ -113,24 +112,26 @@ export default function ProjetoDetailClient({ project, previousProject, nextProj
         />
       </div>
 
-      <nav className={`case-pagination site-grid ${!previousProject || !nextProject ? 'case-pagination--single' : ''}`} aria-label="Navegação entre projetos">
-        {previousProject ? (
-          <Link href={`/projetos/${previousProject.slug}`} className="case-pagination__item case-pagination__item--previous">
-            <PortfolioImage src={previousProject.thumbnail} quality={80} sizes="(max-width: 820px) 100vw, 42vw" />
-            <span className="technical-label">← Projeto anterior · {String(previousProject.id).padStart(2, '0')}</span>
-            <strong>{previousProject.title}</strong>
-            <small className="technical-label">{formatLabel(previousProject.category)} · {getProjectYearLabel(previousProject.year)}</small>
-          </Link>
-        ) : <span />}
-
-        {nextProject ? (
-          <Link href={`/projetos/${nextProject.slug}`} className="case-pagination__item case-pagination__item--next">
-            <PortfolioImage src={nextProject.thumbnail} quality={82} sizes="(max-width: 820px) 100vw, 58vw" />
-            <span className="technical-label">{String(nextProject.id).padStart(2, '0')} · Próximo projeto →</span>
-            <strong>{nextProject.title}</strong>
-            <small className="technical-label">{formatLabel(nextProject.category)} · {getProjectYearLabel(nextProject.year)}</small>
-          </Link>
-        ) : <span />}
+      <nav className="case-pagination site-grid" aria-label="Navegação entre projetos">
+        <div className="case-pagination__heading">
+          <span className="technical-label section-index">Na coleção</span>
+          <Link className="text-link" href="/projetos">Voltar ao arquivo</Link>
+        </div>
+        <div className="case-pagination__entries">
+          {[
+            [previousProject, 'Projeto anterior'],
+            [nextProject, 'Próximo projeto'],
+          ].map(([entry, label]) => entry && (
+            <Link href={`/projetos/${entry.slug}`} className="case-pagination__item" key={entry.slug}>
+              <div className="case-pagination__media">
+                <PortfolioImage src={entry.thumbnail} quality={80} sizes="(max-width: 590px) 92vw, 44vw" />
+              </div>
+              <span className="technical-label">{label} · {String(entry.id).padStart(2, '0')}</span>
+              <strong>{entry.title}</strong>
+              <small className="technical-label">{formatLabel(entry.category)} · {getProjectYearLabel(entry.year)}</small>
+            </Link>
+          ))}
+        </div>
       </nav>
 
       <section className="case-contact site-grid grid-12" aria-labelledby="case-contact-title" data-atlas-section="04" data-atlas-label="Contato">

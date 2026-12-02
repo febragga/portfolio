@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { Dialog } from '@base-ui/react/dialog'
 import NumberFlow from '@number-flow/react'
 import ArchTooltip from '@/components/arch-tooltip'
 import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion'
@@ -23,11 +24,11 @@ export default function BuiltInGallery({
   const safeIndex = gallery.length ? Math.min(Math.max(currentIndex, 0), gallery.length - 1) : 0
   const currentItem = gallery[safeIndex]
 
-  const stageRef = useRef(null)
   const closeButtonRef = useRef(null)
-  const lightboxRef = useRef(null)
+  const expandButtonRef = useRef(null)
   const touchStartRef = useRef(null)
   const currentIndexRef = useRef(safeIndex)
+  const reducedMotion = useReducedMotion()
 
   useEffect(() => {
     currentIndexRef.current = safeIndex
@@ -45,62 +46,8 @@ export default function BuiltInGallery({
     }
   }
 
-  const selectIndexRef = useRef(selectIndex)
-  useEffect(() => {
-    selectIndexRef.current = selectIndex
-  })
-
   const previous = () => selectIndex(currentIndexRef.current - 1)
   const next = () => selectIndex(currentIndexRef.current + 1)
-
-  useEffect(() => {
-    if (!fullscreen) return undefined
-
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setFullscreen(false)
-        return
-      }
-
-      if (event.key === 'Tab') {
-        const focusable = [...(lightboxRef.current?.querySelectorAll(
-          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ) || [])].filter((element) => !element.hasAttribute('aria-hidden'))
-        const first = focusable[0]
-        const last = focusable.at(-1)
-        if (first && last && event.shiftKey && document.activeElement === first) {
-          event.preventDefault()
-          last.focus()
-        } else if (first && last && !event.shiftKey && document.activeElement === last) {
-          event.preventDefault()
-          first.focus()
-        }
-      }
-
-      if (event.key === 'ArrowLeft') selectIndexRef.current(currentIndexRef.current - 1)
-      if (event.key === 'ArrowRight') selectIndexRef.current(currentIndexRef.current + 1)
-    }
-
-    const previousFocus = document.activeElement
-    const stageNode = stageRef.current
-    document.body.classList.add('media-locked')
-    window.addEventListener('keydown', onKeyDown)
-
-    const frame = window.requestAnimationFrame(() => {
-      closeButtonRef.current?.focus()
-    })
-
-    return () => {
-      window.cancelAnimationFrame(frame)
-      document.body.classList.remove('media-locked')
-      window.removeEventListener('keydown', onKeyDown)
-      if (previousFocus instanceof HTMLElement) {
-        previousFocus.focus()
-      } else {
-        stageNode?.focus()
-      }
-    }
-  }, [fullscreen])
 
   const handleKeyDown = (event) => {
     if (event.key === 'ArrowLeft') {
@@ -111,7 +58,7 @@ export default function BuiltInGallery({
       event.preventDefault()
       next()
     }
-    if (event.key.toLowerCase() === 'f') {
+    if (event.key.toLowerCase() === 'f' && !fullscreen) {
       event.preventDefault()
       setFullscreen(true)
     }
@@ -153,15 +100,14 @@ export default function BuiltInGallery({
         </div>
       </header>
 
-      <div className="builtin-gallery__pills" role="tablist" aria-label={`Módulos de ${toolName}`}>
+      <div className="builtin-gallery__pills" role="group" aria-label={`Módulos de ${toolName}`}>
         {gallery.map((item, index) => {
           const isCurrent = index === safeIndex
           return (
             <button
               key={item.id}
               type="button"
-              role="tab"
-              aria-selected={isCurrent}
+              aria-pressed={isCurrent}
               className={`builtin-pill ${item.featured ? 'builtin-pill--priority' : ''}`}
               onClick={() => selectIndex(index)}
             >
@@ -173,7 +119,6 @@ export default function BuiltInGallery({
       </div>
 
       <div
-        ref={stageRef}
         className="builtin-gallery__stage"
         tabIndex={0}
         onKeyDown={handleKeyDown}
@@ -185,10 +130,10 @@ export default function BuiltInGallery({
           <motion.div
             key={currentItem.id}
             className="builtin-gallery__frame"
-            initial={{ opacity: 0.35, transform: 'scale(0.994)' }}
+            initial={reducedMotion ? false : { opacity: 0.35, transform: 'scale(0.994)' }}
             animate={{ opacity: 1, transform: 'scale(1)' }}
-            exit={{ opacity: 0.25 }}
-            transition={{ duration: MOTION_DURATION.menu, ease: MOTION_EASE }}
+            exit={reducedMotion ? undefined : { opacity: 0.25 }}
+            transition={{ duration: reducedMotion ? 0 : MOTION_DURATION.menu, ease: MOTION_EASE }}
           >
             {failedSrc === currentItem.src ? (
               <div className="atlas-media__fallback">
@@ -200,7 +145,7 @@ export default function BuiltInGallery({
                 src={currentItem.src}
                 alt={`${toolName} — ${currentItem.title}: ${currentItem.summary}`}
                 fill
-                loading="eager"
+                loading="lazy"
                 quality={90}
                 sizes="(max-width: 820px) 100vw, 90vw"
                 className="builtin-gallery__image"
@@ -218,6 +163,7 @@ export default function BuiltInGallery({
         </div>
 
         <button
+          ref={expandButtonRef}
           type="button"
           className="atlas-gallery__action"
           onClick={() => setFullscreen(true)}
@@ -260,7 +206,6 @@ export default function BuiltInGallery({
             type="button"
             className="builtin-thumb"
             aria-current={index === safeIndex ? 'true' : undefined}
-            aria-label={`Ver ${item.title}`}
             onClick={() => selectIndex(index)}
           >
             <span className="builtin-thumb__media">
@@ -282,55 +227,57 @@ export default function BuiltInGallery({
         ))}
       </div>
 
-      {fullscreen && (
-        <div
-          ref={lightboxRef}
+      <Dialog.Root open={fullscreen} onOpenChange={setFullscreen}>
+        <Dialog.Portal>
+          <Dialog.Popup
           className="atlas-lightbox"
-          role="dialog"
-          aria-modal="true"
           aria-label={`${toolName} — ${currentItem.title}`}
-        >
-          <header className="atlas-lightbox__header">
-            <div>
-              <span className="technical-label technical-label--blue">{toolIndex} / {currentItem.module}</span>
-              <span className="technical-label">{currentItem.title}</span>
-            </div>
-            <button
-              ref={closeButtonRef}
-              type="button"
-              onClick={() => setFullscreen(false)}
-              aria-label="Fechar visualização"
-            >
-              Fechar ×
-            </button>
-          </header>
-
-          <div
-            className="atlas-lightbox__media"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
+          initialFocus={closeButtonRef}
+          finalFocus={expandButtonRef}
+          onKeyDown={handleKeyDown}
           >
-            <Image
-              src={currentItem.src}
-              alt={`${toolName} — ${currentItem.title}`}
-              fill
-              quality={94}
-              sizes="100vw"
-              className="atlas-media__image"
-            />
-          </div>
+            <header className="atlas-lightbox__header">
+              <div>
+                <span className="technical-label technical-label--blue">{toolIndex} / {currentItem.module}</span>
+                <span className="technical-label">{currentItem.title}</span>
+              </div>
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={() => setFullscreen(false)}
+                aria-label="Fechar visualização"
+              >
+                Fechar <span aria-hidden="true">×</span>
+              </button>
+            </header>
 
-          <footer className="atlas-lightbox__footer">
-            <span className="technical-label">
-              <NumberFlow value={safeIndex + 1} format={{ minimumIntegerDigits: 2 }} /> / {String(gallery.length).padStart(2, '0')} · {currentItem.title}
-            </span>
-            <div>
-              <button type="button" onClick={previous} aria-label="Funcionalidade anterior">←</button>
-              <button type="button" onClick={next} aria-label="Próxima funcionalidade">→</button>
+            <div
+              className="atlas-lightbox__media"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              <Image
+                src={currentItem.src}
+                alt={`${toolName} — ${currentItem.title}`}
+                fill
+                quality={94}
+                sizes="100vw"
+                className="atlas-media__image"
+              />
             </div>
-          </footer>
-        </div>
-      )}
+
+            <footer className="atlas-lightbox__footer">
+              <span className="technical-label">
+                <NumberFlow value={safeIndex + 1} format={{ minimumIntegerDigits: 2 }} /> / {String(gallery.length).padStart(2, '0')} · {currentItem.title}
+              </span>
+              <div>
+                <button type="button" onClick={previous} aria-label="Funcionalidade anterior">←</button>
+                <button type="button" onClick={next} aria-label="Próxima funcionalidade">→</button>
+              </div>
+            </footer>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
     </section>
   )
 }

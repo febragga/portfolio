@@ -55,19 +55,12 @@ export default function BuiltInsPage() {
         </span>
 
         <div className="builtins-hero__title">
-          <h1>Built-ins.</h1>
+          <h1>Built-ins</h1>
           <p>
             Ferramentas computacionais desenvolvidas como extensões da prática arquitetônica, explorando novas possibilidades de projetar, visualizar e fabricar.
           </p>
         </div>
 
-        <div className="builtins-hero__count">
-          <span>{String(builtIns.length).padStart(2, '0')}</span>
-          <div className="builtins-hero__count-meta technical-label">
-            <span>Ferramenta publicada</span>
-            <span>Arquivo expansível</span>
-          </div>
-        </div>
       </header>
 
       {primaryTool && <BuiltInShowcase tool={primaryTool} />}

@@ -17,6 +17,14 @@ export function hasSharedThemeDomain() {
   )
 }
 
+/** @typedef {'light' | 'dark' | 'system'} ThemePreference */
+
+/**
+ * @param {string} domain
+ * @param {string} cookieName
+ * @param {string} storageKey
+ * @returns {ThemePreference}
+ */
 export function readThemePreference(domain, cookieName, storageKey) {
   let shared
   let local
@@ -34,6 +42,11 @@ export function readThemePreference(domain, cookieName, storageKey) {
   return local === 'light' || local === 'dark' ? local : 'system'
 }
 
+/**
+ * @param {ThemePreference} preference
+ * @param {{ light: string, dark: string }} colors
+ * @param {string} systemQuery
+ */
 export function applyThemePreference(preference, colors, systemQuery) {
   document.documentElement.dataset.theme = preference
   const resolved = preference === 'system'

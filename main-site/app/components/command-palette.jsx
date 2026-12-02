@@ -30,8 +30,11 @@ const accentInsensitiveFilter = (value, search) => {
   const normalizedQuery = normalizeText(search).trim()
   if (!normalizedQuery) return 1
   const normalizedValue = normalizeText(value)
-  const tokens = normalizedQuery.split(/\s+/).filter(Boolean)
-  return tokens.every((token) => normalizedValue.includes(token)) ? 1 : 0
+  if (normalizedValue.startsWith(normalizedQuery)) return 1
+  if (normalizedValue.includes(` ${normalizedQuery}`)) return 0.75
+  const tokens = normalizedQuery.split(/\s+/)
+  const words = normalizedValue.split(/[^\p{L}\p{N}]+/u)
+  return tokens.every((token) => words.some((word) => word.startsWith(token))) ? 0.5 : 0
 }
 
 export default function CommandPalette({ open, onOpenChange }) {
@@ -43,6 +46,7 @@ export default function CommandPalette({ open, onOpenChange }) {
   useEffect(() => {
     const onKeyDown = (event) => {
       if (!event.repeat && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        if (!open && document.querySelector('[aria-modal="true"]')) return
         event.preventDefault()
         if (open) setSearch('')
         onOpenChange(!open)
@@ -93,9 +97,8 @@ export default function CommandPalette({ open, onOpenChange }) {
                 type="button"
                 className="command-head__close"
                 onClick={() => handleOpenChange(false)}
-                aria-label="Fechar índice rápido"
               >
-                Esc
+                Fechar
               </button>
             </div>
 

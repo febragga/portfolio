@@ -73,7 +73,7 @@ export default function Sobre() {
         </header>
 
         <div className="trajectory-list">
-          {trajectory.map((item, index) => {
+          {trajectory.map((item) => {
             const hasVisual = Boolean(item.image)
             return (
               <article
@@ -82,9 +82,6 @@ export default function Sobre() {
               >
                 <div className="trajectory-entry__year">
                   <span>{item.year}</span>
-                  <small className="technical-label">
-                    {String(index + 1).padStart(2, '0')} / {String(trajectory.length).padStart(2, '0')}
-                  </small>
                 </div>
                 {hasVisual && (
                   <figure className="trajectory-entry__visual">
@@ -112,7 +109,7 @@ export default function Sobre() {
         <div className="site-grid">
           <header className="about-section-title grid-12">
             <span className="technical-label section-index">02 · Capacidades</span>
-            <h2 id="capabilities-title">Ferramentas organizadas por prática, não por porcentagem.</h2>
+            <h2 id="capabilities-title">Ferramentas por área de atuação</h2>
           </header>
 
           <div className="capabilities-list">

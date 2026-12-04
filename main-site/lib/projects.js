@@ -700,12 +700,118 @@ export const projects = [
       }
     ]
   },
+  {
+    id: 17,
+    slug: 'matriz',
+    title: 'Matriz',
+    image: '/img/arquitetura/11_Matriz/render-praca-roosevelt.jpg',
+    thumbnail: '/img/arquitetura/11_Matriz/render-praca-roosevelt.jpg',
+    heroMedia: { width: 1376, height: 768, fit: 'contain', kind: 'render', surface: 'auto' },
+    category: 'espaço público',
+    projectType: 'competição',
+    competition: 'Terra Viva Competitions',
+    searchKeywords: ['competições', 'concurso', 'praça roosevelt', 'quiosque', 'pavilhão', '117286_1'],
+    location: 'são paulo - sp',
+    year: 2026,
+    status: 'concluído',
+    description: 'Proposta para o concurso Terra Viva Competitions que reinterpreta o quiosque na Praça Roosevelt como infraestrutura aberta, expansível e climática.',
+    content: 'Desenvolvido para o concurso Terra Viva Competitions tendo a Praça Roosevelt, em São Paulo, como campo de estudo, o projeto parte de uma condição recorrente nas cidades contemporâneas: espaços públicos intensamente mineralizados, onde o predomínio do concreto e a escassez de vegetação acentuam o desconforto térmico. Mesmo diante dessas restrições climáticas, a praça é vivida diariamente por moradores, estudantes, artistas, atores, transeuntes e agentes públicos — coexistência que revela o potencial de transformar o conforto ambiental em motor da vida coletiva. Matriz reinterpreta o quiosque como uma infraestrutura aberta, na interseção entre usos sociais e questões ambientais. O programa articula café e balcão de vendas, sistema de captação e armazenamento de água pluvial, palco retrátil para teatro, área de banho — com lona retrátil integrada à cobertura que pode ser removida para formar uma piscina ao nível do piso — e um pequeno galpão de jardinagem voltado às hortas comunitárias nos canteiros da praça. Estruturado em módulos de madeira com painéis translúcidos de policarbonato, toldo têxtil destacável, estrutura retrátil com tirantes e plataformas com caixotes de apoio, o volume se expande para além de seus limites iniciais como um pavilhão no qual piso e cobertura definem ativamente os usos, adaptando-se ao ritmo das horas, das estações e dos encontros urbanos.',
+    gallery: [
+      {
+        id: 'img-01',
+        type: 'image',
+        mediaKind: 'drawing',
+        width: 2508,
+        height: 1198,
+        src: '/img/arquitetura/11_Matriz/perspectiva-modulo.jpg',
+        title: 'Perspectiva Conceitual — Módulo Compacto',
+        thumbnail: '/img/arquitetura/11_Matriz/perspectiva-modulo.jpg'
+      },
+      {
+        id: 'img-02',
+        type: 'image',
+        mediaKind: 'diagram',
+        width: 2094,
+        height: 1348,
+        src: '/img/arquitetura/11_Matriz/insercao-urbana.jpg',
+        title: 'Inserção Urbana — Praça Roosevelt e Triângulo Histórico',
+        thumbnail: '/img/arquitetura/11_Matriz/insercao-urbana.jpg'
+      },
+      {
+        id: 'img-03',
+        type: 'image',
+        mediaKind: 'plan',
+        width: 1289,
+        height: 1891,
+        src: '/img/arquitetura/11_Matriz/implantacao.jpg',
+        title: 'Implantação — Praça Roosevelt',
+        thumbnail: '/img/arquitetura/11_Matriz/implantacao.jpg'
+      },
+      {
+        id: 'img-04',
+        type: 'image',
+        mediaKind: 'plan',
+        width: 3508,
+        height: 2481,
+        src: '/img/arquitetura/11_Matriz/plantas.jpg',
+        title: 'Plantas — Configurações Expandida e Compacta',
+        thumbnail: '/img/arquitetura/11_Matriz/plantas.jpg'
+      },
+      {
+        id: 'img-05',
+        type: 'image',
+        mediaKind: 'section',
+        width: 3508,
+        height: 2481,
+        src: '/img/arquitetura/11_Matriz/cortes.jpg',
+        title: 'Cortes Transversais',
+        thumbnail: '/img/arquitetura/11_Matriz/cortes.jpg'
+      },
+      {
+        id: 'img-06',
+        type: 'image',
+        mediaKind: 'axonometric',
+        width: 1900,
+        height: 3000,
+        src: '/img/arquitetura/11_Matriz/axonometria-explodida.jpg',
+        title: 'Axonometria Explodida — Sistema Construtivo',
+        thumbnail: '/img/arquitetura/11_Matriz/axonometria-explodida.jpg'
+      },
+      {
+        id: 'img-07',
+        type: 'image',
+        mediaKind: 'axonometric',
+        width: 4096,
+        height: 2504,
+        src: '/img/arquitetura/11_Matriz/axonometria-compacta.jpg',
+        title: 'Axonometria — Configuração Compacta',
+        thumbnail: '/img/arquitetura/11_Matriz/axonometria-compacta.jpg'
+      },
+      {
+        id: 'img-08',
+        type: 'image',
+        mediaKind: 'axonometric',
+        width: 4096,
+        height: 2504,
+        src: '/img/arquitetura/11_Matriz/axonometria-expandida.jpg',
+        title: 'Axonometria — Configuração Expandida',
+        thumbnail: '/img/arquitetura/11_Matriz/axonometria-expandida.jpg'
+      },
+      {
+        id: 'pdf-01',
+        type: 'pdf',
+        src: '/img/arquitetura/11_Matriz/prancha-matriz.pdf',
+        title: 'Prancha Completa — Concurso Terra Viva (117286_1)',
+        poster: '/img/arquitetura/11_Matriz/prancha-matriz.pdf'
+      }
+    ]
+  },
 ]
 
 // Extrair categorias, localizações e anos únicos automaticamente
-export const getCategories = () => [...new Set(projects.map(p => p.category))].sort()
-export const getProjectTypes = () => [...new Set(projects.map(p => p.projectType))].sort()
-export const getLocations = () => [...new Set(projects.map(p => p.location))].filter(l => l && l !== '-').sort()
+export const getCategories = () => [...new Set(projects.map(p => p.category))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+export const getProjectTypes = () => [...new Set(projects.map(p => p.projectType))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+export const getLocations = () => [...new Set(projects.map(p => p.location))].filter(l => l && l !== '-').sort((a, b) => a.localeCompare(b, 'pt-BR'))
 export const getYears = () => [...new Set(projects.map(p => p.year))]
   .filter((year) => Number.isFinite(Number(year)))
   .sort((a, b) => Number(b) - Number(a))
@@ -729,6 +835,8 @@ export const getProjectSearchString = (project) => normalizeText([
   project.title,
   project.slug,
   project.projectType,
+  project.competition || '',
+  ...(project.searchKeywords || []),
   project.category,
   isMeaningfulValue(project.location) ? project.location : '',
   isMeaningfulValue(project.year) ? project.year : '',

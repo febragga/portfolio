@@ -36,10 +36,11 @@ export default function ProjetoDetailClient({ project, previousProject, nextProj
   const metadata = [
     ['Natureza', formatLabel(project.projectType)],
     ['Tipologia', formatLabel(project.category)],
+    project.competition ? ['Concurso', project.competition] : null,
     ['Ano', getProjectYearLabel(project.year)],
     ['Local', project.location],
     ['Status', formatLabel(project.status)],
-  ].filter(([, value]) => isMeaningfulValue(value) && value !== 'Sem localização')
+  ].filter(Boolean).filter(([, value]) => isMeaningfulValue(value) && value !== 'Sem localização')
 
   useEffect(() => {
     const sections = [...document.querySelectorAll('[data-atlas-section]')]

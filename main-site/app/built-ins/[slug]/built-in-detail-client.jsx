@@ -95,18 +95,28 @@ export default function BuiltInDetailClient({ tool }) {
             <span aria-hidden="true">←</span> Built-ins
           </Link>
           <span className="case-coordinate technical-label">
-            BLT—{tool.index} · {tool.platform.toUpperCase()} / LOCAL-FIRST
+            BLT—{tool.index} · WEB / LOCAL-FIRST
           </span>
         </div>
 
         <div className="case-opening__title grid-12">
           <div className="case-title-block">
-            <span className="technical-label technical-label--blue">{tool.category}</span>
+            <span className="technical-label technical-label--blue">
+              {tool.fullName || tool.category}
+            </span>
             <div className="builtin-detail__title-row">
               <span className="builtin-brand-mark">
-                <BuiltInMark logo={tool.logo} size={24} decorative />
+                <BuiltInMark logo={tool.logo} size={26} decorative />
               </span>
               <h1>{tool.name}</h1>
+            </div>
+            <div className="builtin-detail__mottos">
+              <p className="builtin-entry__tagline">{tool.tagline}</p>
+              {tool.motto && (
+                <p className="builtin-entry__motto technical-label">
+                  {tool.motto}
+                </p>
+              )}
             </div>
             <div className="builtin-detail__lead-actions">
               <a
@@ -162,12 +172,26 @@ export default function BuiltInDetailClient({ tool }) {
           <div className="case-intro__text">
             <p>{tool.context}</p>
             <p style={{ marginTop: '1.25rem' }}>
-              Desenvolvido com processamento integralmente local no navegador, o sistema interpreta modelos GLB 2.0 acompanhados ou não de manifesto JSON, preservando a privacidade dos arquivos de pesquisa e mantendo a precisão métrica em milímetros.
+              Desenvolvido com processamento integralmente local no navegador, o sistema interpreta modelos GLB/glTF (com ou sem manifesto CAD), Rhino 3DM, OpenBIM IFC (IFC2x3 e IFC4), SketchUp SKP e pacotes portáteis .akg, preservando a privacidade dos arquivos e mantendo a precisão métrica em milímetros em qualquer dispositivo.
             </p>
           </div>
           <div className="builtin-overview__meta">
             <ProjectMetadata items={metadataItems} />
           </div>
+          {tool.triad?.length > 0 && (
+            <div className="builtin-triad" aria-label={`Dimensões de ${tool.name}`}>
+              {tool.triad.map((pillar) => (
+                <div className="builtin-triad__item" key={pillar.index}>
+                  <div className="builtin-triad__head">
+                    <span className="technical-label technical-label--blue">{pillar.index}</span>
+                    <span className="technical-label">{pillar.module}</span>
+                  </div>
+                  <h4>{pillar.title}</h4>
+                  <p>{pillar.summary}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </EditorialSection>
 
         {spotlightItems.length > 0 && (

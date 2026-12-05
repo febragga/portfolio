@@ -125,12 +125,17 @@ export default function HomePage() {
           <div className="home-builtins__copy">
             <span className="technical-label section-index">04 · Built-ins</span>
             <div className="home-builtins__eyebrow technical-label">
-              <BuiltInMark logo={featuredBuiltIn.logo} size={13} decorative />
-              <span>{featuredBuiltIn.index} · {featuredBuiltIn.name} · {featuredBuiltIn.category}</span>
+              <BuiltInMark logo={featuredBuiltIn.logo} size={15} decorative />
+              <span>
+                {featuredBuiltIn.index} · {featuredBuiltIn.name}
+                {featuredBuiltIn.fullName ? ` · ${featuredBuiltIn.fullName}` : ` · ${featuredBuiltIn.category}`}
+              </span>
             </div>
             <h2 id="home-builtins-title">Ferramentas computacionais como extensão do projeto.</h2>
             <p>
-              Além dos trabalhos de arquitetura e representação, desenvolvo aplicações autorais voltadas à geometria computacional, visualização interativa e fabricação digital.
+              {featuredBuiltIn.tagline}{' '}
+              {featuredBuiltIn.motto ? `${featuredBuiltIn.motto} ` : ''}
+              Além dos trabalhos de arquitetura e representação, desenvolvo aplicações autorais voltadas à visualização espacial, interoperabilidade BIM/CAD e fabricação digital.
             </p>
             <div className="home-builtins__actions">
               <Link href="/built-ins" className="text-link">Explorar built-ins</Link>
@@ -142,7 +147,7 @@ export default function HomePage() {
               <Link href={`/built-ins/${featuredBuiltIn.slug}`} aria-label={`Conhecer ${featuredBuiltIn.name}`}>
                 <Image
                   src={builtInPlate.src}
-                  alt="Vista explodida de um pavilhão no GeoGenViewer"
+                  alt={`Vista explodida de um pavilhão no ${featuredBuiltIn.name}`}
                   fill
                   quality={82}
                   sizes="(max-width: 820px) 92vw, 45vw"

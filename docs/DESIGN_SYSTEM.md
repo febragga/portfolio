@@ -1,12 +1,12 @@
 # Sistema visual do portfólio
 
-O portfólio e o GeoGenViewer compartilham a identidade do redesign editorial v0.9.14. A referência é o commit `22616c8` da [main do GeoGenViewer](https://github.com/febragga/geogenviewer/tree/22616c8a3b30e7aa8fc5f8212634af09a1e2a198). O portfólio usa uma escala editorial maior para títulos, respiros e imagens de projeto.
+O portfólio e o AKG (Architecture, Knowledge & Geometry) compartilham a mesma identidade editorial. O portfólio usa uma escala editorial maior para títulos, respiros e imagens de projeto.
 
 ## Cores e funções
 
-Os primitivos de `main-site/styles/tokens.css` alimentam tokens semânticos e superfícies de componentes. Essa estrutura segue o modelo usado no GeoGenViewer e no [tweakcn](https://tweakcn.com/).
+Os primitivos de `main-site/styles/tokens.css` alimentam tokens semânticos e superfícies de componentes. Essa estrutura segue o modelo usado no AKG e no [tweakcn](https://tweakcn.com/).
 
-| Papel | Portfólio | GeoGenViewer | Architectural Paper | Graphite |
+| Papel | Portfólio | AKG | Architectural Paper | Graphite |
 | --- | --- | --- | --- | --- |
 | Fundo | `--color-bg` | `--gg-bg-app` | `#F6F5F1` | `#0C0D0E` |
 | Painel | `--color-surface` | `--gg-bg-panel` | `#FDFDFB` | `#17191A` |
@@ -19,7 +19,7 @@ Os primitivos de `main-site/styles/tokens.css` alimentam tokens semânticos e su
 | Acento e foco | `--color-accent` | `--gg-accent` | `#24668B` | `#B5DAF2` |
 | Acento em hover | `--color-accent-interactive` | `--gg-accent-hover` | `#154A66` | `#89C8FA` |
 | Texto sobre o acento | `--color-accent-ink` | `--gg-accent-ink` | `#FFFFFF` | `#0C0D0E` |
-| Azul da marca GeoGenViewer | `--brand-blue` | `--gg-brand` | `#3B82F6` | `#3B82F6` |
+| Azul técnico auxiliar | `--brand-blue` | `--gg-brand` | `#3B82F6` | `#3B82F6` |
 
 A assinatura usa a forma do SVG original e uma cor de tinta ajustada ao tema ativo. Renders, fotos e capturas mantêm as cores do arquivo. Pranchas técnicas têm suporte neutro `#EDF0F3` e enquadramento que preserva sua proporção.
 
@@ -64,7 +64,7 @@ O container adapta-se à mídia; `object-fit: cover` não é aplicado indiscrimi
 | Imagem de abertura (`case-hero`) | Proporção intrínseca (`--hero-aspect` / `--hero-ratio`) com `object-fit: contain` e suporte controlado (`auto`, `model`, `mat`, `paper`, `studio`, `dark`). |
 | Desenhos técnicos, plantas, cortes e axonometrias | `object-fit: contain` integral em galeria, abertura e lightbox, com zoom/pan acessíveis e suporte neutro (`--media-mat` ou `#FFFFFF` para pranchas CAD). |
 | Vídeos (`EditorialVideoPlayer`) | `object-fit: contain` preservando a orientação original (ex.: vertical `1600×3200`), poster compatível, `preload="metadata"`, controle central antes do play e barra inferior discreta com scrubber, tempo, mudo e tela cheia. |
-| Capturas de ferramentas (`GeoGenViewer`) | Proporção intrínseca `16 / 10` em todos os containers de destaque e galeria. |
+| Capturas de ferramentas (`AKG`) | Proporção intrínseca `16 / 10` em todos os containers de destaque e galeria. |
 | Miniaturas de arquivo e paginação | `cover` controlado para renders fotográficos; `contain` para maquetes isoladas (`Log Paper House`) e desenhos técnicos (`Escola`, `Lelé`, `Biblioteca AML`, `Desenhos`, `Paisagem`). |
 
 ## Linhas editoriais interativas (`Contato direto`)

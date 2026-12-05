@@ -11,7 +11,7 @@ import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion'
 export default function BuiltInGallery({
   gallery = [],
   toolIndex = '001',
-  toolName = 'GeoGenViewer',
+  toolName = 'AKG',
   selectedIndex,
   onSelectIndex,
   sectionId = 'galeria-funcionalidades',

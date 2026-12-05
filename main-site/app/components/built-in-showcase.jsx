@@ -30,17 +30,22 @@ export default function BuiltInShowcase({ tool }) {
       <header className="builtin-entry__head grid-12">
         <div className="builtin-entry__identity">
           <span className="technical-label technical-label--blue">
-            {tool.index} · {tool.category}
+            {tool.index} · {tool.fullName || tool.category}
           </span>
           <div className="builtin-identity__row">
             <span className="builtin-brand-mark">
-              <BuiltInMark logo={tool.logo} size={22} decorative />
+              <BuiltInMark logo={tool.logo} size={24} decorative />
             </span>
             <h2 id={`builtin-title-${tool.slug}`}>{tool.name}</h2>
           </div>
-          <p className="builtin-entry__tagline">
-            {tool.tagline} · {tool.platform} · {tool.architecture}
-          </p>
+          <div className="builtin-entry__mottos">
+            <p className="builtin-entry__tagline">{tool.tagline}</p>
+            {tool.motto && (
+              <p className="builtin-entry__motto technical-label">
+                {tool.motto}
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="builtin-entry__actions">
@@ -84,7 +89,7 @@ export default function BuiltInShowcase({ tool }) {
         </div>
         <div className="builtin-overview__copy">
           <h3 id={`builtin-overview-${tool.slug}`}>
-            Visualização, inspeção e documentação de sistemas construtivos no navegador.
+            Visualização espacial, semântica BIM e geometria computacional no navegador.
           </h3>
           <p>{tool.description}</p>
           <p>{tool.context}</p>
@@ -95,6 +100,20 @@ export default function BuiltInShowcase({ tool }) {
         <div className="builtin-overview__meta">
           <ProjectMetadata items={metadataItems} />
         </div>
+        {tool.triad?.length > 0 && (
+          <div className="builtin-triad" aria-label={`Dimensões de ${tool.name}`}>
+            {tool.triad.map((pillar) => (
+              <div className="builtin-triad__item" key={pillar.index}>
+                <div className="builtin-triad__head">
+                  <span className="technical-label technical-label--blue">{pillar.index}</span>
+                  <span className="technical-label">{pillar.module}</span>
+                </div>
+                <h4>{pillar.title}</h4>
+                <p>{pillar.summary}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </EditorialSection>
 
       {spotlightItems.length > 0 && (

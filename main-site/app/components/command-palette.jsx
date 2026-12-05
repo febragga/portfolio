@@ -170,7 +170,9 @@ export default function CommandPalette({ open, onOpenChange }) {
                       <span className="command-item__index">{tool.index}</span>
                       <span className="command-item__body">
                         <span className="command-item__title">{tool.name}</span>
-                        <span className="command-item__meta">{tool.platform} · {tool.category} · {tool.year}</span>
+                        <span className="command-item__meta">
+                          {tool.fullName || tool.category} · {tool.year}
+                        </span>
                       </span>
                       <span className="command-item__arrow" aria-hidden="true">↗</span>
                     </Command.Item>
@@ -201,7 +203,7 @@ export default function CommandPalette({ open, onOpenChange }) {
                 <Command.Group heading="Ações" className="command-group">
                   {builtIns[0] && (
                     <Command.Item
-                      value={`Abrir ${builtIns[0].name} aplicacao web three.js`}
+                      value={`Abrir ${builtIns[0].name} ${builtIns[0].fullName || ''} aplicacao web cad bim three.js`}
                       onSelect={() => {
                         handleOpenChange(false)
                         window.open(builtIns[0].url, '_blank', 'noopener,noreferrer')
@@ -211,7 +213,9 @@ export default function CommandPalette({ open, onOpenChange }) {
                       <span className="command-item__index">↗</span>
                       <span className="command-item__body">
                         <span className="command-item__title">Abrir {builtIns[0].name}</span>
-                        <span className="command-item__meta">Aplicação web · Nova aba</span>
+                        <span className="command-item__meta">
+                          {builtIns[0].fullName ? `${builtIns[0].fullName} · Nova aba` : 'Aplicação web · Nova aba'}
+                        </span>
                       </span>
                       <span className="command-item__arrow" aria-hidden="true">↗</span>
                     </Command.Item>

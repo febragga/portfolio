@@ -85,10 +85,26 @@
   overflow-wrap: break-word;
 }
 
+.builtin-entry__mottos,
+.builtin-detail__mottos {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.builtin-detail__mottos {
+  margin-top: 0.35rem;
+}
+
 .builtin-entry__tagline {
-  color: var(--color-ink-dim);
-  font-size: clamp(1rem, 1.3vw, 1.22rem);
-  line-height: 1.5;
+  color: var(--color-ink);
+  font-size: clamp(1.05rem, 1.35vw, 1.28rem);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.builtin-entry__motto {
+  color: var(--color-ink-faint);
+  letter-spacing: 0.08em;
 }
 
 .builtin-entry__actions {
@@ -227,6 +243,43 @@
 
 .builtin-overview__meta .case-meta dd {
   overflow-wrap: break-word;
+}
+
+.builtin-triad {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  margin-top: clamp(2rem, 3.5vw, 3rem);
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--color-line);
+}
+
+.builtin-triad__item {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+}
+
+.builtin-triad__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.builtin-triad__item h4 {
+  font-size: clamp(1.2rem, 1.65vw, 1.5rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.builtin-triad__item p {
+  color: var(--color-ink-dim);
+  font-size: 0.94rem;
+  line-height: 1.62;
 }
 
 /* 6. Knolling & Catálogo Highlight Diptych */
@@ -595,7 +648,7 @@
   line-height: 1.65;
 }
 
-/* 9. Detail Dossier (/built-ins/geogenviewer) */
+/* 9. Detail Dossier (/built-ins/akg) */
 .builtin-detail__title-row {
   display: flex;
   flex-wrap: wrap;
@@ -698,6 +751,11 @@
 
   .builtin-spotlight__card {
     grid-column: 1 / -1;
+  }
+
+  .builtin-triad {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
   }
 
   .builtin-gallery__controlbar {

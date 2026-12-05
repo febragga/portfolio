@@ -23,6 +23,15 @@ const nextConfig = {
   images: {
     qualities: [66, 75, 76, 80, 82, 88, 90, 94],
   },
+  async redirects() {
+    return [
+      {
+        source: '/built-ins/geogenviewer',
+        destination: '/built-ins/akg',
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

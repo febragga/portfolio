@@ -12,14 +12,15 @@ export async function generateMetadata({ params }) {
   if (!tool) return {}
 
   const path = `/built-ins/${tool.slug}`
+  const titleLabel = tool.fullName ? `${tool.name} — ${tool.fullName}` : tool.name
   return {
-    title: `${tool.name} — Built-ins`,
+    title: `${titleLabel} · Built-ins`,
     description: tool.description,
     alternates: {
       canonical: path,
     },
     openGraph: {
-      title: titled(`${tool.name} · Built-ins`),
+      title: titled(`${titleLabel} · Built-ins`),
       description: tool.description,
       url: path,
       siteName: site.shortName,
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: 'summary_large_image',
-      title: titled(`${tool.name} · Built-ins`),
+      title: titled(`${titleLabel} · Built-ins`),
       description: tool.description,
     },
   }

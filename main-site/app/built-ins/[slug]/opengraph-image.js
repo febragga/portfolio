@@ -12,8 +12,10 @@ export default async function BuiltInOpenGraphImage({ params }) {
   if (!tool) notFound()
 
   return createSocialImage({
-    eyebrow: `BLT—${tool.index} · ${tool.category}`,
+    eyebrow: `BLT—${tool.index} · ${tool.fullName || tool.category}`,
     title: tool.name,
-    detail: `${tool.platform} · ${tool.technologies.join(' · ')} · ${tool.year}`,
+    detail: tool.motto
+      ? `${tool.tagline} · ${tool.motto}`
+      : `${tool.platform} · ${tool.technologies.join(' · ')} · ${tool.year}`,
   })
 }

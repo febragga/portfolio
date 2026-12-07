@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import BuiltInMark from '@/components/built-in-mark'
 import BuiltInShowcase from '@/components/built-in-showcase'
 import { getLocalizedBuiltIns } from '@/lib/built-ins'
 import { getDictionary, getLocaleMeta, localizePath, resolveLocale } from '@/lib/i18n'
@@ -28,7 +29,6 @@ export default async function BuiltInsPage({ params }) {
   const b = dict.builtIns
   const meta = getLocaleMeta(locale)
   const localizedBuiltIns = getLocalizedBuiltIns(locale)
-  const primaryTool = localizedBuiltIns[0]
   const pageUrl = absoluteUrl(localizePath(locale, '/built-ins'))
 
   const structuredData = {
@@ -73,7 +73,40 @@ export default async function BuiltInsPage({ params }) {
         </div>
       </header>
 
-      {primaryTool && <BuiltInShowcase tool={primaryTool} />}
+      {localizedBuiltIns.length > 1 && (
+        <nav className="builtins-index site-grid" aria-label={b.indexNavAria}>
+          <ul className="builtins-index__list" role="list">
+            {localizedBuiltIns.map((tool) => (
+              <li key={tool.slug} className="builtins-index__item">
+                <a
+                  href={`#builtin-${tool.slug}`}
+                  className="builtins-index__link"
+                  aria-label={`${b.jumpToToolPrefix} ${tool.name} — ${tool.fullName || tool.category}`}
+                >
+                  <span className="builtins-index__head">
+                    <span className="builtins-index__brand">
+                      <span className="builtin-brand-mark builtin-brand-mark--sm">
+                        <BuiltInMark logo={tool.logo} size={18} decorative />
+                      </span>
+                      <span className="technical-label technical-label--blue">{tool.index}</span>
+                      <strong className="builtins-index__name">{tool.name}</strong>
+                    </span>
+                    <span className="technical-label builtins-index__status">{tool.status}</span>
+                  </span>
+                  <span className="builtins-index__meta">
+                    <span className="builtins-index__fullname">{tool.fullName || tool.category}</span>
+                    <span className="builtins-index__arrow" aria-hidden="true">↓</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      {localizedBuiltIns.map((tool, index) => (
+        <BuiltInShowcase key={tool.slug} tool={tool} isFirst={index === 0} />
+      ))}
 
       <section className="builtins-colophon site-grid grid-12" aria-labelledby="builtins-archive-note">
         <div className="builtins-colophon__label">

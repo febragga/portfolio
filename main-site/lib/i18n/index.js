@@ -82,13 +82,27 @@ export function localizeBuiltIn(tool, locale = DEFAULT_LOCALE) {
     category: translation.category || tool.category,
     status: translation.status || tool.status,
     architecture: translation.architecture || tool.architecture,
+    tagline: translation.tagline || tool.tagline,
+    motto: translation.motto || tool.motto,
+    conceptHeading: translation.conceptHeading || tool.conceptHeading,
     description: translation.description || tool.description,
     context: translation.context || tool.context,
+    technicalNote: translation.technicalNote || tool.technicalNote,
     heroImage: {
       ...tool.heroImage,
       alt: translation.heroImage?.alt || tool.heroImage.alt,
       caption: translation.heroImage?.caption || tool.heroImage.caption,
     },
+    spotlight: tool.spotlight
+      ? {
+          ...tool.spotlight,
+          eyebrowLabel: translation.spotlight?.eyebrowLabel || tool.spotlight.eyebrowLabel,
+          sectionLabel: translation.spotlight?.sectionLabel || tool.spotlight.sectionLabel,
+          title: translation.spotlight?.title || tool.spotlight.title,
+          showcaseText: translation.spotlight?.showcaseText || tool.spotlight.showcaseText,
+          detailText: translation.spotlight?.detailText || tool.spotlight.detailText,
+        }
+      : tool.spotlight,
     triad: (tool.triad || []).map((pillar) => {
       const pillarTrans = translation.triad?.[pillar.index]
       if (!pillarTrans) return pillar

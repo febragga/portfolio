@@ -16,6 +16,8 @@ export default function BuiltInGallery({
   selectedIndex,
   onSelectIndex,
   sectionId = 'galeria-funcionalidades',
+  titleId = 'builtin-gallery-title',
+  headingLevel = 2,
 }) {
   const { dictionary } = useLocale()
   const b = dictionary.builtIns
@@ -85,11 +87,13 @@ export default function BuiltInGallery({
 
   if (!gallery.length || !currentItem) return null
 
+  const HeadingTag = headingLevel === 3 ? 'h3' : 'h2'
+
   return (
     <section
       id={sectionId}
       className="builtin-gallery"
-      aria-labelledby="builtin-gallery-title"
+      aria-labelledby={titleId}
       data-atlas-section="04"
       data-atlas-label={b.modulesSectionLabel}
     >
@@ -98,7 +102,7 @@ export default function BuiltInGallery({
           <span className="technical-label section-index">{b.galleryEyebrow}</span>
         </div>
         <div className="builtin-gallery__title-wrap">
-          <h2 id="builtin-gallery-title">{b.galleryTitle}</h2>
+          <HeadingTag id={titleId}>{b.galleryTitle}</HeadingTag>
           <p className="technical-label">
             {String(gallery.length).padStart(2, '0')} {b.galleryHintSuffix}
           </p>
@@ -204,7 +208,11 @@ export default function BuiltInGallery({
         </div>
       </div>
 
-      <div className="builtin-gallery__thumbs" aria-label={b.thumbsAria}>
+      <div
+        className="builtin-gallery__thumbs"
+        style={{ '--thumb-cols': Math.min(gallery.length, 8) }}
+        aria-label={b.thumbsAria}
+      >
         {gallery.map((item, index) => (
           <button
             key={item.id}

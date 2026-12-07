@@ -238,27 +238,28 @@ export default function CommandPalette({ open, onOpenChange }) {
                 </Command.Group>
 
                 <Command.Group heading={cmd.groups.actions} className="command-group">
-                  {localizedBuiltIns[0] && (
+                  {localizedBuiltIns.map((tool) => (
                     <Command.Item
-                      value={`${cmd.openToolPrefix} ${localizedBuiltIns[0].name} ${localizedBuiltIns[0].fullName || ''} app web cad bim three.js`}
+                      key={`open-${tool.slug}`}
+                      value={`${cmd.openToolPrefix} ${tool.name} ${tool.fullName || ''} ${tool.category} app web`}
                       onSelect={() => {
                         handleOpenChange(false)
-                        window.open(localizedBuiltIns[0].url, '_blank', 'noopener,noreferrer')
+                        window.open(tool.url, '_blank', 'noopener,noreferrer')
                       }}
                       className="command-item"
                     >
                       <span className="command-item__index">↗</span>
                       <span className="command-item__body">
-                        <span className="command-item__title">{cmd.openToolPrefix} {localizedBuiltIns[0].name}</span>
+                        <span className="command-item__title">{cmd.openToolPrefix} {tool.name}</span>
                         <span className="command-item__meta">
-                          {localizedBuiltIns[0].fullName
-                            ? `${localizedBuiltIns[0].fullName} · ${cmd.openToolMetaNewTab}`
+                          {tool.fullName
+                            ? `${tool.fullName} · ${cmd.openToolMetaNewTab}`
                             : cmd.openToolMetaWebApp}
                         </span>
                       </span>
                       <span className="command-item__arrow" aria-hidden="true">↗</span>
                     </Command.Item>
-                  )}
+                  ))}
                   <Command.Item
                     value={cmd.copyEmailKeywords}
                     onSelect={copyEmail}

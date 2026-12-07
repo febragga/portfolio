@@ -11,11 +11,19 @@ import { useLocale } from '@/components/locale-provider'
 import { getBuiltInMetadataItems } from '@/lib/built-ins'
 import { localizePath } from '@/lib/i18n'
 
-export default function BuiltInShowcase({ tool }) {
+export default function BuiltInShowcase({ tool, isFirst = true }) {
   const { locale, dictionary } = useLocale()
   const b = dictionary.builtIns
   const [galleryIndex, setGalleryIndex] = useState(0)
   const metadataItems = getBuiltInMetadataItems(tool, locale)
+  const gallerySectionId = `galeria-funcionalidades-${tool.slug}`
+  const galleryTitleId = `builtin-gallery-title-${tool.slug}`
+  const spotlightTitleId = `builtin-spotlight-title-${tool.slug}`
+  const spotlightEyebrow = tool.spotlight?.eyebrowLabel
+    ? `02 · ${tool.spotlight.eyebrowLabel}`
+    : b.fabricationEyebrow
+  const spotlightTitle = tool.spotlight?.title || b.fabricationTitle
+  const spotlightText = tool.spotlight?.showcaseText || b.showcaseFabricationText
   const spotlightItems = (tool.spotlightIds || [])
     .map((id) => ({
       item: tool.gallery.find((entry) => entry.id === id),
@@ -25,12 +33,16 @@ export default function BuiltInShowcase({ tool }) {
 
   const inspectInGallery = (index) => {
     setGalleryIndex(index)
-    const target = document.getElementById('galeria-funcionalidades')
+    const target = document.getElementById(gallerySectionId)
     target?.scrollIntoView({ block: 'start' })
   }
 
   return (
-    <article className="builtin-entry site-grid" aria-labelledby={`builtin-title-${tool.slug}`}>
+    <article
+      id={`builtin-${tool.slug}`}
+      className={`builtin-entry site-grid ${isFirst ? '' : 'builtin-entry--subsequent'}`}
+      aria-labelledby={`builtin-title-${tool.slug}`}
+    >
       <header className="builtin-entry__head grid-12">
         <div className="builtin-entry__identity">
           <span className="technical-label technical-label--blue">
@@ -58,12 +70,14 @@ export default function BuiltInShowcase({ tool }) {
             target="_blank"
             rel="noopener noreferrer"
             className="builtin-cta builtin-cta--primary"
+            aria-label={`${b.openApp} — ${tool.name}`}
           >
             {b.openApp} <span aria-hidden="true">↗</span>
           </a>
           <Link
             href={localizePath(locale, `/built-ins/${tool.slug}`)}
             className="builtin-cta builtin-cta--secondary"
+            aria-label={`${b.aboutTool} — ${tool.name}`}
           >
             {b.aboutTool}
           </Link>
@@ -76,7 +90,8 @@ export default function BuiltInShowcase({ tool }) {
             src={tool.heroImage.src}
             alt={tool.heroImage.alt}
             fill
-            preload
+            preload={isFirst}
+            loading={isFirst ? undefined : 'lazy'}
             quality={88}
             sizes="(min-width: 1440px) 1440px, 92vw"
           />
@@ -93,11 +108,15 @@ export default function BuiltInShowcase({ tool }) {
         </div>
         <div className="builtin-overview__copy">
           <h3 id={`builtin-overview-${tool.slug}`}>
-            {b.conceptHeading}
+            {tool.conceptHeading || b.conceptHeading}
           </h3>
           <p>{tool.description}</p>
           <p>{tool.context}</p>
-          <Link href={localizePath(locale, `/built-ins/${tool.slug}`)} className="text-link">
+          <Link
+            href={localizePath(locale, `/built-ins/${tool.slug}`)}
+            className="text-link"
+            aria-label={`${b.readFullDossier} — ${tool.name}`}
+          >
             {b.readFullDossier}
           </Link>
         </div>
@@ -121,14 +140,14 @@ export default function BuiltInShowcase({ tool }) {
       </EditorialSection>
 
       {spotlightItems.length > 0 && (
-        <section className="builtin-spotlight" aria-labelledby="builtin-spotlight-title">
+        <section className="builtin-spotlight" aria-labelledby={spotlightTitleId}>
           <header className="builtin-spotlight__head grid-12">
             <div className="builtin-spotlight__label">
-              <span className="technical-label section-index">{b.fabricationEyebrow}</span>
+              <span className="technical-label section-index">{spotlightEyebrow}</span>
             </div>
             <div className="builtin-spotlight__intro">
-              <h3 id="builtin-spotlight-title">{b.fabricationTitle}</h3>
-              <p>{b.showcaseFabricationText}</p>
+              <h3 id={spotlightTitleId}>{spotlightTitle}</h3>
+              <p>{spotlightText}</p>
             </div>
           </header>
 
@@ -157,6 +176,7 @@ export default function BuiltInShowcase({ tool }) {
                     type="button"
                     className="builtin-spotlight__trigger"
                     onClick={() => inspectInGallery(index)}
+                    aria-label={`${b.inspectInGallery} — ${item.title}`}
                   >
                     {b.inspectInGallery} <span aria-hidden="true">↓</span>
                   </button>
@@ -173,6 +193,9 @@ export default function BuiltInShowcase({ tool }) {
         toolName={tool.name}
         selectedIndex={galleryIndex}
         onSelectIndex={setGalleryIndex}
+        sectionId={gallerySectionId}
+        titleId={galleryTitleId}
+        headingLevel={3}
       />
     </article>
   )

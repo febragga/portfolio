@@ -22,6 +22,13 @@ export default function BuiltInDetailClient({ tool }) {
   const [galleryIndex, setGalleryIndex] = useState(0)
   const metadataItems = getBuiltInMetadataItems(tool, locale)
 
+  const spotlightEyebrow = tool.spotlight?.eyebrowLabel
+    ? `03 · ${tool.spotlight.eyebrowLabel}`
+    : b.detailFabricationEyebrow
+  const spotlightSectionLabel = tool.spotlight?.sectionLabel || b.fabricationSectionLabel
+  const spotlightTitle = tool.spotlight?.title || b.fabricationTitle
+  const spotlightText = tool.spotlight?.detailText || b.detailFabricationText
+
   const spotlightItems = (tool.spotlightIds || [])
     .map((id) => ({
       item: tool.gallery.find((entry) => entry.id === id),
@@ -135,12 +142,16 @@ export default function BuiltInDetailClient({ tool }) {
               >
                 {b.openApp} <span aria-hidden="true">↗</span>
               </a>
-              <a href="#galeria-funcionalidades" className="builtin-cta builtin-cta--secondary">
-                {b.exploreModules} <span aria-hidden="true">↓</span>
-              </a>
-              <a href={tool.documentationUrl} className="text-link" target="_blank" rel="noreferrer">
-                {b.documentation}
-              </a>
+              {tool.gallery?.length > 0 && (
+                <a href="#galeria-funcionalidades" className="builtin-cta builtin-cta--secondary">
+                  {b.exploreModules} <span aria-hidden="true">↓</span>
+                </a>
+              )}
+              {tool.documentationUrl && (
+                <a href={tool.documentationUrl} className="text-link" target="_blank" rel="noopener noreferrer">
+                  {b.documentation}
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -178,7 +189,9 @@ export default function BuiltInDetailClient({ tool }) {
           </div>
           <div className="case-intro__text">
             <p>{tool.context}</p>
-            <p style={{ marginTop: '1.25rem' }}>{b.detailContextLocalParagraph}</p>
+            {(tool.technicalNote || b.detailContextLocalParagraph) && (
+              <p style={{ marginTop: '1.25rem' }}>{tool.technicalNote || b.detailContextLocalParagraph}</p>
+            )}
           </div>
           <div className="builtin-overview__meta">
             <ProjectMetadata items={metadataItems} />
@@ -204,15 +217,15 @@ export default function BuiltInDetailClient({ tool }) {
             className="builtin-spotlight"
             aria-labelledby="detail-spotlight-title"
             data-atlas-section="03"
-            data-atlas-label={b.fabricationSectionLabel}
+            data-atlas-label={spotlightSectionLabel}
           >
             <header className="builtin-spotlight__head grid-12">
               <div className="builtin-spotlight__label">
-                <span className="technical-label section-index">{b.detailFabricationEyebrow}</span>
+                <span className="technical-label section-index">{spotlightEyebrow}</span>
               </div>
               <div className="builtin-spotlight__intro">
-                <h3 id="detail-spotlight-title">{b.fabricationTitle}</h3>
-                <p>{b.detailFabricationText}</p>
+                <h3 id="detail-spotlight-title">{spotlightTitle}</h3>
+                <p>{spotlightText}</p>
               </div>
             </header>
 

@@ -17,6 +17,7 @@
   --ice-blue: #b5daf2;
   --ice-blue-hover: #89c8fa;
   --brand-blue: #3b82f6;
+  --aks-accent: light-dark(#9e3b3e, #e5b2b3);
 
   /* Semantics shared by route styles and interactive primitives. */
   --color-bg: light-dark(var(--paper), var(--graphite));

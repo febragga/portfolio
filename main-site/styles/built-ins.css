@@ -40,9 +40,111 @@
 
 
 
+/* 1b. Tool Index Strip (/built-ins) */
+.builtins-index {
+  padding-top: clamp(1.25rem, 2.2vw, 1.85rem);
+}
+
+.builtins-index__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+.builtins-index__item {
+  min-width: 0;
+}
+
+.builtins-index__link {
+  display: grid;
+  gap: 0.75rem;
+  min-height: 100%;
+  padding: clamp(1rem, 1.8vw, 1.35rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .builtins-index__link:hover {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-accent-interactive);
+  }
+}
+
+.builtins-index__link:active {
+  transform: scale(0.99);
+}
+
+.builtins-index__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+
+.builtins-index__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.builtins-index__name {
+  font-size: clamp(1.2rem, 1.6vw, 1.45rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.builtins-index__status {
+  color: var(--color-ink-faint);
+}
+
+.builtins-index__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  color: var(--color-ink-dim);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.builtins-index__fullname {
+  min-width: 0;
+}
+
+.builtins-index__arrow {
+  color: var(--color-accent);
+  font-family: var(--font-technical);
+  flex-shrink: 0;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .builtins-index__link:hover .builtins-index__arrow {
+    transform: translateY(2px);
+  }
+}
+
 /* 2. Featured Tool Entry Header */
 .builtin-entry {
   padding-top: clamp(2.5rem, 4vw, 4rem);
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+.builtin-entry--subsequent {
+  margin-top: var(--section-space);
+  padding-top: clamp(3rem, 5.5vw, 5rem);
+  border-top: 1px solid var(--color-line-strong);
 }
 
 .builtin-entry__head {
@@ -74,6 +176,12 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   flex-shrink: 0;
+}
+
+.builtin-brand-mark--sm {
+  width: 32px;
+  height: 32px;
+  background: var(--color-bg-raised);
 }
 
 .builtin-entry__identity h2 {
@@ -436,7 +544,7 @@
   gap: 1rem 2rem;
 }
 
-.builtin-gallery__title-wrap h2 {
+.builtin-gallery__title-wrap :is(h2, h3) {
   font-size: clamp(2.1rem, 4.2vw, 4.5rem);
   font-weight: 300;
   letter-spacing: -0.055em;
@@ -557,7 +665,7 @@
 
 .builtin-gallery__thumbs {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--thumb-cols, 8), minmax(0, 1fr));
   gap: 0.75rem;
   margin-top: 1.5rem;
 }
@@ -717,6 +825,10 @@
     row-gap: 2rem;
   }
 
+  .builtins-index__list {
+    grid-template-columns: 1fr;
+  }
+
   .builtins-hero__index,
   .builtins-hero__title h1,
   .builtins-hero__title p,
@@ -826,12 +938,14 @@
   }
 
   .builtin-spotlight__intro h3,
-  .builtin-gallery__title-wrap h2 {
+  .builtin-gallery__title-wrap :is(h2, h3) {
     font-size: clamp(3.8rem, 2.2vw, 5.2rem);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .builtins-index__link,
+  .builtins-index__arrow,
   .builtin-cta,
   .builtin-pill,
   .builtin-spotlight__card,
@@ -841,6 +955,8 @@
     transition: opacity 120ms linear, color 120ms linear, border-color 120ms linear, background-color 120ms linear;
   }
 
+  .builtins-index__link:active,
+  .builtins-index__link:hover .builtins-index__arrow,
   .builtin-cta:active,
   .builtin-pill:active,
   .builtin-spotlight__card:hover .builtin-spotlight__media img,

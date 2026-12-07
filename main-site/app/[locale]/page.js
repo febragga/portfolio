@@ -173,9 +173,15 @@ export default async function HomePage({ params }) {
               <Link href={localizePath(locale, '/built-ins')} className="text-link">
                 {h.builtInsExploreCta}
               </Link>
-              <Link href={localizePath(locale, `/built-ins/${featuredBuiltIn.slug}`)} className="text-link">
-                {h.builtInsViewToolPrefix} {featuredBuiltIn.name}
-              </Link>
+              {localizedBuiltIns.map((tool) => (
+                <Link
+                  key={tool.slug}
+                  href={localizePath(locale, `/built-ins/${tool.slug}`)}
+                  className="text-link"
+                >
+                  {h.builtInsViewToolPrefix} {tool.name}
+                </Link>
+              ))}
             </div>
           </div>
           {builtInPlate && (

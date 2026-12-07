@@ -12,11 +12,14 @@ export default function BuiltInMark({
 }) {
   const viewBox = logo?.viewBox || '0 0 64 64'
   const label = logo?.label || 'AKG'
+  const rects = Array.isArray(logo?.rects) ? logo.rects : []
   const polygons = Array.isArray(logo?.polygons) && logo.polygons.length > 0
     ? logo.polygons
     : logo?.points
       ? [{ points: logo.points, fill: logo.color || 'var(--color-accent, #24668B)' }]
-      : DEFAULT_AKG_POLYGONS
+      : rects.length > 0
+        ? []
+        : DEFAULT_AKG_POLYGONS
 
   return (
     <svg
@@ -30,8 +33,19 @@ export default function BuiltInMark({
       aria-label={decorative ? undefined : label}
       aria-hidden={decorative ? 'true' : undefined}
     >
+      {rects.map((rect, index) => (
+        <rect
+          key={`rect-${index}`}
+          x={rect.x}
+          y={rect.y}
+          width={rect.width}
+          height={rect.height}
+          rx={rect.rx}
+          fill={rect.fill}
+        />
+      ))}
       {polygons.map((polygon, index) => (
-        <polygon key={index} points={polygon.points} fill={polygon.fill} />
+        <polygon key={`poly-${index}`} points={polygon.points} fill={polygon.fill} />
       ))}
     </svg>
   )

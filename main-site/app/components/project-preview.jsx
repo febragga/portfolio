@@ -1,9 +1,11 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { formatLabel, getProjectYearLabel } from '@/lib/projects'
+import { formatTaxonomyLabel, getProjectYearLabel } from '@/lib/projects'
+import { DEFAULT_LOCALE, localizePath } from '@/lib/i18n'
 
 export default function ProjectPreview({
   project,
+  locale = DEFAULT_LOCALE,
   indexLabel,
   className = '',
   mediaClassName = '',
@@ -12,14 +14,15 @@ export default function ProjectPreview({
   style,
   variant = 'archive',
 }) {
-  const typeLabel = formatLabel(project.projectType)
-  const categoryLabel = formatLabel(project.category)
-  const yearLabel = getProjectYearLabel(project.year)
+  const typeLabel = formatTaxonomyLabel('projectType', project.projectType, locale)
+  const categoryLabel = formatTaxonomyLabel('category', project.category, locale)
+  const yearLabel = getProjectYearLabel(project.year, locale)
+  const href = localizePath(locale, `/projetos/${project.slug}`)
 
   if (variant === 'selected') {
     return (
       <Link
-        href={`/projetos/${project.slug}`}
+        href={href}
         className={className}
         data-slug={project.slug}
         style={style}
@@ -51,7 +54,7 @@ export default function ProjectPreview({
 
   return (
     <Link
-      href={`/projetos/${project.slug}`}
+      href={href}
       className={className}
       data-slug={project.slug}
       style={style}

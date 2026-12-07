@@ -8,17 +8,12 @@ import NumberFlow from '@number-flow/react'
 import { toast } from 'sonner'
 import ArchTooltip from '@/components/arch-tooltip'
 import EditorialVideoPlayer from '@/components/editorial-video-player'
+import { useLocale } from '@/components/locale-provider'
 import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion'
 import '@/styles/gallery.css'
 
-const mediaLabel = {
-  image: 'Imagem',
-  video: 'Vídeo',
-  pdf: 'PDF',
-}
-
 const technicalMediaKinds = new Set(['drawing', 'plan', 'section', 'axonometric', 'diagram'])
-const technicalMediaPattern = /(planta|corte|elevação|axom[eé]tr|axonom|implantação|prancha|análise|mapa|desenho geral|detalhe construtivo|view 1:20)/i
+const technicalMediaPattern = /(planta|corte|elevação|axom[eé]tr|axonom|implantação|prancha|análise|mapa|desenho geral|detalhe construtivo|view 1:20|site plan|floor plan|section|coupe|plan de masse)/i
 const mediaHash = (index) => `galeria-${String(index + 1).padStart(2, '0')}`
 const isTechnicalMedia = (item) => (
   item?.type === 'image' && (
@@ -47,6 +42,9 @@ function AtlasImage({ src, alt, className, quality, sizes, draggable, hidden = f
 }
 
 export default function ProjectGallery({ gallery = [], projectNumber = '', initialIndex = 0 }) {
+  const { locale, dictionary } = useLocale()
+  const g = dictionary.gallery
+  const common = dictionary.common
   const safeInitialIndex = Math.min(Math.max(initialIndex, 0), Math.max(gallery.length - 1, 0))
   const [currentIndex, setCurrentIndex] = useState(safeInitialIndex)
   const [fullscreen, setFullscreen] = useState(false)
@@ -69,6 +67,11 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
 
   const currentItem = gallery[currentIndex]
   const technicalPresentation = isTechnicalMedia(currentItem)
+  const showPortuguesePdfBadge = (
+    currentItem?.type === 'pdf'
+    && currentItem?.documentLang === 'pt'
+    && locale !== 'pt'
+  )
 
   const constrainDrawingView = (view) => {
     const scale = clamp(view.scale, 1, 5)
@@ -346,14 +349,14 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
     try {
       await navigator.clipboard.writeText(url.toString())
       setCopied(true)
-      toast.success('Link da prancha copiado', {
+      toast.success(g.copyLinkSuccessToast, {
         description: currentItem?.title || undefined,
       })
       window.clearTimeout(copyTimerRef.current)
       copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800)
     } catch {
       setCopied(false)
-      toast.error('Não foi possível copiar o link')
+      toast.error(g.copyLinkErrorToast)
     }
   }
 
@@ -364,9 +367,9 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
       if (failedMedia === item.src) {
         return (
           <div className="atlas-media__fallback">
-            <span className="technical-label technical-label--blue">Vídeo indisponível</span>
+            <span className="technical-label technical-label--blue">{common.unavailableVideo}</span>
             <strong>{item.title}</strong>
-            <a href={item.src} className="text-link" target="_blank" rel="noopener noreferrer">Abrir arquivo</a>
+            <a href={item.src} className="text-link" target="_blank" rel="noopener noreferrer">{common.openFile}</a>
           </div>
         )
       }
@@ -385,13 +388,18 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
     }
 
     if (item.type === 'pdf') {
+      const isPtOnly = item.documentLang === 'pt' && locale !== 'pt'
       return (
         <div className={`atlas-pdf ${isFullscreen ? 'atlas-pdf--fullscreen' : ''} ${failedMedia === item.src ? 'is-failed' : ''}`}>
           <iframe src={`${item.src}#toolbar=0&navpanes=0`} title={item.title} loading="lazy" onError={() => setFailedMedia(item.src)} />
           <div className="atlas-pdf__fallback">
-            <span className="technical-label technical-label--blue">PDF</span>
+            <span className="technical-label technical-label--blue">
+              {g.mediaLabels.pdf}{isPtOnly ? ` · ${common.pdfPortugueseBadge}` : ''}
+            </span>
             <strong>{item.title}</strong>
-            <a href={item.src} target="_blank" rel="noopener noreferrer" className="text-link">Abrir PDF</a>
+            <a href={item.src} target="_blank" rel="noopener noreferrer" className="text-link">
+              {g.openPdfAction}
+            </a>
           </div>
         </div>
       )
@@ -402,8 +410,8 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
     if (failedMedia === item.src) {
       return (
         <div className="atlas-media__fallback">
-          <span className="technical-label technical-label--blue">Imagem indisponível</span>
-          <strong>{item.title || 'Imagem do projeto'}</strong>
+          <span className="technical-label technical-label--blue">{common.unavailableImage}</span>
+          <strong>{item.title || common.projectImageFallback}</strong>
         </div>
       )
     }
@@ -423,7 +431,7 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
         <AtlasImage
           className="atlas-media__image"
           src={item.src}
-          alt={item.title || 'Imagem do projeto'}
+          alt={item.title || common.projectImageFallback}
           quality={isFullscreen ? 94 : 90}
           sizes="100vw"
           draggable={false}
@@ -436,12 +444,12 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
 
   if (!gallery.length) {
     return (
-      <section className="atlas-gallery atlas-gallery--empty" aria-labelledby="gallery-title" data-atlas-section="03" data-atlas-label="Arquivo visual">
+      <section className="atlas-gallery atlas-gallery--empty" aria-labelledby="gallery-title" data-atlas-section="03" data-atlas-label={g.visualArchiveTitle}>
         <header className="atlas-gallery__heading">
-          <span className="technical-label section-index">03 · Material</span>
-          <h2 id="gallery-title">Arquivo visual</h2>
+          <span className="technical-label section-index">{g.materialEyebrow}</span>
+          <h2 id="gallery-title">{g.visualArchiveTitle}</h2>
         </header>
-        <p>Este projeto não possui material adicional publicado.</p>
+        <p>{g.emptyNotice}</p>
       </section>
     )
   }
@@ -449,16 +457,19 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
   const drawingImageStyle = technicalPresentation ? {
     transform: `translate3d(${drawingView.x}px, ${drawingView.y}px, 0) scale(${drawingView.scale})`,
   } : undefined
-  const currentMediaLabel = technicalPresentation ? 'Desenho' : (mediaLabel[currentItem.type] || currentItem.type)
+  const currentMediaLabel = technicalPresentation
+    ? g.mediaLabels.drawing
+    : (g.mediaLabels[currentItem.type] || currentItem.type)
+  const itemsLabel = gallery.length === 1 ? g.itemsUnitSingular : g.itemsUnit
 
   return (
-    <section className="atlas-gallery" aria-labelledby="gallery-title" data-atlas-section="03" data-atlas-label="Arquivo visual">
+    <section className="atlas-gallery" aria-labelledby="gallery-title" data-atlas-section="03" data-atlas-label={g.visualArchiveTitle}>
       <header className="atlas-gallery__heading">
         <div>
-          <span className="technical-label section-index">03 · Material</span>
-          <h2 id="gallery-title">Arquivo visual</h2>
+          <span className="technical-label section-index">{g.materialEyebrow}</span>
+          <h2 id="gallery-title">{g.visualArchiveTitle}</h2>
         </div>
-        <p className="technical-label">{String(gallery.length).padStart(2, '0')} itens · Use ← →</p>
+        <p className="technical-label">{String(gallery.length).padStart(2, '0')} {itemsLabel} · {g.keyboardHint}</p>
       </header>
 
       <div
@@ -469,7 +480,7 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
         onKeyDown={handleKeyDown}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        aria-label={`Visualizador: ${currentItem.title}`}
+        aria-label={`${g.viewerAriaPrefix}: ${currentItem.title}`}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -493,12 +504,12 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
 
         {currentItem.type === 'image' && (
           <button ref={expandButtonRef} type="button" className="atlas-gallery__action" onClick={() => setFullscreen(true)}>
-            {technicalPresentation ? 'Inspecionar' : 'Expandir'} <span aria-hidden="true">↗</span>
+            {technicalPresentation ? g.inspectAction : g.expandAction} <span aria-hidden="true">↗</span>
           </button>
         )}
         {currentItem.type === 'pdf' && (
           <a className="atlas-gallery__action" href={currentItem.src} target="_blank" rel="noopener noreferrer">
-            Abrir PDF <span aria-hidden="true">↗</span>
+            {g.openPdfAction}{showPortuguesePdfBadge ? ` (${common.pdfPortugueseBadge})` : ''} <span aria-hidden="true">↗</span>
           </a>
         )}
       </div>
@@ -509,56 +520,57 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
           <div>
             <span className="technical-label technical-label--blue">
               {projectNumber ? `${projectNumber} / ` : ''}{currentMediaLabel}
+              {showPortuguesePdfBadge ? ` · ${common.pdfPortugueseLabel}` : ''}
             </span>
             <h3>{currentItem.title}</h3>
           </div>
         </div>
         <div className="atlas-gallery__utilities">
           <button type="button" className="atlas-gallery__copy" onClick={copyMediaLink} aria-live="polite" data-copied={copied ? 'true' : undefined}>
-            {copied ? 'Copiado ✓' : 'Copiar link'}
+            {copied ? g.copiedLink : g.copyLink}
           </button>
           <div className="atlas-gallery__navigation">
             <span className="atlas-gallery__counter technical-label">
               <NumberFlow value={currentIndex + 1} format={{ minimumIntegerDigits: 2 }} /> / {String(gallery.length).padStart(2, '0')}
             </span>
-            <ArchTooltip label="Item anterior (←)">
-              <button type="button" onClick={previous} aria-label="Item anterior">←</button>
+            <ArchTooltip label={g.prevTooltip}>
+              <button type="button" onClick={previous} aria-label={g.prevAria}>←</button>
             </ArchTooltip>
-            <ArchTooltip label="Próximo item (→)">
-              <button type="button" onClick={next} aria-label="Próximo item">→</button>
+            <ArchTooltip label={g.nextTooltip}>
+              <button type="button" onClick={next} aria-label={g.nextAria}>→</button>
             </ArchTooltip>
           </div>
         </div>
       </div>
 
-      <div className="atlas-gallery__index" aria-label="Índice da galeria">
+      <div className="atlas-gallery__index" aria-label={g.galleryIndexAria}>
         {gallery.map((item, index) => {
           const previewSrc = item.thumbnail || item.poster
           const position = String(index + 1).padStart(2, '0')
           const fileLabel = item.type === 'pdf' ? 'PDF' : item.type === 'video' ? 'VID' : ''
           return (
             <button
-            type="button"
-            key={item.id || `${item.src}-${index}`}
-            className="atlas-thumbnail"
-            aria-current={index === currentIndex ? 'true' : undefined}
-            onClick={() => selectMedia(index)}
-          >
-            <span className="atlas-thumbnail__preview">
-              {previewSrc && (item.type === 'image' || item.type === 'video') ? (
-                <>
-                  <AtlasImage src={previewSrc} alt="" quality={66} sizes="100px" hidden />
-                  {item.type === 'video' && (
-                    <span className="atlas-thumbnail__badge technical-label" aria-hidden="true">VID</span>
-                  )}
-                </>
-              ) : (
-                <span className="atlas-thumbnail__file technical-label">{fileLabel}</span>
-              )}
-            </span>
-            <span className="atlas-thumbnail__number technical-label">{position}</span>
-            <span className="visually-hidden">{item.title}</span>
-          </button>
+              type="button"
+              key={item.id || `${item.src}-${index}`}
+              className="atlas-thumbnail"
+              aria-current={index === currentIndex ? 'true' : undefined}
+              onClick={() => selectMedia(index)}
+            >
+              <span className="atlas-thumbnail__preview">
+                {previewSrc && (item.type === 'image' || item.type === 'video') ? (
+                  <>
+                    <AtlasImage src={previewSrc} alt="" quality={66} sizes="100px" hidden />
+                    {item.type === 'video' && (
+                      <span className="atlas-thumbnail__badge technical-label" aria-hidden="true">VID</span>
+                    )}
+                  </>
+                ) : (
+                  <span className="atlas-thumbnail__file technical-label">{fileLabel}</span>
+                )}
+              </span>
+              <span className="atlas-thumbnail__number technical-label">{position}</span>
+              <span className="visually-hidden">{item.title}</span>
+            </button>
           )
         })}
       </div>
@@ -577,15 +589,15 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
                 <span className="technical-label technical-label--blue">{projectNumber} / {currentMediaLabel}</span>
                 <span className="technical-label">{currentItem.title}</span>
               </div>
-              <button ref={closeButtonRef} type="button" onClick={() => setFullscreen(false)} aria-label="Fechar visualização">
-                Fechar <span aria-hidden="true">×</span>
+              <button ref={closeButtonRef} type="button" onClick={() => setFullscreen(false)} aria-label={g.closeLightboxAria}>
+                {g.closeLabel} <span aria-hidden="true">×</span>
               </button>
             </header>
             <div
               ref={drawingViewportRef}
               className={`atlas-lightbox__media ${technicalPresentation ? 'atlas-lightbox__media--technical' : ''}`}
               tabIndex={technicalPresentation ? 0 : undefined}
-              aria-label={technicalPresentation ? 'Desenho técnico ampliável. Use scroll, gesto de pinça ou as teclas mais e menos para ampliar; zero para redefinir.' : undefined}
+              aria-label={technicalPresentation ? g.drawingZoomAria : undefined}
               onDoubleClick={technicalPresentation ? (event) => zoomDrawing(drawingViewRef.current.scale > 1 ? 1 : 2.25, event.clientX, event.clientY) : undefined}
               onPointerDown={technicalPresentation ? handleDrawingPointerDown : undefined}
               onPointerMove={technicalPresentation ? handleDrawingPointerMove : undefined}
@@ -598,18 +610,18 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
               {renderMedia(currentItem, true, drawingImageStyle)}
               {technicalPresentation && (
                 <span className={`atlas-drawing-hint ${drawingHint ? 'is-visible' : ''}`} aria-hidden="true">
-                  Role ou faça pinça para ampliar
+                  {g.drawingZoomHint}
                 </span>
               )}
             </div>
             <footer className="atlas-lightbox__footer">
               {technicalPresentation ? (
-                <div className="atlas-drawing-tools" role="group" aria-label="Ampliação de desenho">
-                  <button type="button" aria-label="Reduzir ampliação" onClick={() => zoomDrawing(drawingView.scale / 1.35)} disabled={drawingView.scale === 1}>−</button>
-                  <button type="button" className="atlas-drawing-reset" aria-label={`Redefinir ampliação, ${Math.round(drawingView.scale * 100)}%`} onClick={resetDrawingView}>
+                <div className="atlas-drawing-tools" role="group" aria-label={g.drawingToolsAria}>
+                  <button type="button" aria-label={g.zoomOutAria} onClick={() => zoomDrawing(drawingView.scale / 1.35)} disabled={drawingView.scale === 1}>−</button>
+                  <button type="button" className="atlas-drawing-reset" aria-label={`${g.zoomResetAriaPrefix}, ${Math.round(drawingView.scale * 100)}%`} onClick={resetDrawingView}>
                     <NumberFlow value={Math.round(drawingView.scale * 100)} suffix="%" />
                   </button>
-                  <button type="button" aria-label="Ampliar desenho" onClick={() => zoomDrawing(drawingView.scale * 1.35)} disabled={drawingView.scale === 5}>+</button>
+                  <button type="button" aria-label={g.zoomInAria} onClick={() => zoomDrawing(drawingView.scale * 1.35)} disabled={drawingView.scale === 5}>+</button>
                 </div>
               ) : (
                 <span className="technical-label">
@@ -622,8 +634,8 @@ export default function ProjectGallery({ gallery = [], projectNumber = '', initi
                     {String(currentIndex + 1).padStart(2, '0')} / {String(gallery.length).padStart(2, '0')}
                   </span>
                 )}
-                <button type="button" onClick={previous} aria-label="Item anterior">←</button>
-                <button type="button" onClick={next} aria-label="Próximo item">→</button>
+                <button type="button" onClick={previous} aria-label={g.prevAria}>←</button>
+                <button type="button" onClick={next} aria-label={g.nextAria}>→</button>
               </div>
             </footer>
           </Dialog.Popup>

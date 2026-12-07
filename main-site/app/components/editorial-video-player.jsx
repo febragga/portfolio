@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useLocale } from '@/components/locale-provider'
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return '00:00'
@@ -71,12 +72,16 @@ function FullscreenIcon({ active, size = 16 }) {
 export default function EditorialVideoPlayer({
   src,
   poster,
-  title = 'Vídeo do projeto',
+  title,
   width,
   height,
   durationHint,
   onError,
 }) {
+  const { dictionary } = useLocale()
+  const v = dictionary.video
+  const common = dictionary.common
+  const resolvedTitle = title || v.defaultTitle
   const containerRef = useRef(null)
   const videoRef = useRef(null)
   const hideControlsTimerRef = useRef(null)
@@ -224,10 +229,10 @@ export default function EditorialVideoPlayer({
   if (hasError) {
     return (
       <div className="atlas-media__fallback">
-        <span className="technical-label technical-label--blue">Vídeo indisponível</span>
-        <strong>{title}</strong>
+        <span className="technical-label technical-label--blue">{common.unavailableVideo}</span>
+        <strong>{resolvedTitle}</strong>
         <a href={src} className="text-link" target="_blank" rel="noopener noreferrer">
-          Abrir arquivo
+          {common.openFile}
         </a>
       </div>
     )
@@ -250,7 +255,7 @@ export default function EditorialVideoPlayer({
           playsInline
           preload="metadata"
           poster={poster}
-          aria-label={title}
+          aria-label={resolvedTitle}
           onClick={togglePlay}
           onLoadedMetadata={(event) => {
             const video = event.currentTarget
@@ -285,13 +290,13 @@ export default function EditorialVideoPlayer({
           }}
         >
           <source src={src} type="video/mp4" />
-          Seu navegador não suporta a reprodução de vídeo.
+          {v.unsupportedText}
         </video>
 
         {isBuffering && (
           <div className="editorial-video__buffering" role="status" aria-live="polite">
             <span className="editorial-video__spinner" aria-hidden="true" />
-            <span className="visually-hidden">Carregando vídeo</span>
+            <span className="visually-hidden">{v.loadingText}</span>
           </div>
         )}
 
@@ -300,7 +305,7 @@ export default function EditorialVideoPlayer({
             type="button"
             className="editorial-video__center-play"
             onClick={togglePlay}
-            aria-label={hasStarted ? `Continuar reprodução: ${title}` : `Reproduzir vídeo: ${title}`}
+            aria-label={hasStarted ? `${v.resumeAriaPrefix}: ${resolvedTitle}` : `${v.playAriaPrefix}: ${resolvedTitle}`}
           >
             <span className="editorial-video__play-badge" aria-hidden="true">
               <PlayIcon size={22} />
@@ -312,14 +317,14 @@ export default function EditorialVideoPlayer({
       <div
         className="editorial-video__controls"
         role="group"
-        aria-label={`Controles de reprodução: ${title}`}
+        aria-label={`${v.controlsAriaPrefix}: ${resolvedTitle}`}
         onClick={(event) => event.stopPropagation()}
       >
         <button
           type="button"
           className="editorial-video__btn"
           onClick={togglePlay}
-          aria-label={isPlaying ? 'Pausar vídeo' : 'Reproduzir vídeo'}
+          aria-label={isPlaying ? v.pauseAria : v.playAria}
         >
           {isPlaying ? <PauseIcon size={15} /> : <PlayIcon size={16} />}
         </button>
@@ -340,7 +345,7 @@ export default function EditorialVideoPlayer({
             />
           </div>
           <label htmlFor={scrubberId} className="visually-hidden">
-            Progresso do vídeo
+            {v.progressLabel}
           </label>
           <input
             id={scrubberId}
@@ -350,7 +355,7 @@ export default function EditorialVideoPlayer({
             step={0.05}
             value={Math.min(currentTime, duration || 100)}
             onChange={(event) => handleSeek(Number(event.target.value))}
-            aria-valuetext={`${formatTime(currentTime)} de ${formatTime(duration)}`}
+            aria-valuetext={`${formatTime(currentTime)} ${v.progressJoiner} ${formatTime(duration)}`}
           />
         </div>
 
@@ -362,7 +367,7 @@ export default function EditorialVideoPlayer({
           type="button"
           className="editorial-video__btn"
           onClick={toggleMute}
-          aria-label={isMuted ? 'Ativar áudio' : 'Silenciar vídeo'}
+          aria-label={isMuted ? v.unmuteAria : v.muteAria}
           aria-pressed={isMuted}
         >
           <VolumeIcon muted={isMuted} size={15} />
@@ -372,7 +377,7 @@ export default function EditorialVideoPlayer({
           type="button"
           className="editorial-video__btn"
           onClick={toggleFullscreen}
-          aria-label={isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
+          aria-label={isFullscreen ? v.exitFullscreenAria : v.fullscreenAria}
           aria-pressed={isFullscreen}
         >
           <FullscreenIcon active={isFullscreen} size={15} />

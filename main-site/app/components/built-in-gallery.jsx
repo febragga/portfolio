@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Dialog } from '@base-ui/react/dialog'
 import NumberFlow from '@number-flow/react'
 import ArchTooltip from '@/components/arch-tooltip'
+import { useLocale } from '@/components/locale-provider'
 import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion'
 
 export default function BuiltInGallery({
@@ -16,6 +17,10 @@ export default function BuiltInGallery({
   onSelectIndex,
   sectionId = 'galeria-funcionalidades',
 }) {
+  const { dictionary } = useLocale()
+  const b = dictionary.builtIns
+  const g = dictionary.gallery
+  const common = dictionary.common
   const [internalIndex, setInternalIndex] = useState(0)
   const [fullscreen, setFullscreen] = useState(false)
   const [failedSrc, setFailedSrc] = useState(null)
@@ -86,21 +91,21 @@ export default function BuiltInGallery({
       className="builtin-gallery"
       aria-labelledby="builtin-gallery-title"
       data-atlas-section="04"
-      data-atlas-label="Módulos"
+      data-atlas-label={b.modulesSectionLabel}
     >
       <header className="builtin-gallery__head grid-12">
         <div className="builtin-gallery__label">
-          <span className="technical-label section-index">03 · Sistema e módulos</span>
+          <span className="technical-label section-index">{b.galleryEyebrow}</span>
         </div>
         <div className="builtin-gallery__title-wrap">
-          <h2 id="builtin-gallery-title">Galeria de funcionalidades</h2>
+          <h2 id="builtin-gallery-title">{b.galleryTitle}</h2>
           <p className="technical-label">
-            {String(gallery.length).padStart(2, '0')} módulos capturados em execução · Use ← → ou selecione abaixo
+            {String(gallery.length).padStart(2, '0')} {b.galleryHintSuffix}
           </p>
         </div>
       </header>
 
-      <div className="builtin-gallery__pills" role="group" aria-label={`Módulos de ${toolName}`}>
+      <div className="builtin-gallery__pills" role="group" aria-label={`${b.modulesAriaPrefix} ${toolName}`}>
         {gallery.map((item, index) => {
           const isCurrent = index === safeIndex
           return (
@@ -124,7 +129,7 @@ export default function BuiltInGallery({
         onKeyDown={handleKeyDown}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        aria-label={`Visualizador de módulo: ${currentItem.title}`}
+        aria-label={`${b.moduleViewerAriaPrefix}: ${currentItem.title}`}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -137,7 +142,7 @@ export default function BuiltInGallery({
           >
             {failedSrc === currentItem.src ? (
               <div className="atlas-media__fallback">
-                <span className="technical-label technical-label--blue">Captura indisponível</span>
+                <span className="technical-label technical-label--blue">{common.unavailableCapture}</span>
                 <strong>{currentItem.title}</strong>
               </div>
             ) : (
@@ -168,7 +173,7 @@ export default function BuiltInGallery({
           className="atlas-gallery__action"
           onClick={() => setFullscreen(true)}
         >
-          Expandir <span aria-hidden="true">↗</span>
+          {g.expandAction} <span aria-hidden="true">↗</span>
         </button>
       </div>
 
@@ -190,16 +195,16 @@ export default function BuiltInGallery({
           <span className="atlas-gallery__counter technical-label">
             <NumberFlow value={safeIndex + 1} format={{ minimumIntegerDigits: 2 }} /> / {String(gallery.length).padStart(2, '0')}
           </span>
-          <ArchTooltip label="Funcionalidade anterior (←)">
-            <button type="button" onClick={previous} aria-label="Funcionalidade anterior">←</button>
+          <ArchTooltip label={b.prevFeatureTooltip}>
+            <button type="button" onClick={previous} aria-label={b.prevFeatureAria}>←</button>
           </ArchTooltip>
-          <ArchTooltip label="Próxima funcionalidade (→)">
-            <button type="button" onClick={next} aria-label="Próxima funcionalidade">→</button>
+          <ArchTooltip label={b.nextFeatureTooltip}>
+            <button type="button" onClick={next} aria-label={b.nextFeatureAria}>→</button>
           </ArchTooltip>
         </div>
       </div>
 
-      <div className="builtin-gallery__thumbs" aria-label="Miniaturas das funcionalidades">
+      <div className="builtin-gallery__thumbs" aria-label={b.thumbsAria}>
         {gallery.map((item, index) => (
           <button
             key={item.id}
@@ -230,11 +235,11 @@ export default function BuiltInGallery({
       <Dialog.Root open={fullscreen} onOpenChange={setFullscreen}>
         <Dialog.Portal>
           <Dialog.Popup
-          className="atlas-lightbox"
-          aria-label={`${toolName} — ${currentItem.title}`}
-          initialFocus={closeButtonRef}
-          finalFocus={expandButtonRef}
-          onKeyDown={handleKeyDown}
+            className="atlas-lightbox"
+            aria-label={`${toolName} — ${currentItem.title}`}
+            initialFocus={closeButtonRef}
+            finalFocus={expandButtonRef}
+            onKeyDown={handleKeyDown}
           >
             <header className="atlas-lightbox__header">
               <div>
@@ -245,9 +250,9 @@ export default function BuiltInGallery({
                 ref={closeButtonRef}
                 type="button"
                 onClick={() => setFullscreen(false)}
-                aria-label="Fechar visualização"
+                aria-label={g.closeLightboxAria}
               >
-                Fechar <span aria-hidden="true">×</span>
+                {g.closeLabel} <span aria-hidden="true">×</span>
               </button>
             </header>
 
@@ -271,8 +276,8 @@ export default function BuiltInGallery({
                 <NumberFlow value={safeIndex + 1} format={{ minimumIntegerDigits: 2 }} /> / {String(gallery.length).padStart(2, '0')} · {currentItem.title}
               </span>
               <div>
-                <button type="button" onClick={previous} aria-label="Funcionalidade anterior">←</button>
-                <button type="button" onClick={next} aria-label="Próxima funcionalidade">→</button>
+                <button type="button" onClick={previous} aria-label={b.prevFeatureAria}>←</button>
+                <button type="button" onClick={next} aria-label={b.nextFeatureAria}>→</button>
               </div>
             </footer>
           </Dialog.Popup>

@@ -1,30 +1,30 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import { Dialog } from '@base-ui/react/dialog'
 import { Command } from 'cmdk'
 import { toast } from 'sonner'
 import {
-  projects,
-  formatLabel,
+  formatTaxonomyLabel,
+  getLocalizedProjects,
   getProjectSearchString,
   getProjectYearLabel,
   normalizeText,
 } from '@/lib/projects'
-import { builtIns, getBuiltInSearchString } from '@/lib/built-ins'
+import { getBuiltInSearchString, getLocalizedBuiltIns } from '@/lib/built-ins'
 import { site } from '@/lib/site'
 import { THEME_OPTIONS } from '@/lib/theme'
 import { ThemeIcon } from '@/components/theme-menu'
 import { setThemePreference, useThemePreference } from '@/components/use-theme'
-
-const pages = [
-  { href: '/', number: '00', label: 'Início', meta: 'Página inicial' },
-  { href: '/projetos', number: '01', label: 'Arquivo de projetos', meta: `${projects.length} entradas` },
-  { href: '/sobre', number: '02', label: 'Sobre Fernando Braga', meta: 'Trajetória & CV' },
-  { href: '/contato', number: '03', label: 'Contato', meta: 'Canais diretos' },
-  { href: '/built-ins', number: '04', label: 'Built-ins', meta: `${builtIns.length} ferramenta` },
-]
+import { useLocale } from '@/components/locale-provider'
+import {
+  buildLocaleSwitchUrl,
+  LOCALES,
+  LOCALE_META,
+  localizePath,
+  persistLocalePreference,
+} from '@/lib/i18n'
 
 const accentInsensitiveFilter = (value, search) => {
   const normalizedQuery = normalizeText(search).trim()
@@ -39,9 +39,35 @@ const accentInsensitiveFilter = (value, search) => {
 
 export default function CommandPalette({ open, onOpenChange }) {
   const router = useRouter()
+  const pathname = usePathname()
+  const { locale, dictionary } = useLocale()
   const [search, setSearch] = useState('')
   const inputRef = useRef(null)
   const preference = useThemePreference()
+
+  const localizedProjects = useMemo(() => getLocalizedProjects(locale), [locale])
+  const localizedBuiltIns = useMemo(() => getLocalizedBuiltIns(locale), [locale])
+
+  const pages = useMemo(() => {
+    const cmdNav = dictionary.command.nav
+    return [
+      { href: '/', number: '00', label: cmdNav.home.label, meta: cmdNav.home.meta },
+      {
+        href: '/projetos',
+        number: '01',
+        label: cmdNav.projetos.label,
+        meta: `${localizedProjects.length} ${cmdNav.projetos.metaSuffix}`,
+      },
+      { href: '/sobre', number: '02', label: cmdNav.sobre.label, meta: cmdNav.sobre.meta },
+      { href: '/contato', number: '03', label: cmdNav.contato.label, meta: cmdNav.contato.meta },
+      {
+        href: '/built-ins',
+        number: '04',
+        label: cmdNav.builtIns.label,
+        meta: `${localizedBuiltIns.length} ${localizedBuiltIns.length === 1 ? cmdNav.builtIns.metaSingular : cmdNav.builtIns.metaPlural}`,
+      },
+    ]
+  }, [dictionary.command.nav, localizedProjects.length, localizedBuiltIns.length])
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -63,16 +89,25 @@ export default function CommandPalette({ open, onOpenChange }) {
 
   const navigate = (href) => {
     handleOpenChange(false)
-    router.push(href)
+    router.push(localizePath(locale, href))
+  }
+
+  const switchLocale = (targetLocale) => {
+    handleOpenChange(false)
+    if (targetLocale === locale) return
+    persistLocalePreference(targetLocale)
+    const query = typeof window !== 'undefined' ? window.location.search : ''
+    const hash = typeof window !== 'undefined' ? window.location.hash : ''
+    router.push(buildLocaleSwitchUrl(targetLocale, pathname || '/', query, hash))
   }
 
   const copyEmail = async () => {
     handleOpenChange(false)
     try {
       await navigator.clipboard.writeText(site.email)
-      toast.success('E-mail copiado', { description: site.email })
+      toast.success(dictionary.command.copyEmailSuccess, { description: site.email })
     } catch {
-      toast.error('Não foi possível copiar o e-mail', { description: site.email })
+      toast.error(dictionary.command.copyEmailError, { description: site.email })
     }
   }
 
@@ -81,29 +116,31 @@ export default function CommandPalette({ open, onOpenChange }) {
     inputRef.current?.focus()
   }
 
+  const cmd = dictionary.command
+
   return (
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className="command-overlay" />
         <Dialog.Popup
           className="command-positioner"
-          aria-label="Índice rápido do portfólio"
+          aria-label={cmd.dialogAriaLabel}
           initialFocus={inputRef}
         >
           <div className="command-dialog">
             <div className="command-head">
-              <Dialog.Title className="command-head__title">Índice rápido</Dialog.Title>
+              <Dialog.Title className="command-head__title">{cmd.title}</Dialog.Title>
               <button
                 type="button"
                 className="command-head__close"
                 onClick={() => handleOpenChange(false)}
               >
-                Fechar
+                {cmd.close}
               </button>
             </div>
 
             <Command
-              label="Buscar projetos, páginas e ações"
+              label={cmd.commandLabel}
               filter={accentInsensitiveFilter}
               loop
             >
@@ -113,7 +150,7 @@ export default function CommandPalette({ open, onOpenChange }) {
                   ref={inputRef}
                   value={search}
                   onValueChange={setSearch}
-                  placeholder="Buscar projeto, tipologia, natureza, ano ou local..."
+                  placeholder={cmd.placeholder}
                   className="command-input"
                 />
                 {search.length > 0 && (
@@ -121,27 +158,27 @@ export default function CommandPalette({ open, onOpenChange }) {
                     type="button"
                     className="command-input-wrap__clear"
                     onClick={clearSearch}
-                    aria-label="Limpar busca"
+                    aria-label={cmd.clearAria}
                   >
-                    Limpar
+                    {cmd.clearLabel}
                   </button>
                 )}
               </div>
 
               <Command.List className="command-list">
                 <Command.Empty className="command-empty">
-                  <p>Nenhuma entrada corresponde a &ldquo;{search}&rdquo;.</p>
+                  <p>{cmd.emptyPrefix} &ldquo;{search}&rdquo;.</p>
                   <div className="command-empty__actions">
                     <button type="button" className="copy-pill" onClick={clearSearch}>
-                      Limpar busca
+                      {cmd.clearSearchCta}
                     </button>
                     <button type="button" className="copy-pill" onClick={() => navigate('/projetos')}>
-                      Ver arquivo completo
+                      {cmd.fullArchiveCta}
                     </button>
                   </div>
                 </Command.Empty>
 
-                <Command.Group heading="Navegação" className="command-group">
+                <Command.Group heading={cmd.groups.navigation} className="command-group">
                   {pages.map((page) => (
                     <Command.Item
                       key={page.href}
@@ -159,8 +196,8 @@ export default function CommandPalette({ open, onOpenChange }) {
                   ))}
                 </Command.Group>
 
-                <Command.Group heading="Built-ins" className="command-group">
-                  {builtIns.map((tool) => (
+                <Command.Group heading={cmd.groups.builtIns} className="command-group">
+                  {localizedBuiltIns.map((tool) => (
                     <Command.Item
                       key={tool.slug}
                       value={getBuiltInSearchString(tool)}
@@ -179,13 +216,13 @@ export default function CommandPalette({ open, onOpenChange }) {
                   ))}
                 </Command.Group>
 
-                <Command.Group heading="Projetos" className="command-group">
-                  {projects.map((project) => {
-                    const meta = `${formatLabel(project.projectType)} · ${formatLabel(project.category)} · ${getProjectYearLabel(project.year)}`
+                <Command.Group heading={cmd.groups.projects} className="command-group">
+                  {localizedProjects.map((project) => {
+                    const meta = `${formatTaxonomyLabel('projectType', project.projectType, locale)} · ${formatTaxonomyLabel('category', project.category, locale)} · ${getProjectYearLabel(project.year, locale)}`
                     return (
                       <Command.Item
                         key={project.slug}
-                        value={getProjectSearchString(project)}
+                        value={getProjectSearchString(project, locale)}
                         onSelect={() => navigate(`/projetos/${project.slug}`)}
                         className="command-item"
                       >
@@ -200,40 +237,42 @@ export default function CommandPalette({ open, onOpenChange }) {
                   })}
                 </Command.Group>
 
-                <Command.Group heading="Ações" className="command-group">
-                  {builtIns[0] && (
+                <Command.Group heading={cmd.groups.actions} className="command-group">
+                  {localizedBuiltIns[0] && (
                     <Command.Item
-                      value={`Abrir ${builtIns[0].name} ${builtIns[0].fullName || ''} aplicacao web cad bim three.js`}
+                      value={`${cmd.openToolPrefix} ${localizedBuiltIns[0].name} ${localizedBuiltIns[0].fullName || ''} app web cad bim three.js`}
                       onSelect={() => {
                         handleOpenChange(false)
-                        window.open(builtIns[0].url, '_blank', 'noopener,noreferrer')
+                        window.open(localizedBuiltIns[0].url, '_blank', 'noopener,noreferrer')
                       }}
                       className="command-item"
                     >
                       <span className="command-item__index">↗</span>
                       <span className="command-item__body">
-                        <span className="command-item__title">Abrir {builtIns[0].name}</span>
+                        <span className="command-item__title">{cmd.openToolPrefix} {localizedBuiltIns[0].name}</span>
                         <span className="command-item__meta">
-                          {builtIns[0].fullName ? `${builtIns[0].fullName} · Nova aba` : 'Aplicação web · Nova aba'}
+                          {localizedBuiltIns[0].fullName
+                            ? `${localizedBuiltIns[0].fullName} · ${cmd.openToolMetaNewTab}`
+                            : cmd.openToolMetaWebApp}
                         </span>
                       </span>
                       <span className="command-item__arrow" aria-hidden="true">↗</span>
                     </Command.Item>
                   )}
                   <Command.Item
-                    value="Copiar e-mail de contato email mailto"
+                    value={cmd.copyEmailKeywords}
                     onSelect={copyEmail}
                     className="command-item"
                   >
                     <span className="command-item__index">⌘</span>
                     <span className="command-item__body">
-                      <span className="command-item__title">Copiar e-mail de contato</span>
+                      <span className="command-item__title">{cmd.copyEmailTitle}</span>
                       <span className="command-item__meta">{site.email}</span>
                     </span>
                     <span className="command-item__arrow" aria-hidden="true">⎘</span>
                   </Command.Item>
                   <Command.Item
-                    value="Abrir Curriculum Vitae CV PDF documento"
+                    value={cmd.openCvKeywords}
                     onSelect={() => {
                       handleOpenChange(false)
                       window.open('/docs/CV.pdf', '_blank', 'noopener,noreferrer')
@@ -242,36 +281,64 @@ export default function CommandPalette({ open, onOpenChange }) {
                   >
                     <span className="command-item__index">↗</span>
                     <span className="command-item__body">
-                      <span className="command-item__title">Abrir Curriculum Vitae (PDF)</span>
-                      <span className="command-item__meta">Documento</span>
+                      <span className="command-item__title">{cmd.openCvTitle}</span>
+                      <span className="command-item__meta">{cmd.openCvMeta}</span>
                     </span>
                     <span className="command-item__arrow" aria-hidden="true">↗</span>
                   </Command.Item>
                 </Command.Group>
-                <Command.Group heading="Tema" className="command-group">
-                  {THEME_OPTIONS.map(({ value, label }) => (
-                    <Command.Item
-                      key={value}
-                      value={`Tema ${label} ${value}`}
-                      onSelect={() => {
-                        setThemePreference(value)
-                        handleOpenChange(false)
-                      }}
-                      className="command-item"
-                    >
-                      <span className="command-item__index"><ThemeIcon theme={value} /></span>
-                      <span className="command-item__body">
-                        <span className="command-item__title">{label}</span>
-                        {preference === value && <span className="command-item__meta">Tema atual</span>}
-                      </span>
-                    </Command.Item>
-                  ))}
+
+                <Command.Group heading={cmd.groups.language} className="command-group">
+                  {LOCALES.map((optionLocale) => {
+                    const meta = LOCALE_META[optionLocale]
+                    return (
+                      <Command.Item
+                        key={optionLocale}
+                        value={`${cmd.groups.language} ${meta.nativeName} ${meta.code} ${optionLocale}`}
+                        onSelect={() => switchLocale(optionLocale)}
+                        className="command-item"
+                      >
+                        <span className="command-item__index">{meta.code}</span>
+                        <span className="command-item__body">
+                          <span className="command-item__title" lang={meta.htmlLang}>{meta.nativeName}</span>
+                          {locale === optionLocale && (
+                            <span className="command-item__meta">{cmd.currentLocaleMeta}</span>
+                          )}
+                        </span>
+                      </Command.Item>
+                    )
+                  })}
+                </Command.Group>
+
+                <Command.Group heading={cmd.groups.theme} className="command-group">
+                  {THEME_OPTIONS.map(({ value }) => {
+                    const label = dictionary.theme[value]
+                    return (
+                      <Command.Item
+                        key={value}
+                        value={`${cmd.groups.theme} ${label} ${value}`}
+                        onSelect={() => {
+                          setThemePreference(value)
+                          handleOpenChange(false)
+                        }}
+                        className="command-item"
+                      >
+                        <span className="command-item__index"><ThemeIcon theme={value} /></span>
+                        <span className="command-item__body">
+                          <span className="command-item__title">{label}</span>
+                          {preference === value && (
+                            <span className="command-item__meta">{dictionary.theme.current}</span>
+                          )}
+                        </span>
+                      </Command.Item>
+                    )
+                  })}
                 </Command.Group>
               </Command.List>
             </Command>
 
             <div className="command-footer">
-              <span>↑↓ navegar · ↵ abrir · Esc fechar</span>
+              <span>{cmd.footerShortcuts}</span>
               <span>⌘K / Ctrl+K</span>
             </div>
           </div>

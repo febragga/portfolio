@@ -7,11 +7,15 @@ import BuiltInMark from '@/components/built-in-mark'
 import BuiltInGallery from '@/components/built-in-gallery'
 import ProjectMetadata from '@/components/project-metadata'
 import EditorialSection from '@/components/editorial-section'
+import { useLocale } from '@/components/locale-provider'
 import { getBuiltInMetadataItems } from '@/lib/built-ins'
+import { localizePath } from '@/lib/i18n'
 
 export default function BuiltInShowcase({ tool }) {
+  const { locale, dictionary } = useLocale()
+  const b = dictionary.builtIns
   const [galleryIndex, setGalleryIndex] = useState(0)
-  const metadataItems = getBuiltInMetadataItems(tool)
+  const metadataItems = getBuiltInMetadataItems(tool, locale)
   const spotlightItems = (tool.spotlightIds || [])
     .map((id) => ({
       item: tool.gallery.find((entry) => entry.id === id),
@@ -55,13 +59,13 @@ export default function BuiltInShowcase({ tool }) {
             rel="noopener noreferrer"
             className="builtin-cta builtin-cta--primary"
           >
-            Abrir aplicação <span aria-hidden="true">↗</span>
+            {b.openApp} <span aria-hidden="true">↗</span>
           </a>
           <Link
-            href={`/built-ins/${tool.slug}`}
+            href={localizePath(locale, `/built-ins/${tool.slug}`)}
             className="builtin-cta builtin-cta--secondary"
           >
-            Sobre a ferramenta
+            {b.aboutTool}
           </Link>
         </div>
       </header>
@@ -85,23 +89,23 @@ export default function BuiltInShowcase({ tool }) {
 
       <EditorialSection className="builtin-overview grid-12" aria-labelledby={`builtin-overview-${tool.slug}`}>
         <div className="builtin-overview__label">
-          <span className="technical-label section-index">01 · Conceito</span>
+          <span className="technical-label section-index">{b.conceptEyebrow}</span>
         </div>
         <div className="builtin-overview__copy">
           <h3 id={`builtin-overview-${tool.slug}`}>
-            Visualização espacial, semântica BIM e geometria computacional no navegador.
+            {b.conceptHeading}
           </h3>
           <p>{tool.description}</p>
           <p>{tool.context}</p>
-          <Link href={`/built-ins/${tool.slug}`} className="text-link">
-            Ler dossiê técnico completo
+          <Link href={localizePath(locale, `/built-ins/${tool.slug}`)} className="text-link">
+            {b.readFullDossier}
           </Link>
         </div>
         <div className="builtin-overview__meta">
           <ProjectMetadata items={metadataItems} />
         </div>
         {tool.triad?.length > 0 && (
-          <div className="builtin-triad" aria-label={`Dimensões de ${tool.name}`}>
+          <div className="builtin-triad" aria-label={`${b.dimensionsAriaPrefix} ${tool.name}`}>
             {tool.triad.map((pillar) => (
               <div className="builtin-triad__item" key={pillar.index}>
                 <div className="builtin-triad__head">
@@ -120,13 +124,11 @@ export default function BuiltInShowcase({ tool }) {
         <section className="builtin-spotlight" aria-labelledby="builtin-spotlight-title">
           <header className="builtin-spotlight__head grid-12">
             <div className="builtin-spotlight__label">
-              <span className="technical-label section-index">02 · Fabricação digital</span>
+              <span className="technical-label section-index">{b.fabricationEyebrow}</span>
             </div>
             <div className="builtin-spotlight__intro">
-              <h3 id="builtin-spotlight-title">Knolling &amp; Catálogo de componentes</h3>
-              <p>
-                Da organização planar automatizada à catalogação de peças com miniaturas axonométricas e fichas técnicas, o fluxo aproxima o modelo digital da bancada de corte, impressão e montagem.
-              </p>
+              <h3 id="builtin-spotlight-title">{b.fabricationTitle}</h3>
+              <p>{b.showcaseFabricationText}</p>
             </div>
           </header>
 
@@ -156,7 +158,7 @@ export default function BuiltInShowcase({ tool }) {
                     className="builtin-spotlight__trigger"
                     onClick={() => inspectInGallery(index)}
                   >
-                    Inspecionar na galeria <span aria-hidden="true">↓</span>
+                    {b.inspectInGallery} <span aria-hidden="true">↓</span>
                   </button>
                 </div>
               </article>

@@ -5,7 +5,7 @@ export const socialImageSize = {
   height: 630,
 }
 
-export function createSocialImage({ eyebrow, title, detail }) {
+export function createSocialImage({ eyebrow, title, detail, stamp = 'Arquivo 2024—26' }) {
   return new ImageResponse(
     (
       <div
@@ -26,7 +26,7 @@ export function createSocialImage({ eyebrow, title, detail }) {
             {eyebrow}
           </span>
           <span style={{ color: '#a0aec4', fontSize: 19, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-            Arquivo 2024—26
+            {stamp}
           </span>
         </div>
 

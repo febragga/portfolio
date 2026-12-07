@@ -30,6 +30,16 @@ const nextConfig = {
         destination: '/built-ins/akg',
         permanent: true,
       },
+      {
+        source: '/en/built-ins/geogenviewer',
+        destination: '/en/built-ins/akg',
+        permanent: true,
+      },
+      {
+        source: '/fr/built-ins/geogenviewer',
+        destination: '/fr/built-ins/akg',
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

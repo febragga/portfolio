@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, getDictionary, localizeBuiltIn } from './i18n/index.js'
+
 export const builtIns = [
   {
     id: 1,
@@ -154,21 +156,27 @@ export const builtIns = [
   },
 ]
 
-export function getBuiltInBySlug(slug) {
-  return builtIns.find((item) => item.slug === slug) || null
+export function getLocalizedBuiltIns(locale = DEFAULT_LOCALE) {
+  return builtIns.map((tool) => localizeBuiltIn(tool, locale))
 }
 
-export function getBuiltInMetadataItems(tool) {
+export function getBuiltInBySlug(slug, locale = DEFAULT_LOCALE) {
+  const found = builtIns.find((item) => item.slug === slug)
+  return found ? localizeBuiltIn(found, locale) : null
+}
+
+export function getBuiltInMetadataItems(tool, locale = DEFAULT_LOCALE) {
+  const labels = getDictionary(locale).builtIns.metadataLabels
   return [
-    ['Índice', tool.index],
-    ...(tool.fullName ? [['Nome completo', tool.fullName]] : []),
-    ['Ano', String(tool.year)],
-    ['Plataforma', tool.platform],
-    ['Categoria', tool.category],
-    ['Tecnologias', tool.technologies.join(' · ')],
-    ['Formatos', tool.formats.join(' · ')],
-    ['Arquitetura', tool.architecture],
-    ['Status', tool.status],
+    [labels.index, tool.index],
+    ...(tool.fullName ? [[labels.fullName, tool.fullName]] : []),
+    [labels.year, String(tool.year)],
+    [labels.platform, tool.platform],
+    [labels.category, tool.category],
+    [labels.technologies, tool.technologies.join(' · ')],
+    [labels.formats, tool.formats.join(' · ')],
+    [labels.architecture, tool.architecture],
+    [labels.status, tool.status],
   ]
 }
 

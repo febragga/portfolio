@@ -55,6 +55,17 @@ const getResolvedTheme = () => {
 export const useThemePreference = () => useSyncExternalStore(subscribe, getTheme, getServerTheme)
 export const useResolvedTheme = () => useSyncExternalStore(subscribe, getResolvedTheme, getServerTheme)
 
+export function syncThemePreference() {
+  if (typeof window === 'undefined') return
+  const next = volatilePreference ?? readThemePreference(
+    SHARED_THEME_DOMAIN,
+    SHARED_THEME_COOKIE,
+    THEME_STORAGE_KEY,
+  )
+  applyThemePreference(next, THEME_COLORS, SYSTEM_THEME_QUERY)
+  window.dispatchEvent(new Event(themeChangeEvent))
+}
+
 export function setThemePreference(preference) {
   if (!THEME_OPTIONS.some(({ value }) => value === preference)) return
 

@@ -1,3 +1,11 @@
+import {
+  DEFAULT_LOCALE,
+  getDictionary,
+  getLocaleMeta,
+  localizeProject,
+  translateTaxonomyValue,
+} from './i18n/index.js'
+
 export const projects = [
   {
     id: 1,
@@ -809,9 +817,22 @@ export const projects = [
 ]
 
 // Extrair categorias, localizações e anos únicos automaticamente
-export const getCategories = () => [...new Set(projects.map(p => p.category))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
-export const getProjectTypes = () => [...new Set(projects.map(p => p.projectType))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
-export const getLocations = () => [...new Set(projects.map(p => p.location))].filter(l => l && l !== '-').sort((a, b) => a.localeCompare(b, 'pt-BR'))
+export const getCategories = (locale = DEFAULT_LOCALE) => [...new Set(projects.map(p => p.category))]
+  .sort((a, b) => translateTaxonomyValue('category', a, locale).localeCompare(
+    translateTaxonomyValue('category', b, locale),
+    getLocaleMeta(locale).intlLocale,
+  ))
+export const getProjectTypes = (locale = DEFAULT_LOCALE) => [...new Set(projects.map(p => p.projectType))]
+  .sort((a, b) => translateTaxonomyValue('projectType', a, locale).localeCompare(
+    translateTaxonomyValue('projectType', b, locale),
+    getLocaleMeta(locale).intlLocale,
+  ))
+export const getLocations = (locale = DEFAULT_LOCALE) => [...new Set(projects.map(p => p.location))]
+  .filter(l => l && l !== '-')
+  .sort((a, b) => translateTaxonomyValue('location', a, locale).localeCompare(
+    translateTaxonomyValue('location', b, locale),
+    getLocaleMeta(locale).intlLocale,
+  ))
 export const getYears = () => [...new Set(projects.map(p => p.year))]
   .filter((year) => Number.isFinite(Number(year)))
   .sort((a, b) => Number(b) - Number(a))
@@ -827,30 +848,48 @@ export const isMeaningfulValue = (value) => {
   return Boolean(normalized) && !['-', '–', '—'].includes(normalized)
 }
 
-export const getProjectYearLabel = (year) => (
-  isMeaningfulValue(year) ? String(year) : 'Acervo'
+export const getProjectYearLabel = (year, locale = DEFAULT_LOCALE) => (
+  isMeaningfulValue(year) ? String(year) : getDictionary(locale).projectDetail.archiveYearFallback
 )
 
-export const getProjectSearchString = (project) => normalizeText([
+export const getProjectSearchString = (project, locale = DEFAULT_LOCALE) => normalizeText([
   project.title,
+  project.baseTitle || '',
   project.slug,
   project.projectType,
+  translateTaxonomyValue('projectType', project.projectType, locale),
   project.competition || '',
   ...(project.searchKeywords || []),
+  ...(project.localizedSearchKeywords || []),
   project.category,
+  translateTaxonomyValue('category', project.category, locale),
   isMeaningfulValue(project.location) ? project.location : '',
+  isMeaningfulValue(project.location) ? translateTaxonomyValue('location', project.location, locale) : '',
   isMeaningfulValue(project.year) ? project.year : '',
   project.status,
+  translateTaxonomyValue('status', project.status, locale),
 ].join(' '))
 
-export const formatLabel = (value) => {
-  if (!isMeaningfulValue(value)) return 'Sem localização'
+export const formatLabel = (value, locale = DEFAULT_LOCALE) => {
+  if (!isMeaningfulValue(value)) return getDictionary(locale).projectDetail.noLocationFallback
   const text = String(value).trim()
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
+export const formatTaxonomyLabel = (kind, value, locale = DEFAULT_LOCALE) => {
+  if (!isMeaningfulValue(value)) return getDictionary(locale).projectDetail.noLocationFallback
+  return translateTaxonomyValue(kind, value, locale)
+}
+
+export const getLocalizedProjects = (locale = DEFAULT_LOCALE) => (
+  projects.map((project) => localizeProject(project, locale))
+)
+
 // Buscar projeto por slug
-export const getProjectBySlug = (slug) => projects.find(p => p.slug === slug)
+export const getProjectBySlug = (slug, locale = DEFAULT_LOCALE) => {
+  const found = projects.find(p => p.slug === slug)
+  return found ? localizeProject(found, locale) : null
+}
 
 export const getProjectHeroMedia = (project) => {
   const meta = project?.heroMedia || {}

@@ -6,18 +6,23 @@ import { usePathname } from 'next/navigation'
 import CommandPalette from '@/components/command-palette'
 import ArchTooltip from '@/components/arch-tooltip'
 import ThemeMenu from '@/components/theme-menu'
-
-const navigation = [
-  { href: '/projetos', label: 'Projetos', number: '01' },
-  { href: '/sobre', label: 'Sobre', number: '02' },
-  { href: '/contato', label: 'Contato', number: '03' },
-  { href: '/built-ins', label: 'Built-ins', number: '04' },
-]
+import LanguageMenu from '@/components/language-menu'
+import { useLocale } from '@/components/locale-provider'
+import { localizePath, stripLocaleFromPathname } from '@/lib/i18n'
 
 export default function SiteHeader() {
+  const { locale, dictionary } = useLocale()
   const pathname = usePathname()
+  const cleanPathname = stripLocaleFromPathname(pathname || '/')
   const [atlasIndex, setAtlasIndex] = useState(null)
   const [commandOpen, setCommandOpen] = useState(false)
+
+  const navigation = [
+    { href: '/projetos', label: dictionary.header.nav.projetos, number: '01' },
+    { href: '/sobre', label: dictionary.header.nav.sobre, number: '02' },
+    { href: '/contato', label: dictionary.header.nav.contato, number: '03' },
+    { href: '/built-ins', label: dictionary.header.nav.builtIns, number: '04' },
+  ]
 
   useEffect(() => {
     const handleAtlasSection = (event) => setAtlasIndex(event.detail)
@@ -26,7 +31,11 @@ export default function SiteHeader() {
     const frame = window.requestAnimationFrame(() => {
       const caseStudy = document.querySelector('[data-atlas-project]')
       setAtlasIndex(caseStudy
-        ? { project: caseStudy.dataset.atlasProject, section: '01', label: 'Abertura' }
+        ? {
+            project: caseStudy.dataset.atlasProject,
+            section: '01',
+            label: dictionary.header.openingSectionLabel,
+          }
         : null)
     })
 
@@ -34,12 +43,16 @@ export default function SiteHeader() {
       window.cancelAnimationFrame(frame)
       window.removeEventListener('atlas-section-change', handleAtlasSection)
     }
-  }, [pathname])
+  }, [pathname, dictionary.header.openingSectionLabel])
 
   return (
     <header className="site-header">
       <div className="site-grid site-header__inner">
-        <Link href="/" className="site-brand" aria-label="Fernando Braga — página inicial">
+        <Link
+          href={localizePath(locale, '/')}
+          className="site-brand"
+          aria-label={dictionary.header.brandAriaLabel}
+        >
           <span className="site-brand__mark" aria-hidden="true" />
           <span className="site-brand__name">Fernando Braga</span>
         </Link>
@@ -52,13 +65,13 @@ export default function SiteHeader() {
         )}
 
         <div className="site-header__actions">
-          <nav className="site-nav" aria-label="Navegação principal">
+          <nav className="site-nav" aria-label={dictionary.header.primaryNavLabel}>
             {navigation.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
+              const isActive = cleanPathname === item.href || cleanPathname.startsWith(`${item.href}/`)
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={localizePath(locale, item.href)}
                   className="site-nav__link"
                   aria-current={isActive ? 'page' : undefined}
                 >
@@ -70,8 +83,12 @@ export default function SiteHeader() {
           </nav>
 
           <div className="site-header__tools">
-            <ThemeMenu />
-            <ArchTooltip label="Abrir índice rápido (⌘K / Ctrl+K)">
+            <div className="site-header__prefs">
+              <ThemeMenu />
+              <LanguageMenu />
+            </div>
+            <span className="site-header__divider" aria-hidden="true" />
+            <ArchTooltip label={dictionary.header.indexTooltip}>
               <button
                 type="button"
                 className="command-trigger"
@@ -80,7 +97,7 @@ export default function SiteHeader() {
                 aria-keyshortcuts="Control+K Meta+K"
                 aria-expanded={commandOpen}
               >
-                <span className="command-trigger__label">Índice</span>
+                <span className="command-trigger__label">{dictionary.header.indexLabel}</span>
                 <kbd className="command-trigger__kbd" aria-hidden="true">⌘K</kbd>
               </button>
             </ArchTooltip>

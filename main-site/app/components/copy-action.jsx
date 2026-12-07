@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { useLocale } from '@/components/locale-provider'
 
 function CopyIcon() {
   return (
@@ -22,15 +23,20 @@ function CheckIcon() {
 
 export default function CopyAction({
   value,
-  label = 'Copiar',
-  copiedLabel = 'Copiado',
-  toastTitle = 'Copiado para a área de transferência',
+  label,
+  copiedLabel,
+  toastTitle,
   toastDescription,
   showToast = false,
   className = 'copy-pill',
 }) {
+  const { dictionary } = useLocale()
   const [copied, setCopied] = useState(false)
   const timerRef = useRef(null)
+
+  const resolvedLabel = label || dictionary.common.copy
+  const resolvedCopiedLabel = copiedLabel || dictionary.common.copied
+  const resolvedToastTitle = toastTitle || dictionary.common.copiedToastTitle
 
   useEffect(() => () => {
     window.clearTimeout(timerRef.current)
@@ -41,14 +47,14 @@ export default function CopyAction({
       await navigator.clipboard.writeText(value)
       setCopied(true)
       if (showToast) {
-        toast.success(toastTitle, {
+        toast.success(resolvedToastTitle, {
           description: toastDescription || value,
         })
       }
       window.clearTimeout(timerRef.current)
       timerRef.current = window.setTimeout(() => setCopied(false), 1800)
     } catch {
-      toast.error('Não foi possível copiar automaticamente', {
+      toast.error(dictionary.common.copyErrorToast, {
         description: value,
       })
     }
@@ -65,7 +71,7 @@ export default function CopyAction({
       <span className="copy-pill__icon" aria-hidden="true">
         {copied ? <CheckIcon /> : <CopyIcon />}
       </span>
-      <span>{copied ? copiedLabel : label}</span>
+      <span>{copied ? resolvedCopiedLabel : resolvedLabel}</span>
     </button>
   )
 }

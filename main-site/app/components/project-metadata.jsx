@@ -1,3 +1,5 @@
+const LOCATION_LABELS = new Set(['Local', 'Location', 'Lieu'])
+
 export default function ProjectMetadata({ items = [] }) {
   if (!items.length) return null
 
@@ -6,7 +8,7 @@ export default function ProjectMetadata({ items = [] }) {
       {items.map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>
-          <dd>{label === 'Local' ? String(value).toUpperCase() : value}</dd>
+          <dd>{LOCATION_LABELS.has(label) ? String(value).toUpperCase() : value}</dd>
         </div>
       ))}
     </dl>

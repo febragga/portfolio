@@ -3,6 +3,7 @@
 import { Menu } from '@base-ui/react/menu'
 import { THEME_OPTIONS } from '@/lib/theme'
 import { setThemePreference, useThemePreference } from '@/components/use-theme'
+import { useLocale } from '@/components/locale-provider'
 
 export function ThemeIcon({ theme }) {
   return (
@@ -15,22 +16,27 @@ export function ThemeIcon({ theme }) {
 }
 
 export default function ThemeMenu() {
+  const { dictionary } = useLocale()
   const preference = useThemePreference()
-  const current = THEME_OPTIONS.find(({ value }) => value === preference)
+  const currentLabel = dictionary.theme[preference] || dictionary.theme.system
 
   return (
     <Menu.Root>
-      <Menu.Trigger className="theme-trigger" aria-label={`Tema: ${current.label}`}>
+      <Menu.Trigger className="theme-trigger" aria-label={`${dictionary.header.themeAriaPrefix}: ${currentLabel}`}>
         <ThemeIcon theme={preference} />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Positioner className="theme-positioner" align="end" sideOffset={8}>
+        <Menu.Positioner className="theme-positioner" align="end" sideOffset={8} collisionPadding={12}>
           <Menu.Popup className="theme-menu">
-            <Menu.RadioGroup value={preference} onValueChange={setThemePreference} aria-label="Tema do portfólio">
-              {THEME_OPTIONS.map(({ value, label }) => (
+            <Menu.RadioGroup
+              value={preference}
+              onValueChange={setThemePreference}
+              aria-label={dictionary.header.themeMenuLabel}
+            >
+              {THEME_OPTIONS.map(({ value }) => (
                 <Menu.RadioItem key={value} value={value} className="theme-menu__item">
                   <ThemeIcon theme={value} />
-                  <span>{label}</span>
+                  <span>{dictionary.theme[value]}</span>
                   <Menu.RadioItemIndicator className="theme-menu__check">✓</Menu.RadioItemIndicator>
                 </Menu.RadioItem>
               ))}

@@ -56,6 +56,7 @@ export default function ReadingMode({
                 id={project.anchorId}
                 className={`pf-project pf-project--${project.preset}`}
                 data-pf-section={project.anchorId}
+                data-pf-slug={project.slug}
                 data-pf-chapter={chapter.label}
                 data-pf-project-label={String(project.chapterProjectIndex).padStart(2, '0')}
                 data-pf-project-title={project.title}

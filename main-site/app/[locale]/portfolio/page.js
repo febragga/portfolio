@@ -4,6 +4,7 @@ import { getDictionary, getLocaleMeta, localizePath, resolveLocale } from '@/lib
 import { absoluteUrl, pageMetadata, serializeJsonLd, site } from '@/lib/site'
 import '@/styles/gallery.css'
 import '@/styles/portfolio.css'
+import '@/styles/portfolio-publication.css'
 
 export async function generateMetadata({ params }) {
   const { locale: rawLocale } = await params

@@ -96,7 +96,7 @@ export default function PortfolioToc({
                           {project.category || project.projectType}
                         </span>
                         <span className="pf-toc__project-code technical-label">
-                          {project.archiveCode}
+                          {project.folio ? `p.${project.folio}` : project.archiveCode}
                         </span>
                       </a>
                     </li>

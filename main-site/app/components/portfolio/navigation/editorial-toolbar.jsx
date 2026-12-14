@@ -4,24 +4,22 @@ import NumberFlow from '@number-flow/react'
 import { useLocale } from '@/components/locale-provider'
 
 /**
- * Discrete Editorial Toolbar — Swiss running navigation bar integrated beneath
- * the main site header (or floating at top in Immersive Mode).
- *
- * Layout:
- *   INDEX  |  2026 / PROJECT 01  |  ━━━────  |  READING / SPREAD  |  IMMERSIVE
+ * Discrete Editorial Toolbar — Swiss running chrome:
+ *   INDEX  ·  PAGES  |  2026 / PROJECT  |  ━━━────  |  MAGAZINE / SINGLE / READING  |  EXPORT  |  IMMERSIVE
  */
 export default function EditorialToolbar({
   activeState,
   readingProgress,
   viewMode,
-  canUseSpread,
+  viewportTier,
   immersive,
   spreadIndex,
   totalSpreads,
   onOpenIndex,
+  onOpenThumbnails,
   onChangeViewMode,
   onToggleImmersive,
-  onPrint,
+  onOpenExport,
 }) {
   const { dictionary } = useLocale()
   const t = dictionary.portfolio.toolbar
@@ -30,6 +28,9 @@ export default function EditorialToolbar({
   const locationDisplay = activeState.projectTitle
     ? `${activeState.chapterLabel} / ${activeState.projectTitle}`
     : activeState.chapterLabel
+
+  const showMagazineToggle = viewportTier === 'desktop'
+  const showSingleToggle = viewportTier === 'desktop' || viewportTier === 'tablet'
 
   return (
     <div
@@ -48,9 +49,19 @@ export default function EditorialToolbar({
             <span>{t.indexButton}</span>
           </button>
 
+          {showSingleToggle && (
+            <button
+              type="button"
+              className="pf-toolbar__btn pf-toolbar__thumbs-btn technical-label"
+              onClick={onOpenThumbnails}
+            >
+              {t.thumbnailsButton}
+            </button>
+          )}
+
           <div className="pf-toolbar__position technical-label" aria-live="polite">
             <span className="pf-toolbar__chapter">{locationDisplay}</span>
-            {viewMode === 'spread' && totalSpreads > 0 && (
+            {viewMode !== 'reading' && totalSpreads > 0 && (
               <span className="pf-toolbar__spread-count">
                 <NumberFlow value={spreadIndex + 1} format={{ minimumIntegerDigits: 2 }} />
                 /{String(totalSpreads).padStart(2, '0')}
@@ -70,8 +81,26 @@ export default function EditorialToolbar({
         </div>
 
         <div className="pf-toolbar__controls">
-          {canUseSpread && (
+          {showSingleToggle && (
             <div className="pf-toolbar__mode-group" role="group" aria-label={t.modeGroupAria}>
+              {showMagazineToggle && (
+                <button
+                  type="button"
+                  className="pf-toolbar__mode-btn technical-label"
+                  aria-pressed={viewMode === 'magazine'}
+                  onClick={() => onChangeViewMode('magazine')}
+                >
+                  {t.magazineMode}
+                </button>
+              )}
+              <button
+                type="button"
+                className="pf-toolbar__mode-btn technical-label"
+                aria-pressed={viewMode === 'single'}
+                onClick={() => onChangeViewMode('single')}
+              >
+                {t.singleMode}
+              </button>
               <button
                 type="button"
                 className="pf-toolbar__mode-btn technical-label"
@@ -80,16 +109,17 @@ export default function EditorialToolbar({
               >
                 {t.readingMode}
               </button>
-              <button
-                type="button"
-                className="pf-toolbar__mode-btn technical-label"
-                aria-pressed={viewMode === 'spread'}
-                onClick={() => onChangeViewMode('spread')}
-              >
-                {t.spreadMode}
-              </button>
             </div>
           )}
+
+          <button
+            type="button"
+            className="pf-toolbar__btn pf-toolbar__export-btn technical-label"
+            aria-label={t.exportAria}
+            onClick={onOpenExport}
+          >
+            {t.exportAction}
+          </button>
 
           <button
             type="button"
@@ -99,15 +129,6 @@ export default function EditorialToolbar({
             onClick={onToggleImmersive}
           >
             {immersive ? t.immersiveExit : t.immersiveEnter}
-          </button>
-
-          <button
-            type="button"
-            className="pf-toolbar__btn pf-toolbar__print-btn technical-label"
-            aria-label={t.printAria}
-            onClick={onPrint}
-          >
-            {t.printAction}
           </button>
         </div>
       </div>

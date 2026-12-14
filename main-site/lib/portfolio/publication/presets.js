@@ -157,6 +157,9 @@ export function createDefaultExportConfig(locale = DEFAULT_LOCALE) {
     yearFrom: null,
     yearTo: null,
     customProjectOrder: [],
+    coverStyle: 'automatic',
+    chapterDividers: 'automatic',
+    showProjectCodes: false,
     includeCover: true,
     includeToc: true,
     includeSpecs: true,
@@ -249,15 +252,19 @@ export function serializeExportConfigToQuery(config) {
   if (config.theme && PUBLICATION_THEMES[config.theme]) params.set('theme', config.theme)
   if (config.quality && QUALITY_PROFILES[config.quality]) params.set('quality', config.quality)
   if (config.presentationLength) params.set('edition', config.presentationLength)
-  if (config.contentMode === 'selected' && config.selectedProjectSlugs?.length) {
+  if (config.contentMode === 'selected') {
     params.set('projects', config.selectedProjectSlugs.join(','))
   }
-  if (config.contentMode === 'chapters' && config.selectedYears?.length) {
+  if (config.contentMode === 'chapters') {
     params.set('years', config.selectedYears.join(','))
   }
-  if (Number.isFinite(Number(config.yearFrom))) params.set('from', String(config.yearFrom))
-  if (Number.isFinite(Number(config.yearTo))) params.set('to', String(config.yearTo))
+  if (config.yearFrom != null && Number.isFinite(Number(config.yearFrom))) params.set('from', String(config.yearFrom))
+  if (config.yearTo != null && Number.isFinite(Number(config.yearTo))) params.set('to', String(config.yearTo))
 
+  if (config.coverStyle) params.set('style', config.coverStyle)
+  if (config.chapterDividers) params.set('dividers', config.chapterDividers)
+  if (config.showProjectCodes) params.set('codes', '1')
+  if (config.customProjectOrder?.length) params.set('order', config.customProjectOrder.join(','))
   const flags = [
     ['cover', config.includeCover],
     ['toc', config.includeToc],
@@ -282,6 +289,10 @@ export function parseExportConfigFromQuery(searchParams, locale = DEFAULT_LOCALE
   const config = createDefaultExportConfig(locale)
   const get = (key) => (typeof searchParams?.get === 'function' ? searchParams.get(key) : searchParams?.[key])
 
+  if (['typographic', 'image', 'architectural'].includes(get('style'))) config.coverStyle = get('style')
+  if (['integrated', 'full'].includes(get('dividers'))) config.chapterDividers = get('dividers')
+  config.showProjectCodes = get('codes') === '1'
+  if (get('order')) config.customProjectOrder = get('order').split(',')
   const preset = get('preset')
   if (preset && EXPORT_PRESETS[preset]) config.presetId = preset
 
@@ -298,13 +309,13 @@ export function parseExportConfigFromQuery(searchParams, locale = DEFAULT_LOCALE
   if (['compact', 'standard', 'extended'].includes(edition)) config.presentationLength = edition
 
   const projectsParam = get('projects')
-  if (projectsParam) {
+  if (projectsParam != null) {
     config.contentMode = 'selected'
     config.selectedProjectSlugs = String(projectsParam).split(',').map((s) => s.trim()).filter(Boolean)
   }
 
   const yearsParam = get('years')
-  if (yearsParam) {
+  if (yearsParam != null) {
     config.contentMode = 'chapters'
     config.selectedYears = String(yearsParam)
       .split(',')

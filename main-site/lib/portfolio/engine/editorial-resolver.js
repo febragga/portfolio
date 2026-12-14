@@ -207,6 +207,7 @@ export function resolveEditorialProject(
       presentationMode,
       presentationLength,
       layoutPreset: requestedPreset,
+      cropBehavior: config?.cropBehavior,
       preferredLayouts: Array.isArray(config?.preferredLayouts) ? config.preferredLayouts : [],
       curatedSections: presentationMode === 'curated' ? manualSections : null,
     },

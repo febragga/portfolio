@@ -60,20 +60,20 @@ export const PUBLICATION_FONT_FILES = Object.freeze({
  * Unified Editorial Typography Scale (in physical PDF points, shared with HTML Preview & Print).
  */
 export const PUBLICATION_TYPE_SCALE = Object.freeze({
-  coverTitle: { fontRole: 'sansLight', sizePt: 40, lineHeight: 0.96, trackingEm: -0.045 },
+  coverTitle: { fontRole: 'sansLight', sizePt: 76, lineHeight: 1.02, trackingEm: -0.045 },
   coverAuthor: { fontRole: 'sansMedium', sizePt: 13.5, lineHeight: 1.25, trackingEm: -0.01 },
   coverSubtitle: { fontRole: 'sansRegular', sizePt: 9.5, lineHeight: 1.48, trackingEm: 0 },
-  chapterYear: { fontRole: 'sansLight', sizePt: 58, lineHeight: 0.92, trackingEm: -0.05 },
-  sectionHeading: { fontRole: 'sansLight', sizePt: 21, lineHeight: 1.12, trackingEm: -0.03 },
-  projectTitle: { fontRole: 'sansLight', sizePt: 22, lineHeight: 1.08, trackingEm: -0.03 },
-  introLead: { fontRole: 'sansMedium', sizePt: 11.2, lineHeight: 1.42, trackingEm: -0.01 },
-  body: { fontRole: 'sansRegular', sizePt: 9.2, lineHeight: 1.56, trackingEm: 0 },
-  tocChapter: { fontRole: 'sansMedium', sizePt: 10.2, lineHeight: 1.35, trackingEm: -0.01 },
-  tocProject: { fontRole: 'sansRegular', sizePt: 9.0, lineHeight: 1.35, trackingEm: 0 },
+  chapterYear: { fontRole: 'sansLight', sizePt: 96, lineHeight: 1.04, trackingEm: -0.05 },
+  sectionHeading: { fontRole: 'sansLight', sizePt: 40, lineHeight: 1.12, trackingEm: -0.03 },
+  projectTitle: { fontRole: 'sansMedium', sizePt: 34, lineHeight: 1.08, trackingEm: -0.03 },
+  introLead: { fontRole: 'sansMedium', sizePt: 12.4, lineHeight: 1.3, trackingEm: -0.01 },
+  body: { fontRole: 'sansRegular', sizePt: 10, lineHeight: 1.43, trackingEm: 0 },
+  tocChapter: { fontRole: 'sansMedium', sizePt: 15, lineHeight: 1.2, trackingEm: -0.01 },
+  tocProject: { fontRole: 'sansRegular', sizePt: 17, lineHeight: 1.2, trackingEm: 0 },
   specValue: { fontRole: 'sansRegular', sizePt: 8.6, lineHeight: 1.38, trackingEm: 0 },
   monoLabel: { fontRole: 'monoRegular', sizePt: 7.0, lineHeight: 1.35, trackingEm: 0.08 },
-  monoMeta: { fontRole: 'monoMedium', sizePt: 7.2, lineHeight: 1.35, trackingEm: 0.08 },
-  caption: { fontRole: 'monoRegular', sizePt: 6.8, lineHeight: 1.35, trackingEm: 0.05 },
+  monoMeta: { fontRole: 'monoMedium', sizePt: 8, lineHeight: 1.35, trackingEm: 0.015 },
+  caption: { fontRole: 'monoRegular', sizePt: 7.6, lineHeight: 1.35, trackingEm: 0 },
   runningChrome: { fontRole: 'monoRegular', sizePt: 6.8, lineHeight: 1.25, trackingEm: 0.08 },
 })
 

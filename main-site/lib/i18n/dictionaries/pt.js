@@ -552,6 +552,10 @@ const pt = {
       scrubProgressAria: 'Ir para posição da publicação',
     },
     exportStudio: {
+      coverStyle: 'Capa',
+      covers: { automatic: 'Automática', typographic: 'Tipográfica', image: 'Fotográfica', architectural: 'Desenho' },
+      chapterDividers: 'Capítulos',
+      dividers: { automatic: 'Automático', full: 'Página inteira', integrated: 'Integrado' },
       title: 'Exportar Portfólio',
       subtitle: 'Configure uma edição dedicada para impressão ou PDF a partir do mesmo acervo.',
       openCta: 'Exportar',
@@ -593,6 +597,7 @@ const pt = {
       },
       elementsLabel: 'Elementos opcionais',
       elements: {
+        showProjectCodes: 'Códigos dos projetos',
         includeCover: 'Capa',
         includeToc: 'Sumário paginado',
         includeSpecs: 'Ficha técnica',

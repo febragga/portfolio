@@ -326,6 +326,26 @@ export default function ExportStudioDialog({ open, onOpenChange }) {
                 </fieldset>
               </div>
 
+              {[
+                ['coverStyle', ex.covers],
+                ['chapterDividers', ex.dividers],
+              ].map(([key, choices]) => (
+                <fieldset key={key} className="pf-export__group">
+                  <legend className="technical-label">{ex[key]}</legend>
+                  <div className="pf-export__chips">
+                    {Object.entries(choices).map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        className="pf-export__chip technical-label"
+                        aria-pressed={config[key] === value}
+                        onClick={() => updateConfig({ [key]: value })}
+                      >{label}</button>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+
               <fieldset className="pf-export__group">
                 <legend className="technical-label">{ex.formatLabel}</legend>
                 <div className="pf-export__chips">
@@ -495,7 +515,7 @@ export default function ExportStudioDialog({ open, onOpenChange }) {
                 type="button"
                 className="pf-action-btn"
                 onClick={handleOpenPrintRoute}
-                disabled={publication.pages.length === 0 || Boolean(exportProgress)}
+                disabled={publication.metadata.totalProjects === 0 || Boolean(exportProgress)}
               >
                 {ex.openPrintView} ↗
               </button>
@@ -503,7 +523,7 @@ export default function ExportStudioDialog({ open, onOpenChange }) {
                 type="button"
                 className="pf-action-btn pf-action-btn--primary"
                 onClick={handleDownloadPdf}
-                disabled={Boolean(exportProgress) || publication.pages.length === 0}
+                disabled={Boolean(exportProgress) || publication.metadata.totalProjects === 0}
               >
                 {exportProgress ? ex.generating : ex.downloadPdf}
               </button>

@@ -553,6 +553,10 @@ const en = {
       scrubProgressAria: 'Jump to publication position',
     },
     exportStudio: {
+      coverStyle: 'Cover',
+      covers: { automatic: 'Automatic', typographic: 'Typographic', image: 'Image led', architectural: 'Architectural' },
+      chapterDividers: 'Chapters',
+      dividers: { automatic: 'Automatic', full: 'Full page', integrated: 'Integrated' },
       title: 'Export Portfolio',
       subtitle: 'Configure a custom print or PDF edition from the same single-source archive.',
       openCta: 'Export',
@@ -594,6 +598,7 @@ const en = {
       },
       elementsLabel: 'Optional elements',
       elements: {
+        showProjectCodes: 'Project codes',
         includeCover: 'Cover',
         includeToc: 'Paginated TOC',
         includeSpecs: 'Technical specs',

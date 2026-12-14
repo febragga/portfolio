@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * RC2 Reference PDF Generator (QA-02)
+ * RC3 Reference PDF Generator (QA-02)
  *
  * Generates all 7 real inspectable PDF editions from the live Projects database
- * using the unified RC2 Publishing Engine:
+ * using the unified RC3 Publishing Engine:
  *   • Embedded subsetted Geist & Geist Mono TTF fonts (FID-02)
  *   • Unified Resolved Publication Layout geometry (FID-01)
  *   • Metric-based pagination & widow/orphan protection (PAG-01)
@@ -28,7 +28,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const mainSiteDir = path.resolve(__dirname, '..')
 const publicDir = path.join(mainSiteDir, 'public')
-const outDir = path.resolve(mainSiteDir, '../docs/portfolio-reference-pdfs')
+const outDir = path.resolve(mainSiteDir, '../docs/portfolio-rc3')
 
 fs.mkdirSync(outDir, { recursive: true })
 
@@ -142,6 +142,15 @@ for (const edition of editions) {
 
   summary.push({
     id: edition.id,
+    layout: pub.pages.map(page => ({
+      page: page.pageNumber,
+      project: page.projectSlug,
+      layout: page.layoutId,
+      variant: page.variant,
+      images: page.resolvedLayout.imageFrames.length,
+      links: page.resolvedLayout.textFrames.filter(frame => frame.href).length,
+    })),
+    printWarnings: pub.printWarnings,
     edition: edition.name,
     filename: outName,
     canonicalFilename: res.filename,
@@ -167,9 +176,17 @@ for (const edition of editions) {
   })
 }
 
+// Proof the three alternatives against the same six projects as Reference 01.
+for (const [letter, coverStyle] of [['A', 'typographic'], ['B', 'image'], ['C', 'architectural']]) {
+  const pub = buildPublicationDocument({ config: { ...editions[0].config, coverStyle } })
+  const cover = { ...pub, pages: [pub.pages[0]], navigationMap: {} }
+  const result = await generatePortfolioPdfBytes(cover, { loadImageBytes, loadFontBytes })
+  fs.writeFileSync(path.join(outDir, 'Cover_' + letter + '_' + coverStyle + '.pdf'), result.bytes)
+}
+
 fs.writeFileSync(
-  path.join(outDir, 'rc2-pdf-manifest.json'),
+  path.join(outDir, 'rc3-pdf-manifest.json'),
   JSON.stringify({ generatedAt: new Date().toISOString(), editions: summary }, null, 2),
 )
 
-console.log(JSON.stringify(summary, null, 2))
+console.table(summary.map(({ id, pages, actualMB, warnings }) => ({ id, pages, actualMB, warnings })))

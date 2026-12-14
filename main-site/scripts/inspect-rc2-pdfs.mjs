@@ -30,8 +30,8 @@ import sharp from 'sharp'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const mainSiteDir = path.resolve(__dirname, '..')
 const repoRoot = path.resolve(mainSiteDir, '..')
-const refPdfDir = path.join(repoRoot, 'docs/portfolio-reference-pdfs')
-const evidenceDir = path.join(repoRoot, 'docs/portfolio-rc2-evidence')
+const refPdfDir = path.join(repoRoot, 'docs/portfolio-rc3')
+const evidenceDir = path.join(repoRoot, 'docs/portfolio-rc3/evidence')
 const pdfjsBuildDir = path.join(mainSiteDir, 'node_modules/pdfjs-dist/build')
 
 fs.mkdirSync(evidenceDir, { recursive: true })
@@ -51,13 +51,9 @@ function resolveBrowserExecutable() {
 
 function inspectPdfStructure(pdfBytes) {
   const header = Buffer.from(pdfBytes.slice(0, 8)).toString('ascii')
-  const rawLatin1 = Buffer.from(pdfBytes).toString('latin1')
-  const embeddedGeistMatches = rawLatin1.match(/Geist(?:Mono)?-[A-Za-z]+/g) || []
-  const uniqueGeistFonts = [...new Set(embeddedGeistMatches)]
   return {
     validHeader: header.startsWith('%PDF-'),
     header: header.trim(),
-    uniqueGeistFonts,
   }
 }
 
@@ -227,6 +223,13 @@ const targets = [
   { id: 'browser-print', file: path.join(evidenceDir, 'browser-print-selected-works-a4l-pt.pdf'), renderSheet: 'contact-sheet-browser-print-selected-works.png', thumbW: 420, thumbH: 297, cols: 4, saveKeyPages: 'browser-print' },
 ]
 
+for (const target of targets) {
+  if (!target.renderSheet && target.id.startsWith('ref-')) {
+    target.renderSheet = 'contact-sheet-' + target.id + '.png'
+    target.thumbH = { 'ref-03': 297, 'ref-05': 236, 'ref-06': 420, 'ref-07': 594 }[target.id]
+  }
+}
+
 const report = {
   inspectedAt: new Date().toISOString(),
   documents: [],
@@ -335,6 +338,7 @@ try {
       savedKeyPageBuffers[target.saveKeyPages] = {
         page01: pngBuffers[0],
         page02: pngBuffers[1],
+        page03: pngBuffers[2],
         pageLast: pngBuffers[lastIdx],
       }
       // Also write individual key pages for direct inspection
@@ -349,7 +353,7 @@ try {
       sizeBytes: bytes.length,
       sizeMB: +(bytes.length / 1048576).toFixed(2),
       validHeader: struct.validHeader,
-      embeddedGeistFonts: struct.uniqueGeistFonts,
+      embeddedGeistFonts: meta.embeddedFonts.filter(name => name.includes('Geist')),
       ...meta,
       emptyPages: extraction.emptyPages,
       totalExtractedChars: extraction.totalExtractedChars,
@@ -362,10 +366,11 @@ try {
   // Generate 3-Way Visual Fidelity Comparison Plates (HTML Preview vs Browser Print PDF vs Binary PDF)
   const htmlP1 = path.join(evidenceDir, 'print-selected-works-page-01.png')
   const htmlP2 = path.join(evidenceDir, 'print-selected-works-page-02.png')
-  const htmlP23 = path.join(evidenceDir, 'print-selected-works-page-23.png')
+  const last = report.documents.find(d => d.id === 'ref-02')?.pageCount
+  const htmlLast = path.join(evidenceDir, 'print-selected-works-page-' + String(last).padStart(2, '0') + '.png')
 
   if (
-    fs.existsSync(htmlP1)
+    fs.existsSync(htmlP1) && fs.existsSync(htmlLast)
     && savedKeyPageBuffers['browser-print'].page01
     && savedKeyPageBuffers['binary-ref02'].page01
   ) {
@@ -382,10 +387,16 @@ try {
       path.join(evidenceDir, 'fidelity-3way-page-02-toc.png'),
     ))
     report.threeWayComparisons.push(await stitchThreeWayComparison(
-      fs.readFileSync(htmlP23),
+      fs.readFileSync(path.join(evidenceDir, 'print-selected-works-page-03.png')),
+      savedKeyPageBuffers['browser-print'].page03,
+      savedKeyPageBuffers['binary-ref02'].page03,
+      path.join(evidenceDir, 'fidelity-3way-page-03-matriz.png'),
+    ))
+    report.threeWayComparisons.push(await stitchThreeWayComparison(
+      fs.readFileSync(htmlLast),
       savedKeyPageBuffers['browser-print'].pageLast,
       savedKeyPageBuffers['binary-ref02'].pageLast,
-      path.join(evidenceDir, 'fidelity-3way-page-23-colophon.png'),
+      path.join(evidenceDir, 'fidelity-3way-colophon.png'),
     ))
   }
 
@@ -395,7 +406,7 @@ try {
   server.close()
 }
 
-const outJson = path.join(evidenceDir, 'rc2-pdf-inspection-report.json')
+const outJson = path.join(evidenceDir, 'rc3-pdf-inspection-report.json')
 fs.writeFileSync(outJson, JSON.stringify(report, null, 2))
 console.log(JSON.stringify({
   reportPath: outJson,

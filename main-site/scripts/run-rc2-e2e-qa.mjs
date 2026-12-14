@@ -7,7 +7,7 @@
  * never bundled in production) against a live Next.js production server (`next start`).
  *
  * Outputs structured JSON report + visual screenshots + Browser Print PDF + Browser
- * Downloaded PDF + Sharp Contact Sheets into `docs/portfolio-rc2-evidence/` (gitignored).
+ * Downloaded PDF + Sharp Contact Sheets into `docs/portfolio-rc3/evidence/` (gitignored).
  *
  * Usage:
  *   node scripts/run-rc2-e2e-qa.mjs --url=http://localhost:3102
@@ -24,8 +24,8 @@ import { runNetworkAssetValidation } from './verify-network-assets.mjs'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const mainSiteDir = path.resolve(__dirname, '..')
 const repoRoot = path.resolve(mainSiteDir, '..')
-const evidenceDir = path.join(repoRoot, 'docs/portfolio-rc2-evidence')
-const refPdfDir = path.join(repoRoot, 'docs/portfolio-reference-pdfs')
+const evidenceDir = path.join(repoRoot, 'docs/portfolio-rc3/evidence')
+const refPdfDir = path.join(repoRoot, 'docs/portfolio-rc3')
 
 fs.mkdirSync(evidenceDir, { recursive: true })
 
@@ -298,7 +298,7 @@ try {
   }
 
   // 4. Dedicated `/portfolio/print` Route + Real Browser Print-to-PDF + Page-by-Page Contact Sheet (FID-01 & QA-02)
-  const printQuery = 'preset=selected-works&projects=matriz,ed-solaris,casa-do-lago,biblioteca-aml&format=a4-landscape&theme=white-editorial&locale=pt&quality=standard&length=standard'
+  const printQuery = 'preset=selected-works&projects=matriz,ed-solaris,casa-do-lago,biblioteca-aml&format=a4-landscape&theme=white-editorial&locale=pt&quality=standard&edition=standard'
   await page.goto(`${BASE_URL}/pt/portfolio/print?${printQuery}`, { waitUntil: 'networkidle' })
   await page.waitForSelector('main[data-publication-ready="true"]', { timeout: 30000 })
 
@@ -337,7 +337,7 @@ try {
     const buf = await printPageLocators.nth(i).screenshot()
     printPagePngs.push(buf)
     // Save key representative comparison pages (Cover, TOC, Edifício Solaris, Colophon)
-    if (i === 0 || i === 1 || i === totalPrintPages - 1) {
+    if (i < 3 || i === totalPrintPages - 1) {
       const pShot = path.join(evidenceDir, `print-selected-works-page-${String(i + 1).padStart(2, '0')}.png`)
       fs.writeFileSync(pShot, buf)
       results.screenshots.push(pShot)
@@ -485,7 +485,7 @@ try {
   await browser.close()
 }
 
-const reportPath = path.join(evidenceDir, 'rc2-e2e-results.json')
+const reportPath = path.join(evidenceDir, 'rc3-e2e-results.json')
 fs.writeFileSync(reportPath, JSON.stringify(results, null, 2))
 console.log(JSON.stringify({
   reportPath,

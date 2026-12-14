@@ -36,6 +36,6 @@ export function proxy(request) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|img|docs|database|favicon\\.ico|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|pdf|mp4|webm|css|js|map|json|xml|txt|woff2?)$).*)',
+    '/((?!api|_next/static|_next/image|img|fonts|docs|database|favicon\\.ico|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|pdf|mp4|webm|css|js|map|json|xml|txt|woff2?|ttf|otf)$).*)',
   ],
 }

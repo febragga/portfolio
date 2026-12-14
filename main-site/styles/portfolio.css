@@ -1,0 +1,2033 @@
+/* ==========================================================================
+   PORTFOLIO — Digital Editorial Monograph System
+   Swiss International Typographic Style · El Croquis / a+u / Detail ethos
+   ========================================================================== */
+
+:root {
+  --pf-max-width: min(100%, 1680px);
+  --pf-margin: clamp(1.25rem, 4.2vw, 4.5rem);
+  --pf-gutter: clamp(1rem, 2vw, 2.25rem);
+  --pf-chapter-space: clamp(5.5rem, 11vw, 11rem);
+  --pf-project-space: clamp(4.5rem, 9vw, 9rem);
+  --pf-block-space: clamp(2.75rem, 5.5vw, 5.5rem);
+  --pf-image-gap: clamp(1rem, 2.2vw, 2.25rem);
+  --pf-caption-gap: 0.7rem;
+  --pf-toolbar-height: 48px;
+  --pf-spread-ratio: 16 / 10;
+
+  --pf-type-monograph: clamp(3.25rem, 1.5rem + 7vw, 8.75rem);
+  --pf-type-chapter: clamp(4rem, 1.8rem + 8.5vw, 10.5rem);
+  --pf-type-project: clamp(2.1rem, 1.35rem + 2.6vw, 4.5rem);
+  --pf-type-lead: clamp(1.25rem, 1.05rem + 0.55vw, 1.75rem);
+  --pf-type-body: clamp(0.98rem, 0.94rem + 0.14vw, 1.08rem);
+}
+
+/* Immersive mode cleanly hides outer site chrome so architecture leads */
+:root[data-portfolio-immersive='true'] .site-header,
+:root[data-portfolio-immersive='true'] .site-footer {
+  display: none;
+}
+
+.pf-publication {
+  position: relative;
+  min-height: calc(100dvh - var(--header-height));
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.pf-publication--immersive {
+  min-height: 100dvh;
+}
+
+/* --------------------------------------------------------------------------
+   1. Responsive Editorial Grid (12 Desktop / 8 Tablet / 4 Mobile)
+   -------------------------------------------------------------------------- */
+.pf-editorial-grid {
+  width: var(--pf-max-width);
+  margin-inline: auto;
+  padding-inline: var(--pf-margin);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--pf-gutter);
+}
+
+/* --------------------------------------------------------------------------
+   2. Discrete Sticky Editorial Toolbar
+   -------------------------------------------------------------------------- */
+.pf-toolbar {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 90;
+  min-height: var(--pf-toolbar-height);
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pf-toolbar--immersive {
+  top: 0;
+}
+
+.pf-toolbar__inner {
+  min-height: var(--pf-toolbar-height);
+  align-items: center;
+  row-gap: 0.4rem;
+  padding-block: 0.35rem;
+}
+
+.pf-toolbar__left {
+  grid-column: 1 / span 5;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.pf-toolbar__dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border: 1px solid var(--color-accent);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.pf-toolbar__position {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-ink-dim);
+}
+
+.pf-toolbar__chapter {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf-toolbar__spread-count {
+  color: var(--color-accent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-toolbar__progress-wrap {
+  grid-column: 6 / span 3;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pf-toolbar__progress-track {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.pf-toolbar__progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.pf-toolbar__pct {
+  color: var(--color-ink-faint);
+  font-variant-numeric: tabular-nums;
+  min-width: 2.6ch;
+  text-align: right;
+}
+
+.pf-toolbar__controls {
+  grid-column: 9 / -1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pf-toolbar__btn,
+.pf-toolbar__mode-btn {
+  min-height: 36px;
+  padding: 0 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-dim);
+  white-space: nowrap;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.pf-toolbar__btn:hover,
+.pf-toolbar__mode-btn:hover {
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+
+.pf-toolbar__btn[aria-pressed='true'],
+.pf-toolbar__mode-btn[aria-pressed='true'] {
+  background: var(--color-accent-wash);
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.pf-toolbar__mode-group {
+  display: inline-flex;
+}
+
+.pf-toolbar__mode-group .pf-toolbar__mode-btn + .pf-toolbar__mode-btn {
+  margin-left: -1px;
+}
+
+/* Reusable editorial action buttons (zero heavy pills or shadows) */
+.pf-action-btn {
+  min-height: 44px;
+  padding: 0 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink);
+  font-family: var(--font-technical);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.pf-action-btn:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-wash);
+}
+
+.pf-action-btn--primary {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.pf-action-btn--primary:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+/* --------------------------------------------------------------------------
+   3. Monograph Cover
+   -------------------------------------------------------------------------- */
+.pf-cover {
+  padding-block: clamp(2.5rem, 5vw, 4.75rem) clamp(3.5rem, 7vw, 6rem);
+  border-bottom: 1px solid var(--color-border);
+  scroll-margin-top: calc(var(--header-height) + var(--pf-toolbar-height));
+}
+
+.pf-cover--spread {
+  padding-block: clamp(1rem, 2.5vh, 2rem);
+  border-bottom: 0;
+}
+
+.pf-cover__grid {
+  row-gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: end;
+}
+
+.pf-cover__masthead {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pf-cover__edition {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--color-ink-faint);
+}
+
+.pf-cover__title-col {
+  grid-column: 1 / span 6;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.4rem, 2.5vw, 2.25rem);
+}
+
+.pf-cover__author-row {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.pf-cover__signature {
+  width: clamp(78px, 7vw, 110px);
+  flex-shrink: 0;
+}
+
+.pf-cover__author-meta {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.pf-cover__author-name {
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.pf-cover__display {
+  font-size: var(--pf-type-monograph);
+  font-weight: 300;
+  letter-spacing: -0.065em;
+  line-height: 0.88;
+}
+
+.pf-cover__statement {
+  max-width: 38ch;
+  color: var(--color-ink-dim);
+  font-size: var(--pf-type-lead);
+  font-weight: 300;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+}
+
+.pf-cover__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.pf-cover__stats > div {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.pf-cover__stats dt {
+  color: var(--color-ink-faint);
+  font-size: 0.68rem;
+}
+
+.pf-cover__stats dd {
+  font-size: clamp(1.5rem, 2.3vw, 2.25rem);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-cover__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.pf-cover__plate-col {
+  grid-column: 7 / -1;
+}
+
+.pf-cover__geometric {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--pf-type-project);
+  font-weight: 200;
+  letter-spacing: -0.05em;
+  color: var(--color-ink-faint);
+}
+
+/* --------------------------------------------------------------------------
+   4. Editorial Table of Contents
+   -------------------------------------------------------------------------- */
+.pf-toc {
+  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+  border-bottom: 1px solid var(--color-border);
+  scroll-margin-top: calc(var(--header-height) + var(--pf-toolbar-height));
+}
+
+.pf-toc--spread {
+  padding-block: clamp(1rem, 2vh, 1.75rem);
+  border-bottom: 0;
+}
+
+.pf-toc__grid {
+  row-gap: 2.5rem;
+  align-items: start;
+}
+
+.pf-toc__header {
+  grid-column: 1 / span 4;
+  display: grid;
+  gap: 1rem;
+  position: sticky;
+  top: calc(var(--header-height) + var(--pf-toolbar-height) + 2rem);
+}
+
+.pf-toc--spread .pf-toc__header {
+  position: static;
+}
+
+.pf-toc__title {
+  font-size: var(--type-section-title);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.pf-toc__subtitle {
+  max-width: 34ch;
+  color: var(--color-ink-dim);
+  font-size: var(--pf-type-body);
+}
+
+.pf-toc__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-ink-faint);
+}
+
+.pf-toc__chapters {
+  grid-column: 5 / -1;
+}
+
+.pf-toc__chapter-list,
+.pf-toc__project-list {
+  list-style: none;
+}
+
+.pf-toc__chapter-list {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.pf-toc__chapter {
+  border-top: 1px solid var(--color-line-strong);
+  padding-top: 1.15rem;
+}
+
+.pf-toc__chapter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.pf-toc__chapter-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1rem;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.pf-toc__chapter-link:hover {
+  color: var(--color-accent);
+}
+
+.pf-toc__chapter-year {
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.pf-toc__chapter-count {
+  color: var(--color-ink-faint);
+}
+
+.pf-toc__project-list {
+  display: grid;
+}
+
+.pf-toc__project-link {
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding-block: 0.55rem;
+  border-top: 1px solid var(--color-border);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.pf-toc__project-link:hover {
+  background: var(--color-accent-wash);
+}
+
+.pf-toc__project-ord,
+.pf-toc__project-code,
+.pf-toc__project-meta {
+  color: var(--color-ink-faint);
+}
+
+.pf-toc__project-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.pf-toc__featured-dot {
+  width: 0.35rem;
+  height: 0.35rem;
+  background: var(--color-accent);
+  display: inline-block;
+  transform: rotate(45deg);
+}
+
+/* --------------------------------------------------------------------------
+   5. Chapters & Performance Deferral
+   -------------------------------------------------------------------------- */
+.pf-chapter {
+  position: relative;
+}
+
+.pf-chapter--deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 1400px;
+}
+
+/* Layout I — Chapter Divider */
+.pf-chapter-divider {
+  padding-block: var(--pf-chapter-space) clamp(3.5rem, 6vw, 5.5rem);
+  border-bottom: 1px solid var(--color-border);
+  scroll-margin-top: calc(var(--header-height) + var(--pf-toolbar-height));
+}
+
+.pf-chapter-divider--spread {
+  padding-block: clamp(1.5rem, 3vh, 2.5rem);
+  border-bottom: 0;
+}
+
+.pf-chapter-divider__grid {
+  row-gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: end;
+}
+
+.pf-chapter-divider__top {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+.pf-chapter-divider__numeral-col {
+  grid-column: 1 / span 7;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.pf-chapter-divider__ordinal {
+  color: var(--color-ink-faint);
+  font-family: var(--font-technical);
+  font-size: clamp(0.85rem, 1.1vw, 1rem);
+  letter-spacing: 0.14em;
+}
+
+.pf-chapter-divider__year {
+  font-size: var(--pf-type-chapter);
+  font-weight: 200;
+  letter-spacing: -0.07em;
+  line-height: 0.84;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-chapter-divider--undated .pf-chapter-divider__year {
+  font-size: clamp(3rem, 6vw, 6.5rem);
+  letter-spacing: -0.055em;
+}
+
+.pf-chapter-divider__note {
+  max-width: 44ch;
+  color: var(--color-ink-dim);
+  font-size: var(--pf-type-body);
+}
+
+.pf-chapter-divider__manifest {
+  grid-column: 8 / -1;
+}
+
+.pf-chapter-divider__list {
+  list-style: none;
+  display: grid;
+}
+
+.pf-chapter-divider__link {
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.55rem;
+  border-top: 1px solid var(--color-border);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.pf-chapter-divider__link:hover {
+  color: var(--color-accent);
+}
+
+.pf-chapter-divider__proj-ord,
+.pf-chapter-divider__proj-meta {
+  color: var(--color-ink-faint);
+}
+
+.pf-chapter-divider__proj-title {
+  font-size: 0.96rem;
+}
+
+/* --------------------------------------------------------------------------
+   6. Project Container & Reusable Plate System
+   -------------------------------------------------------------------------- */
+.pf-project {
+  padding-top: var(--pf-project-space);
+  scroll-margin-top: calc(var(--header-height) + var(--pf-toolbar-height));
+}
+
+.pf-block {
+  margin-bottom: var(--pf-block-space);
+}
+
+.pf-block__head {
+  margin-bottom: 1.5rem;
+  row-gap: 0.5rem;
+}
+
+.pf-block__head > * {
+  grid-column: 1 / -1;
+}
+
+.pf-block__title {
+  font-size: clamp(1.35rem, 1.05rem + 0.9vw, 2rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+/* Plate figure & frame */
+.pf-plate {
+  display: grid;
+  gap: var(--pf-caption-gap);
+  min-width: 0;
+}
+
+.pf-plate__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--plate-aspect, 16 / 10);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.pf-plate--technical .pf-plate__frame,
+.pf-plate__frame[data-surface='mat'],
+.pf-plate__frame[data-surface='paper'] {
+  background: var(--media-mat);
+}
+
+.pf-plate__frame[data-surface='dark'] {
+  background: #101214;
+}
+
+.pf-plate__frame[data-surface='studio'] {
+  background: var(--color-bg-soft);
+}
+
+.pf-plate--technical .pf-plate__img {
+  padding: clamp(0.6rem, 1.5vw, 1.35rem);
+}
+
+.pf-plate__img {
+  width: 100%;
+  height: 100%;
+  transition: transform 420ms var(--ease-out);
+}
+
+.pf-plate__inspect-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  background: transparent;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 0.85rem;
+}
+
+.pf-plate__inspect-pill {
+  padding: 0.35rem 0.65rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pf-plate__frame:hover .pf-plate__inspect-pill,
+  .pf-plate__inspect-trigger:focus-visible .pf-plate__inspect-pill {
+    opacity: 1;
+    transform: translateY(0);
+    border-color: var(--color-accent);
+  }
+}
+
+.pf-plate__fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  text-align: center;
+  background: var(--color-surface);
+}
+
+.pf-plate__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.35rem 1.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.pf-plate__code {
+  color: var(--color-ink-faint);
+  font-size: 0.7rem;
+}
+
+.pf-plate__caption-text {
+  color: var(--color-ink-dim);
+  font-size: var(--type-caption);
+  line-height: 1.4;
+}
+
+.pf-plate__video-frame {
+  width: 100%;
+  height: clamp(360px, 64dvh, 720px);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+/* Archival PDF Document Card inside Technical Documentation */
+.pf-doc-card {
+  display: grid;
+  align-content: space-between;
+  gap: 0.85rem;
+  padding: 1.35rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.pf-doc-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pf-doc-card__title {
+  font-size: 1.08rem;
+  font-weight: 450;
+  line-height: 1.3;
+}
+
+.pf-doc-card__lang {
+  color: var(--color-ink-faint);
+}
+
+.pf-doc-card__link {
+  min-height: 36px;
+}
+
+/* --------------------------------------------------------------------------
+   7. Editorial Layouts A–J
+   -------------------------------------------------------------------------- */
+
+/* Layout A — Hero Spread */
+.pf-hero__header {
+  align-items: end;
+  row-gap: 1.25rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.pf-hero__title-wrap {
+  grid-column: 1 / span 8;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.pf-hero__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.pf-hero__featured-tag {
+  color: var(--color-accent);
+}
+
+.pf-hero__title {
+  font-size: var(--pf-type-project);
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  line-height: 0.96;
+}
+
+.pf-hero__subtitle {
+  color: var(--color-ink-dim);
+  font-size: var(--pf-type-lead);
+  font-weight: 300;
+}
+
+.pf-hero__quick-meta {
+  grid-column: 9 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  text-align: right;
+  color: var(--color-ink-faint);
+}
+
+.pf-hero__stage--bleed {
+  width: 100%;
+}
+
+.pf-hero__stage--bleed .pf-plate__frame {
+  border-inline: 0;
+  max-height: 82dvh;
+}
+
+.pf-hero__stage--bleed .pf-plate__caption {
+  width: var(--pf-max-width);
+  margin-inline: auto;
+  padding-inline: var(--pf-margin);
+}
+
+.pf-hero__stage:not(.pf-hero__stage--bleed) .pf-hero__plate-slot {
+  grid-column: 1 / -1;
+}
+
+.pf-hero--editorial-split .pf-hero__plate-slot {
+  grid-column: 3 / span 8;
+}
+
+.pf-hero--technical-plate .pf-plate__frame {
+  max-height: 78dvh;
+}
+
+.pf-hero__lead-row,
+.pf-hero__specs-row {
+  margin-top: 1.75rem;
+}
+
+.pf-hero__lead {
+  grid-column: 1 / span 8;
+  font-size: var(--pf-type-lead);
+  font-weight: 300;
+  line-height: 1.4;
+  color: var(--color-ink-dim);
+}
+
+.pf-specs-inline {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.pf-specs-inline > div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.pf-specs-inline dd {
+  font-size: 0.94rem;
+}
+
+/* Layout B — Project Introduction */
+.pf-intro__grid {
+  row-gap: 2.25rem;
+  align-items: start;
+}
+
+.pf-intro__specs-col {
+  grid-column: 1 / span 4;
+  display: grid;
+  gap: 1.35rem;
+}
+
+.pf-intro__standalone-title {
+  font-size: var(--pf-type-project);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.pf-specs {
+  display: grid;
+  border-top: 1px solid var(--color-border);
+}
+
+.pf-specs__row {
+  display: grid;
+  grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--color-border);
+  align-items: baseline;
+}
+
+.pf-specs__row dt {
+  color: var(--color-ink-faint);
+  font-size: 0.7rem;
+}
+
+.pf-specs__row dd {
+  font-size: 0.92rem;
+  color: var(--color-ink);
+}
+
+.pf-intro__narrative-col {
+  grid-column: 5 / -1;
+  display: grid;
+  gap: 1.75rem;
+}
+
+.pf-intro__lead {
+  font-size: var(--pf-type-lead);
+  font-weight: 350;
+  line-height: 1.42;
+  letter-spacing: -0.015em;
+  max-width: 54ch;
+}
+
+.pf-intro__body {
+  display: grid;
+  gap: 1.15rem;
+  max-width: 66ch;
+  color: var(--color-ink-dim);
+  font-size: var(--pf-type-body);
+  line-height: 1.72;
+}
+
+.pf-intro__companion {
+  margin-top: 0.5rem;
+}
+
+/* Layout C — Diptych */
+.pf-diptych__grid {
+  row-gap: var(--pf-image-gap);
+  align-items: start;
+}
+
+.pf-diptych--balanced .pf-diptych__slot--1 {
+  grid-column: 1 / span 6;
+}
+
+.pf-diptych--balanced .pf-diptych__slot--2 {
+  grid-column: 7 / span 6;
+}
+
+.pf-diptych--asymmetric-left .pf-diptych__slot--1 {
+  grid-column: 1 / span 7;
+}
+
+.pf-diptych--asymmetric-left .pf-diptych__slot--2 {
+  grid-column: 8 / span 5;
+}
+
+.pf-diptych--asymmetric-right .pf-diptych__slot--1 {
+  grid-column: 1 / span 5;
+}
+
+.pf-diptych--asymmetric-right .pf-diptych__slot--2 {
+  grid-column: 6 / span 7;
+}
+
+.pf-diptych--vertical-stack .pf-diptych__slot--1,
+.pf-diptych--vertical-stack .pf-diptych__slot--2 {
+  grid-column: 1 / -1;
+}
+
+/* Layout D — Technical Documentation */
+.pf-technical__grid {
+  row-gap: var(--pf-image-gap);
+  align-items: start;
+}
+
+.pf-technical__grid--count-1 .pf-technical__plate--1 {
+  grid-column: 1 / -1;
+}
+
+.pf-technical__grid--count-2 .pf-technical__plate--1 {
+  grid-column: 1 / span 6;
+}
+
+.pf-technical__grid--count-2 .pf-technical__plate--2 {
+  grid-column: 7 / span 6;
+}
+
+.pf-technical__grid--count-3 .pf-technical__plate--1 {
+  grid-column: 1 / -1;
+}
+
+.pf-technical__grid--count-3 .pf-technical__plate--2 {
+  grid-column: 1 / span 6;
+}
+
+.pf-technical__grid--count-3 .pf-technical__plate--3 {
+  grid-column: 7 / span 6;
+}
+
+.pf-technical__docs {
+  margin-top: 1.5rem;
+  row-gap: 1.25rem;
+}
+
+.pf-technical__docs > .pf-doc-card {
+  grid-column: span 4;
+}
+
+/* Layout E — Full Bleed */
+.pf-fullbleed__stage {
+  width: 100%;
+}
+
+.pf-fullbleed__stage .pf-plate__frame {
+  border-inline: 0;
+  max-height: 84dvh;
+}
+
+.pf-fullbleed__stage .pf-plate__caption {
+  width: var(--pf-max-width);
+  margin-inline: auto;
+  padding-inline: var(--pf-margin);
+}
+
+.pf-fullbleed--video .pf-fullbleed__stage {
+  width: var(--pf-max-width);
+  margin-inline: auto;
+  padding-inline: var(--pf-margin);
+}
+
+/* Layout F — Editorial Grid */
+.pf-edgrid__grid {
+  row-gap: var(--pf-image-gap);
+  align-items: start;
+}
+
+.pf-edgrid__grid--lead-plus-pair .pf-edgrid__cell--1 {
+  grid-column: 1 / span 7;
+  grid-row: span 2;
+}
+
+.pf-edgrid__grid--lead-plus-pair .pf-edgrid__cell--2,
+.pf-edgrid__grid--lead-plus-pair .pf-edgrid__cell--3 {
+  grid-column: 8 / span 5;
+}
+
+.pf-edgrid__grid--triptych .pf-edgrid__cell {
+  grid-column: span 4;
+}
+
+.pf-edgrid__grid--quad-folio .pf-edgrid__cell {
+  grid-column: span 6;
+}
+
+/* Layout G — Text & Image */
+.pf-textimage__grid {
+  row-gap: 2rem;
+  align-items: center;
+}
+
+.pf-textimage--image-right .pf-textimage__copy {
+  grid-column: 1 / span 5;
+}
+
+.pf-textimage--image-right .pf-textimage__media {
+  grid-column: 6 / -1;
+}
+
+.pf-textimage--image-left .pf-textimage__media {
+  grid-column: 1 / span 7;
+  order: -1;
+}
+
+.pf-textimage--image-left .pf-textimage__copy {
+  grid-column: 8 / -1;
+}
+
+.pf-textimage__copy {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.pf-textimage__paragraph {
+  color: var(--color-ink-dim);
+  font-size: var(--pf-type-body);
+  line-height: 1.72;
+  max-width: 52ch;
+}
+
+/* Layout H — Process & Research */
+.pf-research__note-row {
+  margin-bottom: 1.75rem;
+}
+
+.pf-research__note {
+  grid-column: 1 / span 8;
+  display: grid;
+  gap: 1rem;
+  color: var(--color-ink-dim);
+  font-size: var(--pf-type-body);
+  line-height: 1.68;
+}
+
+.pf-research__grid {
+  row-gap: var(--pf-image-gap);
+  align-items: start;
+}
+
+.pf-research__grid--single-study .pf-research__item {
+  grid-column: 1 / span 10;
+}
+
+.pf-research__grid--comparative-pair .pf-research__item {
+  grid-column: span 6;
+}
+
+.pf-research__grid--analytical-strip .pf-research__item {
+  grid-column: span 4;
+}
+
+/* Layout J — Project Closing */
+.pf-closing {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  padding-block: 1.35rem clamp(3.5rem, 6vw, 5.5rem);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+.pf-closing--compact {
+  margin-top: 1.5rem;
+  padding-block: 1rem 0;
+  border-bottom: 0;
+}
+
+.pf-closing__grid {
+  align-items: center;
+  row-gap: 1rem;
+}
+
+.pf-closing__meta {
+  grid-column: 1 / span 7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  color: var(--color-ink-dim);
+}
+
+.pf-closing__actions {
+  grid-column: 8 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.pf-closing__copy {
+  min-height: 40px;
+  padding: 0 0.75rem;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-dim);
+  transition: color var(--duration-fast), border-color var(--duration-fast);
+}
+
+.pf-closing__copy:hover,
+.pf-closing__copy[data-copied='true'] {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* --------------------------------------------------------------------------
+   8. Editorial Colophon
+   -------------------------------------------------------------------------- */
+.pf-colophon {
+  padding-block: clamp(4.5rem, 9vw, 8.5rem);
+  scroll-margin-top: calc(var(--header-height) + var(--pf-toolbar-height));
+}
+
+.pf-colophon--spread {
+  padding-block: clamp(1.5rem, 3vh, 2.5rem);
+}
+
+.pf-colophon__grid {
+  row-gap: 3rem;
+  align-items: start;
+}
+
+.pf-colophon__lead-col {
+  grid-column: 1 / span 5;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.pf-colophon__title {
+  font-size: var(--type-section-title);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.pf-colophon__statement {
+  max-width: 42ch;
+  color: var(--color-ink-dim);
+  font-size: var(--pf-type-body);
+  line-height: 1.68;
+}
+
+.pf-colophon__signature {
+  width: 120px;
+  margin-top: 0.75rem;
+}
+
+.pf-colophon__meta-col {
+  grid-column: 6 / -1;
+  display: grid;
+  gap: 2rem;
+}
+
+.pf-colophon__specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 2rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: 1.5rem;
+}
+
+.pf-colophon__specs > div {
+  display: grid;
+  gap: 0.35rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pf-colophon__specs dt {
+  color: var(--color-ink-faint);
+  font-size: 0.7rem;
+}
+
+.pf-colophon__specs dd {
+  font-size: 0.96rem;
+}
+
+.pf-colophon__inline-link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 4px;
+}
+
+.pf-colophon__inline-link:hover {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-accent);
+}
+
+.pf-colophon__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   9. Spread Mode — Architectural Magazine Two-Page Folio
+   -------------------------------------------------------------------------- */
+.pf-spread-shell {
+  padding: clamp(1rem, 2vw, 2rem) var(--pf-margin);
+  min-height: calc(100dvh - var(--header-height) - var(--pf-toolbar-height));
+  display: grid;
+  place-items: center;
+}
+
+.pf-publication--immersive .pf-spread-shell {
+  min-height: calc(100dvh - var(--pf-toolbar-height));
+}
+
+.pf-spread-folio {
+  width: min(100%, 1580px);
+  height: min(calc(100dvh - var(--header-height) - var(--pf-toolbar-height) - 2.5rem), 920px);
+  min-height: 580px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.pf-publication--immersive .pf-spread-folio {
+  height: min(calc(100dvh - var(--pf-toolbar-height) - 2.25rem), 980px);
+}
+
+.pf-spread-folio__running-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-ink-faint);
+  font-size: 0.68rem;
+}
+
+.pf-spread-folio__running-center {
+  color: var(--color-ink-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf-spread-folio__stage {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1.25rem, 2.5vw, 2.5rem) clamp(1.5rem, 3vw, 3rem);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+/* Subtle architectural spine centerline */
+.pf-spread-folio__gutter-rule {
+  position: sticky;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 0;
+  pointer-events: none;
+}
+
+.pf-spread-folio__stage::before {
+  content: '';
+  position: fixed;
+  pointer-events: none;
+  display: none;
+}
+
+.pf-spread-folio__sheet {
+  min-height: 100%;
+  display: grid;
+  align-content: center;
+}
+
+.pf-spread-folio__sheet .pf-editorial-grid {
+  width: 100%;
+  padding-inline: 0;
+}
+
+.pf-spread-folio__sheet .pf-block {
+  margin-bottom: 0;
+}
+
+.pf-spread-folio__sheet .pf-plate__frame {
+  max-height: 58dvh;
+}
+
+.pf-spread-folio__controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.pf-spread-folio__counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--color-ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-spread-folio__counter strong {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.pf-spread-folio__hint {
+  color: var(--color-ink-faint);
+  font-size: 0.68rem;
+}
+
+.pf-spread-folio__buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pf-spread-folio__nav-btn {
+  min-height: 40px;
+  padding: 0 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.pf-spread-folio__nav-btn:not(:disabled):hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-wash);
+  color: var(--color-accent);
+}
+
+.pf-spread-folio__nav-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.pf-spread-fallback {
+  padding-block: 5rem;
+}
+
+.pf-spread-fallback__box {
+  grid-column: 1 / -1;
+  max-width: 48ch;
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* --------------------------------------------------------------------------
+   10. Table of Contents Side-Sheet Drawer (Base UI Dialog)
+   -------------------------------------------------------------------------- */
+.pf-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 410;
+  background: var(--overlay-scrim);
+}
+
+.pf-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 420;
+  width: min(92vw, 440px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  outline: none;
+}
+
+.pf-drawer__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.pf-drawer__title {
+  margin-top: 0.35rem;
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.pf-drawer__close {
+  min-height: 40px;
+  padding: 0 0.75rem;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-dim);
+  font-family: var(--font-technical);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pf-drawer__close:hover {
+  color: var(--color-ink);
+  border-color: var(--color-accent);
+}
+
+.pf-drawer__subtitle {
+  padding: 0.85rem 1.5rem;
+  color: var(--color-ink-dim);
+  font-size: 0.88rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pf-drawer__body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.5rem 2.5rem;
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+}
+
+.pf-drawer__quick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.pf-drawer__quick-btn {
+  min-height: 40px;
+  padding: 0 0.75rem;
+  text-align: left;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-dim);
+}
+
+.pf-drawer__quick-btn[aria-current='true'],
+.pf-drawer__quick-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.pf-drawer__chapters,
+.pf-drawer__projects {
+  list-style: none;
+}
+
+.pf-drawer__chapters {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.pf-drawer__chapter-btn {
+  width: 100%;
+  min-height: 40px;
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding-bottom: 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-line-strong);
+  background: transparent;
+  text-align: left;
+}
+
+.pf-drawer__chapter-title {
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.pf-drawer__projects {
+  display: grid;
+  margin-top: 0.25rem;
+}
+
+.pf-drawer__project-btn {
+  width: 100%;
+  min-height: 40px;
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.35rem;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-bottom: 1px solid var(--color-border);
+  background: transparent;
+  text-align: left;
+  transition: background-color var(--duration-fast), border-color var(--duration-fast);
+}
+
+.pf-drawer__project-btn:hover {
+  background: var(--color-accent-wash);
+}
+
+.pf-drawer__project-btn[aria-current='true'] {
+  background: var(--color-accent-wash);
+  border-left-color: var(--color-accent);
+}
+
+.pf-drawer__project-ord,
+.pf-drawer__project-cat {
+  color: var(--color-ink-faint);
+  font-size: 0.68rem;
+}
+
+.pf-drawer__project-name {
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   11. Architectural Plate Lightbox (Zoom / Pan / Fullscreen)
+   -------------------------------------------------------------------------- */
+.pf-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--color-bg);
+  outline: none;
+}
+
+.pf-lightbox__header,
+.pf-lightbox__footer {
+  min-height: 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  padding-inline: var(--pf-margin);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pf-lightbox__footer {
+  border-bottom: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.pf-lightbox__meta {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1.15rem;
+}
+
+.pf-lightbox__title {
+  font-size: 0.96rem;
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf-lightbox__header-actions,
+.pf-lightbox__zoom,
+.pf-lightbox__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pf-lightbox__btn,
+.pf-lightbox__icon-btn,
+.pf-lightbox__zoom-reset {
+  min-height: 40px;
+  padding-inline: 0.85rem;
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink);
+  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+}
+
+.pf-lightbox__icon-btn {
+  width: 44px;
+  padding-inline: 0;
+  font-size: 1.1rem;
+}
+
+.pf-lightbox__zoom-reset {
+  min-width: 4.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-lightbox__btn:hover,
+.pf-lightbox__icon-btn:not(:disabled):hover,
+.pf-lightbox__zoom-reset:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-wash);
+}
+
+.pf-lightbox__icon-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.pf-lightbox__counter {
+  margin-right: 0.5rem;
+  color: var(--color-ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-lightbox__viewport {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+  touch-action: none;
+  user-select: none;
+  cursor: zoom-in;
+}
+
+.pf-lightbox__viewport.is-zoomed {
+  cursor: grab;
+}
+
+.pf-lightbox__viewport.is-zoomed:active {
+  cursor: grabbing;
+}
+
+.pf-lightbox__viewport--technical {
+  background: var(--media-mat);
+}
+
+.pf-lightbox__canvas {
+  position: absolute;
+  inset: clamp(1rem, 2.5vw, 2.25rem);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.pf-lightbox__image {
+  object-fit: contain !important;
+}
+
+.pf-lightbox__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 3;
+  padding: 0.45rem 0.9rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink);
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-medium) var(--ease-out);
+}
+
+.pf-lightbox__hint.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* --------------------------------------------------------------------------
+   12. Responsive Editorial Reflow (Tablet 8-col & Mobile 4-col)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .pf-editorial-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .pf-toolbar__left {
+    grid-column: 1 / span 5;
+  }
+
+  .pf-toolbar__progress-wrap {
+    display: none;
+  }
+
+  .pf-toolbar__controls {
+    grid-column: 6 / -1;
+  }
+
+  .pf-cover__title-col,
+  .pf-cover__plate-col,
+  .pf-toc__header,
+  .pf-toc__chapters,
+  .pf-chapter-divider__numeral-col,
+  .pf-chapter-divider__manifest,
+  .pf-colophon__lead-col,
+  .pf-colophon__meta-col {
+    grid-column: 1 / -1;
+  }
+
+  .pf-toc__header {
+    position: static;
+  }
+
+  .pf-hero__title-wrap {
+    grid-column: 1 / span 5;
+  }
+
+  .pf-hero__quick-meta {
+    grid-column: 6 / -1;
+  }
+
+  .pf-hero--editorial-split .pf-hero__plate-slot {
+    grid-column: 2 / span 6;
+  }
+
+  .pf-intro__specs-col {
+    grid-column: 1 / span 3;
+  }
+
+  .pf-intro__narrative-col {
+    grid-column: 4 / -1;
+  }
+
+  .pf-diptych--balanced .pf-diptych__slot--1,
+  .pf-diptych--asymmetric-left .pf-diptych__slot--1,
+  .pf-diptych--asymmetric-right .pf-diptych__slot--1,
+  .pf-technical__grid--count-2 .pf-technical__plate--1,
+  .pf-technical__grid--count-3 .pf-technical__plate--2,
+  .pf-edgrid__grid--quad-folio .pf-edgrid__cell,
+  .pf-research__grid--comparative-pair .pf-research__item {
+    grid-column: span 4;
+  }
+
+  .pf-diptych--balanced .pf-diptych__slot--2,
+  .pf-diptych--asymmetric-left .pf-diptych__slot--2,
+  .pf-diptych--asymmetric-right .pf-diptych__slot--2,
+  .pf-technical__grid--count-2 .pf-technical__plate--2,
+  .pf-technical__grid--count-3 .pf-technical__plate--3 {
+    grid-column: span 4;
+  }
+
+  .pf-edgrid__grid--lead-plus-pair .pf-edgrid__cell--1,
+  .pf-edgrid__grid--triptych .pf-edgrid__cell,
+  .pf-research__grid--analytical-strip .pf-research__item,
+  .pf-research__grid--single-study .pf-research__item,
+  .pf-research__note,
+  .pf-hero__lead {
+    grid-column: 1 / -1;
+  }
+
+  .pf-edgrid__grid--lead-plus-pair .pf-edgrid__cell--2,
+  .pf-edgrid__grid--lead-plus-pair .pf-edgrid__cell--3 {
+    grid-column: span 4;
+  }
+
+  .pf-textimage--image-right .pf-textimage__copy,
+  .pf-textimage--image-right .pf-textimage__media,
+  .pf-textimage--image-left .pf-textimage__copy,
+  .pf-textimage--image-left .pf-textimage__media {
+    grid-column: 1 / -1;
+    order: 0;
+  }
+
+  .pf-technical__docs > .pf-doc-card {
+    grid-column: span 4;
+  }
+
+  .pf-closing__meta,
+  .pf-closing__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .pf-editorial-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pf-toolbar__left {
+    grid-column: 1 / span 3;
+    gap: 0.65rem;
+  }
+
+  .pf-toolbar__controls {
+    grid-column: 4 / -1;
+  }
+
+  .pf-toolbar__print-btn {
+    display: none;
+  }
+
+  .pf-cover__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pf-toc__project-link {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+
+  .pf-toc__project-meta,
+  .pf-toc__project-code {
+    display: none;
+  }
+
+  .pf-hero__title-wrap,
+  .pf-hero__quick-meta,
+  .pf-hero--editorial-split .pf-hero__plate-slot,
+  .pf-intro__specs-col,
+  .pf-intro__narrative-col,
+  .pf-diptych__slot--1,
+  .pf-diptych__slot--2,
+  .pf-technical__plate,
+  .pf-technical__docs > .pf-doc-card,
+  .pf-edgrid__cell,
+  .pf-research__item {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+
+  .pf-hero__quick-meta {
+    align-items: flex-start;
+    text-align: left;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+  }
+
+  .pf-colophon__specs {
+    grid-template-columns: 1fr;
+  }
+
+  .pf-plate__inspect-pill {
+    opacity: 1;
+    transform: none;
+  }
+
+  .pf-lightbox__header {
+    padding-block: 0.65rem;
+  }
+
+  .pf-lightbox__title {
+    max-width: 44vw;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   13. Reduced Motion Accessibility
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .pf-plate__img,
+  .pf-plate__inspect-pill,
+  .pf-lightbox__hint {
+    transition: opacity 120ms linear;
+    transform: none;
+  }
+
+  .pf-lightbox__hint {
+    transform: translateX(-50%);
+  }
+
+  .pf-lightbox__hint.is-visible {
+    transform: translateX(-50%);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   14. Print Stylesheet — Foundation for Landscape PDF Editorial Export
+   -------------------------------------------------------------------------- */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  :root {
+    color-scheme: light !important;
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-bg-soft: #f5f5f3;
+    --color-border: #d0d0cc;
+    --color-line: #d0d0cc;
+    --color-line-strong: #9a9a94;
+    --color-ink: #111111;
+    --color-ink-dim: #3c3c3c;
+    --color-ink-faint: #666666;
+    --color-accent: #1d5370;
+  }
+
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .pf-toolbar,
+  .pf-cover__actions,
+  .pf-colophon__actions,
+  .pf-plate__inspect-trigger,
+  .pf-closing__copy {
+    display: none !important;
+  }
+
+  .pf-chapter--deferred {
+    content-visibility: visible !important;
+    contain-intrinsic-size: auto !important;
+  }
+
+  .pf-cover,
+  .pf-toc,
+  .pf-chapter-divider,
+  .pf-project,
+  .pf-colophon {
+    break-before: page;
+    page-break-before: always;
+    padding-block: 10mm !important;
+  }
+
+  .pf-cover {
+    break-before: auto;
+    page-break-before: auto;
+  }
+
+  .pf-plate,
+  .pf-specs,
+  .pf-doc-card,
+  .pf-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pf-plate__frame {
+    max-height: 135mm !important;
+  }
+
+  .pf-editorial-grid {
+    width: 100% !important;
+    padding-inline: 0 !important;
+  }
+}

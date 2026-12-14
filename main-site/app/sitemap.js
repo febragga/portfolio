@@ -27,6 +27,7 @@ export default function sitemap() {
   const staticRoutes = [
     { path: '/', changeFrequency: 'monthly', priority: 1 },
     { path: '/projetos', changeFrequency: 'monthly', priority: 0.9 },
+    { path: '/portfolio', changeFrequency: 'monthly', priority: 0.95 },
     { path: '/sobre', changeFrequency: 'yearly', priority: 0.7 },
     { path: '/contato', changeFrequency: 'yearly', priority: 0.6 },
     { path: '/built-ins', changeFrequency: 'monthly', priority: 0.9 },

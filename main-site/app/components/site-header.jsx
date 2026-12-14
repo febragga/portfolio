@@ -22,6 +22,7 @@ export default function SiteHeader() {
     { href: '/sobre', label: dictionary.header.nav.sobre, number: '02' },
     { href: '/contato', label: dictionary.header.nav.contato, number: '03' },
     { href: '/built-ins', label: dictionary.header.nav.builtIns, number: '04' },
+    { href: '/portfolio', label: dictionary.header.nav.portfolio, number: '05' },
   ]
 
   useEffect(() => {

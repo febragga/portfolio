@@ -66,6 +66,12 @@ export default function CommandPalette({ open, onOpenChange }) {
         label: cmdNav.builtIns.label,
         meta: `${localizedBuiltIns.length} ${localizedBuiltIns.length === 1 ? cmdNav.builtIns.metaSingular : cmdNav.builtIns.metaPlural}`,
       },
+      {
+        href: '/portfolio',
+        number: '05',
+        label: cmdNav.portfolio.label,
+        meta: cmdNav.portfolio.meta,
+      },
     ]
   }, [dictionary.command.nav, localizedProjects.length, localizedBuiltIns.length])
 

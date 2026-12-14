@@ -32,6 +32,9 @@ export default function SiteFooter({ locale }) {
           <Link className="site-footer__link" href={localizePath(locale, '/built-ins')}>
             {dictionary.footer.links.builtIns}
           </Link>
+          <Link className="site-footer__link" href={localizePath(locale, '/portfolio')}>
+            {dictionary.footer.links.portfolio}
+          </Link>
           <a className="site-footer__link" href={`mailto:${site.email}`}>
             {dictionary.footer.links.email}
           </a>

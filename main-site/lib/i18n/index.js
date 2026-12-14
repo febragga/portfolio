@@ -1,13 +1,13 @@
-import pt from './dictionaries/pt'
-import en from './dictionaries/en'
-import fr from './dictionaries/fr'
-import { DEFAULT_LOCALE, resolveLocale } from './config'
-import { PROJECT_PDF_DOCUMENT_LANG, PROJECTS_TRANSLATIONS, TAXONOMY_TRANSLATIONS } from './projects-i18n'
-import { BUILT_INS_TRANSLATIONS } from './built-ins-i18n'
+import pt from './dictionaries/pt.js'
+import en from './dictionaries/en.js'
+import fr from './dictionaries/fr.js'
+import { DEFAULT_LOCALE, resolveLocale } from './config.js'
+import { PROJECT_PDF_DOCUMENT_LANG, PROJECTS_TRANSLATIONS, TAXONOMY_TRANSLATIONS } from './projects-i18n.js'
+import { BUILT_INS_TRANSLATIONS } from './built-ins-i18n.js'
 
 const DICTIONARIES = { pt, en, fr }
 
-export * from './config'
+export * from './config.js'
 
 export function getDictionary(locale = DEFAULT_LOCALE) {
   return DICTIONARIES[resolveLocale(locale)]

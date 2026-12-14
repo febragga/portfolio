@@ -1,3 +1,3 @@
-# Generated reference PDFs (reproducible via `cd main-site && npm run generate:pdfs`)
-# Large uncompressed PNG/JPEG archival editions exceed GitHub's 100 MB file limit.
-docs/portfolio-reference-pdfs/*.pdf
+# Generated reference PDFs & heavy RC2 visual QA evidence (reproducible via CLI)
+docs/portfolio-reference-pdfs/
+docs/portfolio-rc2-evidence/

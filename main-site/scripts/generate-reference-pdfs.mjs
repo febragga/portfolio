@@ -1,20 +1,29 @@
 #!/usr/bin/env node
 /**
- * Reference PDF Generator for V1.0 Visual & Physical Validation
+ * RC2 Reference PDF Generator (QA-02)
  *
- * Generates real inspectable PDF files from the live Projects database across
- * multiple physical formats, themes, languages, and edition lengths.
+ * Generates all 7 real inspectable PDF editions from the live Projects database
+ * using the unified RC2 Publishing Engine:
+ *   • Embedded subsetted Geist & Geist Mono TTF fonts (FID-02)
+ *   • Unified Resolved Publication Layout geometry (FID-01)
+ *   • Metric-based pagination & widow/orphan protection (PAG-01)
+ *   • Intelligent photographic vs technical/transparent asset optimization via sharp (PDF-01)
+ *   • Hierarchical PDF Outline Bookmarks + internal TOC /GoTo + external /URI links (PDF-02)
  */
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, PDFName } from 'pdf-lib'
 import {
   applyExportPreset,
   buildPublicationDocument,
   generatePortfolioPdfBytes,
 } from '../lib/portfolio/index.js'
+import {
+  createNodeAssetLoader,
+  createNodeFontLoader,
+} from '../lib/portfolio/publication/node-image-adapter.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const mainSiteDir = path.resolve(__dirname, '..')
@@ -23,63 +32,96 @@ const outDir = path.resolve(mainSiteDir, '../docs/portfolio-reference-pdfs')
 
 fs.mkdirSync(outDir, { recursive: true })
 
-async function loadImageFromPublic(asset) {
-  const rel = (asset.rawSrc || asset.originalSrc || asset.src || '').replace(/^\/+/, '')
-  const abs = path.join(publicDir, rel)
-  if (!fs.existsSync(abs)) return null
-  const bytes = fs.readFileSync(abs)
-  const isPng = bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50
-  const isJpg = bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xd8
-  if (isPng) return { bytes, kind: 'png' }
-  if (isJpg) return { bytes, kind: 'jpg' }
-  return null
-}
+const loadImageBytes = createNodeAssetLoader(publicDir)
+const loadFontBytes = createNodeFontLoader(publicDir)
 
 const editions = [
   {
-    name: 'A4 Landscape — Full Portfolio (PT, White Editorial)',
+    id: 'ref-01',
+    name: 'Reference 01 — Internship Application (EN, A4 Landscape, Compact, Digital)',
+    customFilename: 'Reference_01_Internship_Application_A4L_EN.pdf',
     config: {
-      ...applyExportPreset('full-portfolio', { locale: 'pt' }),
+      ...applyExportPreset('internship-application', { locale: 'en' }),
+      format: 'a4-landscape',
+      theme: 'white-editorial',
+      quality: 'digital',
+      presentationLength: 'compact',
+    },
+  },
+  {
+    id: 'ref-02',
+    name: 'Reference 02 — Selected Works (PT, A4 Landscape, Standard, White Editorial)',
+    customFilename: 'Reference_02_Selected_Works_A4L_PT.pdf',
+    config: {
+      ...applyExportPreset('selected-works', { locale: 'pt' }),
       format: 'a4-landscape',
       theme: 'white-editorial',
       quality: 'standard',
+      presentationLength: 'standard',
+      selectedProjectSlugs: ['matriz', 'ed-solaris', 'casa-do-lago', 'biblioteca-aml'],
     },
   },
   {
-    name: 'A4 Portrait — Internship Application (EN, White Editorial)',
-    config: {
-      ...applyExportPreset('internship-application', { locale: 'en' }),
-      format: 'a4-portrait',
-      theme: 'white-editorial',
-      quality: 'digital',
-    },
-  },
-  {
-    name: 'A3 Landscape — Technical Portfolio (FR, Dark Editorial)',
+    id: 'ref-03',
+    name: 'Reference 03 — Technical Portfolio (FR, A3 Landscape, Extended, High Quality)',
+    customFilename: 'Reference_03_Technical_Portfolio_A3L_FR.pdf',
     config: {
       ...applyExportPreset('technical-portfolio', { locale: 'fr' }),
       format: 'a3-landscape',
-      theme: 'dark-editorial',
+      theme: 'white-editorial',
       quality: 'high',
+      presentationLength: 'extended',
     },
   },
   {
-    name: 'Square 250x250mm — Selected Works (PT, Original Theme)',
+    id: 'ref-04',
+    name: 'Reference 04 — Full Portfolio (PT, A4 Portrait, Standard, All 13 Projects)',
+    customFilename: 'Reference_04_Full_Portfolio_A4P_PT.pdf',
     config: {
-      ...applyExportPreset('selected-works', { locale: 'pt' }),
-      format: 'square-250',
-      theme: 'original-theme',
-      selectedProjectSlugs: ['matriz', 'ed-solaris', 'casa-do-lago'],
+      ...applyExportPreset('full-portfolio', { locale: 'pt' }),
+      format: 'a4-portrait',
+      theme: 'white-editorial',
+      quality: 'standard',
+      presentationLength: 'standard',
     },
   },
   {
-    name: 'Digital 16:9 — Compact Showcase (EN, Dark Editorial)',
+    id: 'ref-05',
+    name: 'Reference 05 — Dark Digital Edition (EN, Digital 16:9, Dark Editorial)',
+    customFilename: 'Reference_05_Dark_Digital_16_9_EN.pdf',
     config: {
       ...applyExportPreset('selected-works', { locale: 'en' }),
       format: 'digital-16-9',
       theme: 'dark-editorial',
+      quality: 'digital',
       presentationLength: 'compact',
       selectedProjectSlugs: ['matriz', 'ed-solaris', 'biblioteca-aml', 'projeto-da-paisagem'],
+    },
+  },
+  {
+    id: 'ref-06',
+    name: 'Reference 06 — Square Edition (FR, Square 250×250 mm, Standard)',
+    customFilename: 'Reference_06_Square_250_FR.pdf',
+    config: {
+      ...applyExportPreset('selected-works', { locale: 'fr' }),
+      format: 'square-250',
+      theme: 'original-theme',
+      quality: 'standard',
+      presentationLength: 'standard',
+      selectedProjectSlugs: ['matriz', 'ed-solaris', 'casa-do-lago', 'escola-lele'],
+    },
+  },
+  {
+    id: 'ref-07',
+    name: 'Reference 07 — A3 Portrait Validation (PT, A3 Portrait, Compact)',
+    customFilename: 'Reference_07_A3_Portrait_PT.pdf',
+    config: {
+      ...applyExportPreset('selected-works', { locale: 'pt' }),
+      format: 'a3-portrait',
+      theme: 'white-editorial',
+      quality: 'standard',
+      presentationLength: 'compact',
+      selectedProjectSlugs: ['matriz', 'ed-solaris', 'casa-do-lago'],
     },
   },
 ]
@@ -87,27 +129,47 @@ const editions = [
 const summary = []
 for (const edition of editions) {
   const pub = buildPublicationDocument({ config: edition.config })
-  const res = await generatePortfolioPdfBytes(pub, { loadImageBytes: loadImageFromPublic })
-  const targetPath = path.join(outDir, res.filename)
+  const res = await generatePortfolioPdfBytes(pub, { loadImageBytes, loadFontBytes })
+  const outName = edition.customFilename || res.filename
+  const targetPath = path.join(outDir, outName)
   fs.writeFileSync(targetPath, res.bytes)
 
   const parsed = await PDFDocument.load(res.bytes)
   const firstPage = parsed.getPage(0)
   const widthMm = +(firstPage.getWidth() * 25.4 / 72).toFixed(1)
   const heightMm = +(firstPage.getHeight() * 25.4 / 72).toFixed(1)
+  const hasOutlines = Boolean(parsed.catalog.get(PDFName.of('Outlines')))
 
   summary.push({
+    id: edition.id,
     edition: edition.name,
-    filename: res.filename,
+    filename: outName,
+    canonicalFilename: res.filename,
     path: targetPath,
     pages: parsed.getPageCount(),
     widthMm,
     heightMm,
+    estimatedMB: pub.sizeEstimate?.estimatedMb ?? null,
+    actualMB: +(res.sizeBytes / 1048576).toFixed(2),
     sizeKB: Math.round(res.sizeBytes / 1024),
+    fontMode: res.fontMode,
+    hasOutlines,
+    bookmarks: res.bookmarkCount,
+    internalLinks: res.internalLinkCount,
+    externalLinks: res.externalLinkCount,
+    tocStabilized: pub.metadata.tocStabilized,
+    paginationPasses: pub.metadata.paginationPasses,
     warnings: pub.printWarnings.length,
+    durationMs: res.durationMs,
+    assetStats: res.assetStats,
     titleMeta: parsed.getTitle(),
     authorMeta: parsed.getAuthor(),
   })
 }
+
+fs.writeFileSync(
+  path.join(outDir, 'rc2-pdf-manifest.json'),
+  JSON.stringify({ generatedAt: new Date().toISOString(), editions: summary }, null, 2),
+)
 
 console.log(JSON.stringify(summary, null, 2))

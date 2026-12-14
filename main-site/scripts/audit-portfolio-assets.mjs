@@ -126,7 +126,16 @@ export function runAssetHealthAudit() {
     const refs = [
       { role: 'hero', type: 'image', src: project.image, declaredWidth: project.heroMedia?.width ?? null, declaredHeight: project.heroMedia?.height ?? null },
       ...(project.thumbnail && project.thumbnail !== project.image
-        ? [{ role: 'thumbnail', type: 'image', src: project.thumbnail, declaredWidth: null, declaredHeight: null }]
+        ? (() => {
+            const matchingGallery = (project.gallery || []).find((g) => g.src === project.thumbnail)
+            return [{
+              role: 'thumbnail',
+              type: 'image',
+              src: project.thumbnail,
+              declaredWidth: project.thumbnailMedia?.width ?? matchingGallery?.width ?? null,
+              declaredHeight: project.thumbnailMedia?.height ?? matchingGallery?.height ?? null,
+            }]
+          })()
         : []),
       ...(project.gallery || []).map((item) => ({
         role: `gallery:${item.id}`,

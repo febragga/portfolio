@@ -1,4 +1,4 @@
-# PORTFOLIO — Export & Print Guide (V1.0)
+# PORTFOLIO — Export & Print Guide (V1.0-RC3)
 
 Este guia descreve como configurar, pré-visualizar, imprimir e gerar edições em PDF diretamente a partir da seção `/portfolio`, utilizando a mesma fonte única de dados da revista digital — **sem alterar a curadoria da publicação pública**.
 
@@ -41,12 +41,19 @@ Os 6 presets configuram automaticamente escopo, formato, extensão e qualidade s
 - **Idioma da Edição:** Português (`PT`) · English (`EN`) · Français (`FR`).
 - **Tema de Impressão:**
   - **White Editorial:** fundo branco, tipografia preta, acento azul arquitetônico (ideal para impressão).
-  - **Dark Editorial:** fundo escuro `#0C0D0E`, tipografia clara, pranchas técnicas preservadas sobre passe-partout neutro (nunca invertidas).
+  - **Dark Editorial:** fundo escuro `#0C0D0E`, tipografia clara, fundo neutro restrito aos desenhos técnicos.
   - **Original Theme:** papel arquitetônico quente `#F6F5F1`.
-- **Qualidade:** `Digital` (150 PPI) · `Standard` (200 PPI) · `High Quality` (300 PPI).
+- **Qualidade:** `Digital` (150 PPI) · `Standard` (200 PPI) · `High Quality` (300 PPI) · `Archive` (original).
 - **Elementos Opcionais:** Capa · Sumário (recalculado automaticamente) · Ficha técnica · Legendas · Numeração de páginas · Colofão · Contato · Link para o website · QR Code para o portfólio online.
 
 ---
+
+### Composição da RC3
+
+- A capa automática escolhe material dos projetos selecionados. É possível selecionar uma capa tipográfica, fotográfica ou de desenho. A falta do tipo de mídia pedido produz uma capa tipográfica.
+- Capítulos podem ocupar uma página ou aparecer na abertura do primeiro projeto. Os códigos dos projetos são opcionais. A extensão controla a seleção e a composição.
+- O título do projeto abre a página correspondente. As referências PDF e de vídeo ficam na última página do projeto. O colofão reúne contato, website e QR quando habilitados.
+- Para a candidatura em inglês, use **Internship Application**, **EN**, **A4 Landscape** e qualidade **Digital**. Confira as seis escolhas na lista. O botão de download usa a otimização por tamanho físico. O comando de impressão do navegador pode produzir arquivos maiores.
 
 ## 4. Prévia ao Vivo & Alertas de Resolução
 
@@ -77,7 +84,7 @@ Abre a rota dedicada `/[locale]/portfolio/print?...` sem menus do site, com:
 
 ## 6. Geração em Lote de PDFs de Referência (CLI)
 
-Para regenerar localmente os 5 PDFs de referência em `docs/portfolio-reference-pdfs/`:
+Para regenerar localmente as sete edições e três capas em `docs/portfolio-rc3/`:
 
 ```powershell
 Set-Location c:\Site\main-site

@@ -117,3 +117,9 @@ Execute dentro de `main-site/`:
 1. `npm run audit:assets` — confirma zero caminhos quebrados, zero divergências de caixa (Linux) e dimensões verificadas.
 2. `npm test` — executa os 26 testes unitários, de assets, de paginação, de PDF e de escala (10–100 projetos).
 3. `npm run lint` e `npm run build` — garante zero erros de ESLint e build de produção limpo.
+
+## 8. Composição das exportações RC3
+
+A curadoria continua em `editorial-overrides.js`. A composição impressa reúne blocos do mesmo projeto. Uma seção manual pode compartilhar página com outras. A ordem das imagens, as legendas, a introdução localizada e as exclusões vêm do documento editorial. Para manter um enquadramento integral, use `cropBehavior: 'contain'`. O modo `cover` explícito afeta fotos e renders do miolo. Os desenhos ficam inteiros.
+
+A edição compacta usa o recorte de mídia e narrativa existente. Para publicar a documentação extensa, escolha uma extensão maior. A escolha de capa, de capítulos e de códigos no Studio pertence à exportação local. Consulte o [guia de composição](PORTFOLIO_RC3_COMPOSITION_ENGINE.md) e as [provas comparativas](PORTFOLIO_RC3_BEFORE_AFTER_REPORT.md).

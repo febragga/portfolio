@@ -75,7 +75,7 @@ Verified in `main-site/package.json`:
 - `main-site/app/components/portfolio/magazine/thumbnails-drawer.jsx` — Visual miniature spread overview drawer.
 - `main-site/app/components/portfolio/export/export-studio-dialog.jsx` — Interactive Export Portfolio Studio with Live Preview.
 - `main-site/app/components/portfolio/publication/publication-renderer.jsx` — Shared physical-mm `PublicationPageView` and `usePublicationQr`.
-- `main-site/app/[locale]/portfolio/print/page.js` & `print-route-client.jsx` — Dedicated chrome-free Print route with verifiable readiness gate.
+- `main-site/app/[locale]/portfolio/print/page.js` & `print-client.jsx` — Dedicated chrome-free Print route with verifiable readiness gate.
 - `main-site/styles/portfolio-publication.css` — Magazine Mode, Single Page Mode, Thumbnails, Export Studio, and Physical-MM Print stylesheets.
 - `main-site/scripts/audit-portfolio-assets.mjs` — Reproducible CLI asset health audit (`npm run audit:assets`).
 - `main-site/scripts/generate-reference-pdfs.mjs` — Reproducible reference PDF batch generator (`npm run generate:pdfs`).

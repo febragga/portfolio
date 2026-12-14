@@ -1,6 +1,6 @@
 # PORTFOLIO — Asset Health Report (V0.2.1)
 
-**Generated:** 2026-12-14T18:10:53.338Z  
+**Generated:** 2026-12-14T19:17:30.449Z  
 **Command:** `npm run audit:assets` (`main-site/scripts/audit-portfolio-assets.mjs`)  
 **Source of Truth:** `main-site/lib/projects.js` → `main-site/public/`
 
@@ -17,7 +17,7 @@
 | Broken references | 0 | PASS |
 | Linux case-sensitivity mismatches | 0 | PASS |
 | Duplicate hero/gallery references (deduplicated by engine) | 6 | Handled automatically |
-| Images missing declared dimensions | 2 | WARN |
+| Images missing declared dimensions | 0 | PASS |
 | Projects without hero image | 0 | PASS |
 | Unicode / spaced paths routed via Unified Asset Resolver (bypassing `/_next/image`) | 11 | Protected |
 | Images below 180 PPI at full A4 printable width (180 mm) | 2 | Flagged in Export Preview |

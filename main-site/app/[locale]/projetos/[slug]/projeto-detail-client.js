@@ -16,9 +16,22 @@ import {
   getProjectYearLabel,
   isMeaningfulValue,
 } from '@/lib/projects'
+import { resolveRenderableImageSource } from '@/lib/portfolio/assets/asset-resolver'
 
 function PortfolioImage({ src, alt = '', quality, sizes, priority = false, style }) {
-  return <Image src={src} alt={alt} fill preload={priority} quality={quality} sizes={sizes} style={style} />
+  const resolved = resolveRenderableImageSource(src)
+  return (
+    <Image
+      src={resolved.src}
+      alt={alt}
+      fill
+      unoptimized={resolved.unoptimized}
+      preload={priority}
+      quality={quality}
+      sizes={sizes}
+      style={style}
+    />
+  )
 }
 
 const getEditorialType = (project) => {

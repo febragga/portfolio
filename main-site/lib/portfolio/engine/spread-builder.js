@@ -1,15 +1,14 @@
-import { EDITORIAL_LAYOUTS } from '../types.js'
+import { EDITORIAL_LAYOUTS, SPREAD_FAMILIES } from '../types.js'
 
 /**
- * Derives Spread Mode pages (two-page horizontal magazine spreads) directly
- * from the unified `PortfolioDocument`, without duplicating content or editorial logic.
+ * Derives true architectural two-page spreads (420×297 mm ratio, 6+6 columns)
+ * AND single vertical pages directly from the canonical `PortfolioDocument`.
  *
- * Each spread preserves references to `anchorId`, `chapterId`, `projectSlug`,
- * and `blockIds` so switching between Reading Mode and Spread Mode keeps the
- * reader's exact logical position.
- *
- * @param {import('../types.js').PortfolioDocument} document
- * @returns {Array<Record<string, any>>}
+ * Guarantees:
+ * - Technical drawings with dimensions/annotations are NEVER split across the central spine.
+ * - Full Bleed (S04) and Panoramic Opening (S02) spreads may intentionally cross the spine.
+ * - Every spread carries exact folio numbers (`001—002`), anchor IDs (`#2026`, `#ed-solaris`,
+ *   `#2026-ed-solaris`), and diagnostic metadata for Editorial Preview.
  */
 export function buildSpreadsFromDocument(document) {
   if (!document) return []
@@ -20,62 +19,93 @@ export function buildSpreadsFromDocument(document) {
   const pushSpread = (spread) => {
     const index = spreadCounter
     spreadCounter += 1
+    const pageLeft = index * 2 + 1
+    const pageRight = index * 2 + 2
+    const familyInfo = SPREAD_FAMILIES[spread.spreadFamily] || SPREAD_FAMILIES.S11
+
     spreads.push({
       ...spread,
       spreadIndex: index,
-      folioLeft: String(index * 2 + 1).padStart(3, '0'),
-      folioRight: String(index * 2 + 2).padStart(3, '0'),
+      pageLeft,
+      pageRight,
+      folioLeft: String(pageLeft).padStart(3, '0'),
+      folioRight: String(pageRight).padStart(3, '0'),
+      spreadFamilyLabel: familyInfo.label,
     })
   }
 
-  // Spread 0: Cover
+  // Spread 0: Monograph Cover (Left: Title Page / Masthead | Right: Cover Plate)
   pushSpread({
     id: 'spread-cover',
     kind: 'cover',
+    spreadFamily: 'S01',
     anchorId: 'cover',
     chapterId: null,
     chapterLabel: document.metadata.chronologicalRange,
     projectSlug: null,
     projectTitle: null,
+    crossesSpine: false,
     blockIds: document.cover.map((block) => block.id),
     blocks: document.cover,
+    thumbnailAsset: document.cover?.[0]?.media?.[0] || null,
+    diagnostics: {
+      templateId: 'S01-COVER',
+      ruleReason: document.cover?.[0]?.ruleReason || 'Monograph cover spread',
+      overridesApplied: false,
+      warnings: [],
+    },
   })
 
-  // Spread 1: Editorial Index / Table of Contents
+  // Spread 1: Editorial Index & Contents (S13 — with real spread page numbers resolved below!)
   pushSpread({
     id: 'spread-index',
     kind: 'index',
+    spreadFamily: 'S13',
     anchorId: 'index',
     chapterId: null,
     chapterLabel: document.metadata.editionLabel,
     projectSlug: null,
     projectTitle: null,
+    crossesSpine: false,
     blockIds: ['portfolio-index'],
     tableOfContents: document.tableOfContents,
+    thumbnailAsset: null,
+    diagnostics: {
+      templateId: 'S13-INDEX',
+      ruleReason: 'Automatic editorial index with synchronized folio numbers',
+      overridesApplied: false,
+      warnings: [],
+    },
   })
 
   // Chapters & Projects
   for (const chapter of document.chapters) {
-    // Chapter opener spread
+    // S01 Chapter Opening spread (Left: Monumental year & negative space | Right: Chapter manifest)
     pushSpread({
       id: `spread-${chapter.anchorId}`,
       kind: 'chapter',
+      spreadFamily: 'S01',
       anchorId: chapter.anchorId,
       chapterId: chapter.id,
       chapterLabel: chapter.label,
       chapterIndexLabel: chapter.indexLabel,
       projectSlug: null,
       projectTitle: null,
+      crossesSpine: false,
       blockIds: [chapter.dividerBlock.id],
       chapter,
       blocks: [chapter.dividerBlock],
+      thumbnailAsset: chapter.projects[0]?.heroMedia || null,
+      diagnostics: {
+        templateId: `S01-${chapter.isUndated ? 'ARCHIVE' : 'ANNUAL'}`,
+        ruleReason: chapter.dividerBlock.ruleReason,
+        overridesApplied: false,
+        warnings: [],
+      },
     })
 
     for (const project of chapter.projects) {
       const blocks = project.blocks || []
-
-      // Fold Layout J (Project Closing) onto the preceding content spread so Spread Mode
-      // stays crisp and editorial without sparse single-line closing spreads.
       const contentBlocks = blocks.filter((block) => block.layout !== EDITORIAL_LAYOUTS.PROJECT_CLOSING)
       const closingBlock = blocks.find((block) => block.layout === EDITORIAL_LAYOUTS.PROJECT_CLOSING) || null
 
@@ -83,6 +113,7 @@ export function buildSpreadsFromDocument(document) {
         pushSpread({
           id: `spread-${project.anchorId}-closing`,
           kind: 'block',
+          spreadFamily: 'S12',
           anchorId: project.anchorId,
           chapterId: chapter.id,
           chapterLabel: chapter.label,
@@ -90,11 +121,20 @@ export function buildSpreadsFromDocument(document) {
           projectSlug: project.slug,
           projectTitle: project.title,
           projectAnchorId: project.anchorId,
+          projectOrderLabel: String(project.chapterProjectIndex).padStart(2, '0'),
           archiveCode: project.archiveCode,
+          crossesSpine: false,
           blockIds: [closingBlock.id],
           block: closingBlock,
           closingBlock: null,
           project,
+          thumbnailAsset: project.heroMedia || null,
+          diagnostics: {
+            templateId: 'S12-CLOSING',
+            ruleReason: closingBlock.ruleReason,
+            overridesApplied: Boolean(project.editorial?.hasOverride),
+            warnings: project.assetHealth?.warnings || [],
+          },
         })
         continue
       }
@@ -103,10 +143,16 @@ export function buildSpreadsFromDocument(document) {
         const isFirstBlock = blockIndex === 0
         const isLastBlock = blockIndex === contentBlocks.length - 1
         const attachedClosing = isLastBlock ? closingBlock : null
+        const primaryAsset = block.media?.[0] || null
+        const crossesSpine = (
+          (block.spreadFamily === 'S04' && block.variant !== 'motion-plate' && !primaryAsset?.isTechnical)
+          || (block.spreadFamily === 'S02' && block.variant === 'full-bleed' && primaryAsset?.orientation === 'panoramic')
+        )
 
         pushSpread({
           id: `spread-${block.id}`,
           kind: 'block',
+          spreadFamily: block.spreadFamily || 'S11',
           anchorId: isFirstBlock ? project.anchorId : block.id,
           chapterId: chapter.id,
           chapterLabel: chapter.label,
@@ -114,56 +160,104 @@ export function buildSpreadsFromDocument(document) {
           projectSlug: project.slug,
           projectTitle: project.title,
           projectAnchorId: project.anchorId,
+          projectOrderLabel: String(project.chapterProjectIndex).padStart(2, '0'),
           archiveCode: project.archiveCode,
+          crossesSpine,
           blockIds: attachedClosing ? [block.id, attachedClosing.id] : [block.id],
           block,
           closingBlock: attachedClosing,
           project,
+          thumbnailAsset: primaryAsset || project.heroMedia || null,
+          diagnostics: {
+            templateId: `${block.spreadFamily || 'S11'}:${block.variant || 'default'}`,
+            ruleReason: block.ruleReason || 'Automatic composition',
+            overridesApplied: Boolean(project.editorial?.hasOverride),
+            preset: project.preset,
+            presentationLength: project.presentationLength,
+            assetCount: (block.media?.length || 0) + (block.documents?.length || 0),
+            warnings: (block.media || [])
+              .filter((m) => m.printResolution?.warning)
+              .map((m) => `${m.id}: ${m.printResolution.warning} (${m.printResolution.ppi ?? '?'} PPI)`),
+          },
         })
       })
     }
   }
 
-  // Final Spread: Colophon
+  // Final Spread: S14 Colophon
   pushSpread({
     id: 'spread-colophon',
     kind: 'colophon',
+    spreadFamily: 'S14',
     anchorId: 'colophon',
     chapterId: null,
     chapterLabel: document.metadata.chronologicalRange,
     projectSlug: null,
     projectTitle: null,
+    crossesSpine: false,
     blockIds: document.colophon.map((block) => block.id),
     blocks: document.colophon,
+    thumbnailAsset: null,
+    diagnostics: {
+      templateId: 'S14-COLOPHON',
+      ruleReason: 'Publication closing colophon & metadata',
+      overridesApplied: false,
+      warnings: [],
+    },
   })
+
+  // Second pass: enrich TOC spread with exact folio page references for every chapter & project
+  const chapterFolioMap = new Map()
+  const projectFolioMap = new Map()
+  for (const spread of spreads) {
+    if (spread.kind === 'chapter' && !chapterFolioMap.has(spread.anchorId)) {
+      chapterFolioMap.set(spread.anchorId, spread.folioLeft)
+    }
+    if (spread.projectAnchorId && !projectFolioMap.has(spread.projectAnchorId)) {
+      projectFolioMap.set(spread.projectAnchorId, spread.folioLeft)
+    }
+  }
+
+  const indexSpread = spreads.find((s) => s.kind === 'index')
+  if (indexSpread) {
+    indexSpread.tableOfContents = (indexSpread.tableOfContents || []).map((chapter) => ({
+      ...chapter,
+      folio: chapterFolioMap.get(chapter.anchorId) || '005',
+      projects: chapter.projects.map((proj) => ({
+        ...proj,
+        folio: projectFolioMap.get(proj.anchorId) || '007',
+      })),
+    }))
+  }
 
   return spreads
 }
 
 /**
- * Finds the best matching spread index for a given anchor ID, chapter ID, or project slug.
- *
- * @param {Array<Record<string, any>>} spreads
- * @param {string} targetAnchor
- * @returns {number}
+ * Resolves a deep link anchor (chapter year `#2026`, project anchor `#2026-matriz`,
+ * bare project slug `#ed-solaris`, block ID, `#index`, or `#colophon`) to its spread index.
+ * Stable across pagination changes because lookup targets semantic identifiers, not page numbers.
  */
 export function findSpreadIndexByAnchor(spreads, targetAnchor) {
   if (!targetAnchor || !spreads.length) return 0
-  const clean = String(targetAnchor).replace(/^#/, '').trim()
+  const clean = String(targetAnchor).replace(/^#/, '').trim().toLowerCase()
   if (!clean) return 0
 
   const exactIndex = spreads.findIndex(
-    (spread) => spread.anchorId === clean || spread.blockIds?.includes(clean),
+    (spread) => spread.anchorId?.toLowerCase() === clean
+      || spread.blockIds?.some((id) => id.toLowerCase() === clean),
   )
   if (exactIndex >= 0) return exactIndex
 
   const byProject = spreads.findIndex(
-    (spread) => spread.projectAnchorId === clean || spread.projectSlug === clean,
+    (spread) => spread.projectAnchorId?.toLowerCase() === clean
+      || spread.projectSlug?.toLowerCase() === clean,
   )
   if (byProject >= 0) return byProject
 
   const byChapter = spreads.findIndex(
-    (spread) => spread.chapterId === clean || spread.chapterLabel === clean,
+    (spread) => spread.chapterId?.toLowerCase() === clean
+      || String(spread.chapterLabel || '').toLowerCase() === clean,
   )
   return byChapter >= 0 ? byChapter : 0
 }

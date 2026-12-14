@@ -8,27 +8,15 @@ import {
 } from '../../i18n/index.js'
 import { isMeaningfulValue } from '../../projects.js'
 import {
-  RESEARCH_MEDIA_KINDS,
-  TECHNICAL_MEDIA_KINDS,
-  UNPUBLISHED_STATUSES,
-  VISUAL_MEDIA_KINDS,
-} from '../types.js'
-
-const TECHNICAL_PATTERNS = {
-  plan: /(planta|implanta[çc][ãa]o|site plan|floor plan|plan de masse|plan d)/i,
-  section: /(corte|section|coupe|transversal)/i,
-  elevation: /(eleva[çc][ãa]o|fachada|elevation|fa[çc]ade|front view|left view|right view)/i,
-  axonometric: /(axom[eé]tr|axonom[eé]tr|explodid|isom[eé]tr|iso view)/i,
-  diagram: /(diagram|an[áa]lise|termo|solar|grasshopper|script|inser[çc][ãa]o|mapa|localiza[çc][ãa]o bairro|tensogen_gh|building_3d)/i,
-  drawing: /(desenho|drawing|dessin|rascunho|sketch|perspectiva conceitual|croqui)/i,
-  photo: /(build\.jpg|foto|photo|obra|montagem|maquete real)/i,
-}
+  classifyAspectOrientation,
+  inferEditorialMediaKind,
+  resolveEditorialAsset,
+  resolveHeroWithFallback,
+} from '../assets/asset-resolver.js'
+import { UNPUBLISHED_STATUSES, VISUAL_MEDIA_KINDS } from '../types.js'
 
 /**
  * Deterministic string hash (FNV-1a 32-bit) for repeatable editorial variety.
- *
- * @param {string} input
- * @returns {number}
  */
 export function stableHash(input = '') {
   let hash = 2166136261
@@ -42,9 +30,6 @@ export function stableHash(input = '') {
 
 /**
  * Parses a project's year strictly without inventing dates.
- *
- * @param {unknown} rawYear
- * @returns {{ year: number | null, isDated: boolean }}
  */
 export function parseProjectYear(rawYear) {
   if (rawYear === null || rawYear === undefined) {
@@ -66,11 +51,7 @@ export function parseProjectYear(rawYear) {
 }
 
 /**
- * Checks whether a project is eligible for automatic publication.
- * Drafts, private entries, or explicitly unpublished entries are excluded.
- *
- * @param {Record<string, any>} project
- * @returns {boolean}
+ * Checks whether a project is eligible for automatic public publication.
  */
 export function isProjectPubliclyEligible(project) {
   if (!project || typeof project !== 'object') return false
@@ -98,101 +79,21 @@ export function isProjectPubliclyEligible(project) {
   return true
 }
 
-/**
- * Infers a semantic architectural mediaKind when the source item omits one.
- *
- * @param {Record<string, any>} item
- * @returns {import('../types.js').MediaKind}
- */
-export function inferMediaKind(item) {
-  if (!item) return 'render'
-  if (item.type === 'pdf') return 'pdf'
-  if (item.type === 'video') return 'video'
+export const inferMediaKind = inferEditorialMediaKind
+export const classifyOrientation = classifyAspectOrientation
 
-  const explicit = String(item.mediaKind || item.kind || '').trim().toLowerCase()
-  if (explicit) return /** @type {import('../types.js').MediaKind} */ (explicit)
-
-  const haystack = `${item.title || ''} ${item.src || ''}`
-  if (TECHNICAL_PATTERNS.plan.test(haystack)) return 'plan'
-  if (TECHNICAL_PATTERNS.section.test(haystack)) return 'section'
-  if (TECHNICAL_PATTERNS.axonometric.test(haystack)) return 'axonometric'
-  if (TECHNICAL_PATTERNS.elevation.test(haystack)) return 'elevation'
-  if (TECHNICAL_PATTERNS.diagram.test(haystack)) return 'diagram'
-  if (TECHNICAL_PATTERNS.drawing.test(haystack)) return 'drawing'
-  if (TECHNICAL_PATTERNS.photo.test(haystack)) return 'photo'
-
-  return 'render'
-}
-
-/**
- * Classifies aspect ratio into orientation categories for layout pairing.
- *
- * @param {number} ratio
- * @returns {import('../types.js').MediaOrientation}
- */
-export function classifyOrientation(ratio) {
-  if (!Number.isFinite(ratio) || ratio <= 0) return 'landscape'
-  if (ratio >= 1.88) return 'panoramic'
-  if (ratio <= 0.88) return 'portrait'
-  if (ratio > 0.88 && ratio < 1.15) return 'square'
-  return 'landscape'
-}
-
-/**
- * Normalizes a hero or gallery media record into an EditorialMediaAsset.
- *
- * @param {Record<string, any>} raw
- * @param {Object} context
- * @param {string} context.projectSlug
- * @param {string} context.projectTitle
- * @param {boolean} [context.isHero]
- * @param {number} [context.fallbackIndex]
- * @returns {import('../types.js').EditorialMediaAsset | null}
- */
 export function normalizeMediaAsset(raw, { projectSlug, projectTitle, isHero = false, fallbackIndex = 0 }) {
-  if (!raw || !raw.src) return null
-
-  const type = raw.type === 'pdf' || raw.type === 'video' ? raw.type : 'image'
-  const mediaKind = inferMediaKind({ ...raw, type })
-  const width = Number.isFinite(Number(raw.width)) && Number(raw.width) > 0 ? Number(raw.width) : null
-  const height = Number.isFinite(Number(raw.height)) && Number(raw.height) > 0 ? Number(raw.height) : null
-  const aspectRatio = width && height ? width / height : (type === 'pdf' ? 1.414 : 16 / 10)
-  const isTechnical = type === 'image' && TECHNICAL_MEDIA_KINDS.has(mediaKind)
-  const isResearch = type === 'image' && RESEARCH_MEDIA_KINDS.has(mediaKind)
-
-  const defaultFit = isTechnical || isResearch ? 'contain' : (raw.fit || 'cover')
-  const surface = raw.surface || (isTechnical ? 'mat' : 'auto')
-
-  return {
-    id: raw.id || (isHero ? `${projectSlug}-hero` : `${projectSlug}-media-${String(fallbackIndex + 1).padStart(2, '0')}`),
-    src: String(raw.src),
-    thumbnail: raw.thumbnail || (type === 'image' ? String(raw.src) : raw.poster || null),
-    poster: raw.poster || raw.thumbnail || null,
-    type,
-    mediaKind,
-    title: String(raw.title || projectTitle || '').trim(),
-    caption: raw.caption ? String(raw.caption).trim() : String(raw.title || '').trim(),
-    width,
-    height,
-    aspectRatio,
-    orientation: classifyOrientation(aspectRatio),
-    isTechnical,
-    isResearch,
+  return resolveEditorialAsset(raw, {
+    projectSlug,
+    projectTitle,
     isHero,
-    surface,
-    fit: defaultFit,
-    focalPoint: raw.focalPoint || 'center',
-    documentLang: raw.documentLang || null,
-    duration: Number.isFinite(Number(raw.duration)) ? Number(raw.duration) : null,
-  }
+    order: fallbackIndex,
+  })
 }
 
 /**
  * Splits a long narrative body into well-paced editorial paragraphs when no explicit
  * paragraph breaks exist, without altering a single word of source text.
- *
- * @param {string} text
- * @returns {string[]}
  */
 export function splitEditorialParagraphs(text) {
   const cleaned = String(text || '').trim()
@@ -201,9 +102,8 @@ export function splitEditorialParagraphs(text) {
   const explicit = cleaned.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
   if (explicit.length > 1) return explicit
 
-  if (cleaned.length < 480) return [cleaned]
+  if (cleaned.length < 440) return [cleaned]
 
-  // Split long single-block prose cleanly at a sentence boundary near the midpoint
   const sentences = cleaned.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g)
   if (!sentences || sentences.length < 3) return [cleaned]
 
@@ -228,12 +128,7 @@ export function splitEditorialParagraphs(text) {
 }
 
 /**
- * Adapts a single project from the existing Projects database into a normalized
- * intermediate editorial source object.
- *
- * @param {Record<string, any>} rawProject
- * @param {import('../types.js').LocaleCode} [locale]
- * @returns {Record<string, any> | null}
+ * Adapts a single project from the existing Projects database via the Unified Asset Resolver.
  */
 export function adaptProjectForPortfolio(rawProject, locale = DEFAULT_LOCALE) {
   if (!isProjectPubliclyEligible(rawProject)) return null
@@ -247,10 +142,9 @@ export function adaptProjectForPortfolio(rawProject, locale = DEFAULT_LOCALE) {
   const { year, isDated } = parseProjectYear(localized.year)
   const yearLabel = isDated ? String(year) : dict.projectDetail.archiveYearFallback
 
-  // Build hero asset from source project image + heroMedia metadata
   const rawHeroMeta = localized.heroMedia || {}
   const heroCandidate = localized.image
-    ? normalizeMediaAsset(
+    ? resolveEditorialAsset(
         {
           id: `${localized.slug}-hero`,
           type: 'image',
@@ -263,74 +157,76 @@ export function adaptProjectForPortfolio(rawProject, locale = DEFAULT_LOCALE) {
           surface: rawHeroMeta.surface,
           focalPoint: rawHeroMeta.focalPoint,
           title: localized.title,
+          broken: Boolean(rawHeroMeta.broken),
         },
-        { projectSlug: localized.slug, projectTitle: localized.title, isHero: true },
+        { projectSlug: localized.slug, projectTitle: localized.title, isHero: true, order: 0 },
       )
     : null
 
-  // Normalize gallery items and deduplicate against hero image while preserving richer metadata
-  const seenSources = new Set()
-  if (heroCandidate?.src) {
-    seenSources.add(heroCandidate.src)
+  const seenCanonical = new Set()
+  if (heroCandidate?.rawSrc) {
+    seenCanonical.add(heroCandidate.rawSrc)
   }
 
   const galleryAssets = []
   let enrichedHero = heroCandidate
+  let deduplicatedCount = 0
 
   ;(localized.gallery || []).forEach((item, index) => {
-    const normalized = normalizeMediaAsset(item, {
+    const normalized = resolveEditorialAsset(item, {
       projectSlug: localized.slug,
       projectTitle: localized.title,
       isHero: false,
-      fallbackIndex: index,
+      order: index + 1,
     })
     if (!normalized) return
 
-    if (enrichedHero && normalized.src === enrichedHero.src) {
-      // Merge richer gallery metadata onto hero rather than duplicating the image
+    if (enrichedHero && normalized.rawSrc === enrichedHero.rawSrc) {
+      deduplicatedCount += 1
+      const mergedWidth = enrichedHero.width || normalized.width
+      const mergedHeight = enrichedHero.height || normalized.height
+      const mergedRatio = mergedWidth && mergedHeight ? mergedWidth / mergedHeight : normalized.aspectRatio
       enrichedHero = {
         ...enrichedHero,
         title: normalized.title || enrichedHero.title,
+        alt: normalized.alt || enrichedHero.alt,
         caption: normalized.caption || enrichedHero.caption,
-        width: enrichedHero.width || normalized.width,
-        height: enrichedHero.height || normalized.height,
-        aspectRatio: enrichedHero.width && enrichedHero.height
-          ? enrichedHero.width / enrichedHero.height
-          : normalized.aspectRatio,
-        orientation: classifyOrientation(
-          enrichedHero.width && enrichedHero.height
-            ? enrichedHero.width / enrichedHero.height
-            : normalized.aspectRatio,
-        ),
+        width: mergedWidth,
+        height: mergedHeight,
+        hasKnownDimensions: Boolean(mergedWidth && mergedHeight),
+        aspectRatio: mergedRatio,
+        orientation: classifyAspectOrientation(mergedRatio),
       }
       return
     }
 
-    if (seenSources.has(normalized.src)) return
-    seenSources.add(normalized.src)
+    if (seenCanonical.has(normalized.rawSrc)) {
+      deduplicatedCount += 1
+      return
+    }
+    seenCanonical.add(normalized.rawSrc)
     galleryAssets.push(normalized)
   })
 
-  // Fallback hero if project has no `image` field but has gallery images
-  if (!enrichedHero) {
-    const firstImageIndex = galleryAssets.findIndex((asset) => asset.type === 'image')
-    if (firstImageIndex >= 0) {
-      enrichedHero = { ...galleryAssets[firstImageIndex], isHero: true }
-      galleryAssets.splice(firstImageIndex, 1)
-    }
-  }
+  // Apply 5-level intelligent hero fallback
+  const heroResolution = resolveHeroWithFallback({
+    primaryHero: enrichedHero,
+    galleryAssets,
+  })
+  const finalHero = heroResolution.hero
+  const finalGallery = heroResolution.remainingGallery
 
   const allMedia = [
-    ...(enrichedHero ? [enrichedHero] : []),
-    ...galleryAssets,
+    ...(finalHero ? [finalHero] : []),
+    ...finalGallery,
   ]
 
-  const imageAssets = allMedia.filter((asset) => asset.type === 'image')
-  const visualAssets = galleryAssets.filter((asset) => asset.type === 'image' && VISUAL_MEDIA_KINDS.has(asset.mediaKind))
-  const technicalAssets = galleryAssets.filter((asset) => asset.type === 'image' && asset.isTechnical)
-  const researchAssets = galleryAssets.filter((asset) => asset.type === 'image' && asset.isResearch)
-  const videoAssets = galleryAssets.filter((asset) => asset.type === 'video')
-  const pdfAssets = galleryAssets.filter((asset) => asset.type === 'pdf')
+  const imageAssets = allMedia.filter((asset) => asset.type === 'image' && !asset.broken)
+  const visualAssets = finalGallery.filter((asset) => asset.type === 'image' && !asset.broken && VISUAL_MEDIA_KINDS.has(asset.mediaKind))
+  const technicalAssets = finalGallery.filter((asset) => asset.type === 'image' && !asset.broken && asset.isTechnical)
+  const researchAssets = finalGallery.filter((asset) => asset.type === 'image' && !asset.broken && asset.isResearch)
+  const videoAssets = finalGallery.filter((asset) => asset.type === 'video')
+  const pdfAssets = finalGallery.filter((asset) => asset.type === 'pdf')
 
   const description = String(localized.description || '').trim()
   const content = String(localized.content || '').trim()
@@ -386,6 +282,15 @@ export function adaptProjectForPortfolio(rawProject, locale = DEFAULT_LOCALE) {
     contentProfile = 'photographic'
   }
 
+  const assetWarnings = imageAssets
+    .filter((asset) => asset.printResolution?.warning)
+    .map((asset) => ({
+      assetId: asset.id,
+      title: asset.title,
+      warning: asset.printResolution.warning,
+      ppi: asset.printResolution.ppi,
+    }))
+
   return {
     sourceProjectId: String(localized.id ?? localized.slug),
     numericId: Number.isFinite(Number(localized.id)) ? Number(localized.id) : 0,
@@ -411,8 +316,8 @@ export function adaptProjectForPortfolio(rawProject, locale = DEFAULT_LOCALE) {
     authorship,
     collaboration,
     specs,
-    heroMedia: enrichedHero,
-    galleryMedia: galleryAssets,
+    heroMedia: finalHero,
+    galleryMedia: finalGallery,
     allMedia,
     mediaBuckets: {
       images: imageAssets,
@@ -424,7 +329,7 @@ export function adaptProjectForPortfolio(rawProject, locale = DEFAULT_LOCALE) {
     },
     metrics: {
       totalImages: imageAssets.length,
-      galleryImages: galleryAssets.filter((a) => a.type === 'image').length,
+      galleryImages: finalGallery.filter((a) => a.type === 'image' && !a.broken).length,
       technicalCount: imageAssets.filter((a) => a.isTechnical).length,
       researchCount: imageAssets.filter((a) => a.isResearch).length,
       visualCount: imageAssets.filter((a) => VISUAL_MEDIA_KINDS.has(a.mediaKind)).length,
@@ -434,6 +339,11 @@ export function adaptProjectForPortfolio(rawProject, locale = DEFAULT_LOCALE) {
       hasContent: content.length > 0,
       totalTextLength,
       hasOnlyTechnicalImages,
+    },
+    assetHealth: {
+      heroFallbackLevel: heroResolution.fallbackLevel,
+      deduplicatedCount,
+      warnings: assetWarnings,
     },
     contentProfile,
     seed: stableHash(localized.slug),

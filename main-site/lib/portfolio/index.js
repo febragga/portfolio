@@ -2,11 +2,26 @@ export {
   EDITORIAL_LAYOUTS,
   GROUPING_MODES,
   LAYOUT_PRESETS,
+  PRESENTATION_LENGTHS,
+  PUBLICATION_FORMATS,
   RESEARCH_MEDIA_KINDS,
+  SPREAD_FAMILIES,
   TECHNICAL_MEDIA_KINDS,
   UNPUBLISHED_STATUSES,
   VISUAL_MEDIA_KINDS,
 } from './types.js'
+export {
+  ASSET_REWRITE_MAP,
+  classifyAspectOrientation,
+  encodeAssetUrl,
+  evaluatePrintResolution,
+  inferEditorialMediaKind,
+  resolveCanonicalDiskPath,
+  resolveEditorialAsset,
+  resolveHeroWithFallback,
+  resolveRenderableImageSource,
+  shouldBypassImageOptimizer,
+} from './assets/asset-resolver.js'
 export { PORTFOLIO_EDITORIAL_OVERRIDES, getEditorialOverride } from './config/editorial-overrides.js'
 export {
   adaptProjectForPortfolio,

@@ -261,7 +261,7 @@ export const projects = [
         type: 'pdf',
         src: '/img/arquitetura/06_casa_do_lago/rascunhos de projeto.pdf',
         title: 'rascunhos de projeto',
-        poster: '/img/arquitetura/06_Casa_do_Lago/rascunhos de projeto.pdf'
+        poster: '/img/arquitetura/06_casa_do_lago/rascunhos de projeto.pdf'
       },
       {
         id: 'img-01',
@@ -386,6 +386,9 @@ export const projects = [
       {
         id: 'red-blue-chair-cover',
         type: 'image',
+        mediaKind: 'render',
+        width: 2560,
+        height: 1440,
         src: '/img/objetos/02_REDblueChair/render_5.jpg',
         title: 'Red Blue Chair — Render 01',
         thumbnail: '/img/objetos/02_REDblueChair/render_5.jpg'
@@ -393,6 +396,9 @@ export const projects = [
       {
         id: 'red-blue-chair-02',
         type: 'image',
+        mediaKind: 'render',
+        width: 2560,
+        height: 1440,
         src: '/img/objetos/02_REDblueChair/render_3.jpg',
         title: 'Red Blue Chair — Render 02',
         thumbnail: '/img/objetos/02_REDblueChair/render_3.jpg'
@@ -400,6 +406,9 @@ export const projects = [
       {
         id: 'mb-wassily-cover',
         type: 'image',
+        mediaKind: 'render',
+        width: 1920,
+        height: 1080,
         src: '/img/objetos/03_MBWassily/02_renders/1.jpg',
         title: 'MB Wassily — Render 01',
         thumbnail: '/img/objetos/03_MBWassily/02_renders/1.jpg'
@@ -407,6 +416,9 @@ export const projects = [
       {
         id: 'mb-wassily-02',
         type: 'image',
+        mediaKind: 'render',
+        width: 1920,
+        height: 1080,
         src: '/img/objetos/03_MBWassily/02_renders/2.jpg',
         title: 'MB Wassily — Render 02',
         thumbnail: '/img/objetos/03_MBWassily/02_renders/2.jpg'
@@ -436,6 +448,9 @@ export const projects = [
       {
         id: 'eero-saarinen-womb-cover',
         type: 'image',
+        mediaKind: 'render',
+        width: 3840,
+        height: 2160,
         src: '/img/objetos/05_EeroSaarinenWomb/02_renders/1.jpg',
         title: 'Eero Saarinen Womb — Render 01',
         thumbnail: '/img/objetos/05_EeroSaarinenWomb/02_renders/1.jpg'
@@ -443,6 +458,9 @@ export const projects = [
       {
         id: 'eero-saarinen-womb-02',
         type: 'image',
+        mediaKind: 'render',
+        width: 3840,
+        height: 2160,
         src: '/img/objetos/05_EeroSaarinenWomb/02_renders/2.jpg',
         title: 'Eero Saarinen Womb — Render 02',
         thumbnail: '/img/objetos/05_EeroSaarinenWomb/02_renders/2.jpg'
@@ -450,6 +468,9 @@ export const projects = [
       {
         id: 'eero-saarinen-womb-03',
         type: 'image',
+        mediaKind: 'render',
+        width: 3840,
+        height: 2160,
         src: '/img/objetos/05_EeroSaarinenWomb/02_renders/3.jpg',
         title: 'Eero Saarinen Womb — Render 03',
         thumbnail: '/img/objetos/05_EeroSaarinenWomb/02_renders/3.jpg'
@@ -457,6 +478,9 @@ export const projects = [
       {
         id: 'earphone-cover',
         type: 'image',
+        mediaKind: 'render',
+        width: 2560,
+        height: 1440,
         src: '/img/objetos/07_Earphone/02_renders/1.jpg',
         title: 'Earphone — Render 01',
         thumbnail: '/img/objetos/07_Earphone/02_renders/1.jpg'
@@ -464,6 +488,9 @@ export const projects = [
       {
         id: 'earphone-02',
         type: 'image',
+        mediaKind: 'render',
+        width: 2560,
+        height: 1440,
         src: '/img/objetos/07_Earphone/02_renders/2.jpg',
         title: 'Earphone — Render 02',
         thumbnail: '/img/objetos/07_Earphone/02_renders/2.jpg'
@@ -528,6 +555,9 @@ export const projects = [
       {
         id: 'img-01',
         type: 'image',
+        mediaKind: 'render',
+        width: 1920,
+        height: 1080,
         src: '/img/arquitetura/08_lele/Enscape_2025-04-28-17-14-02.png',
         title: 'Render Exterior',
         poster: '/img/arquitetura/08_lele/Enscape_2025-04-28-17-14-02.png'
@@ -535,6 +565,9 @@ export const projects = [
       {
         id: 'img-02',
         type: 'image',
+        mediaKind: 'render',
+        width: 1920,
+        height: 1080,
         src: '/img/arquitetura/08_lele/test.png',
         title: 'Render Estilizado Exterior',
         poster: '/img/arquitetura/08_lele/test.png'
@@ -542,6 +575,9 @@ export const projects = [
       {
         id: 'img-03',
         type: 'image',
+        mediaKind: 'render',
+        width: 2160,
+        height: 1215,
         src: '/img/arquitetura/08_lele/Image(1).png',
         title: 'Render Interior',
         poster: '/img/arquitetura/08_lele/Image(1).png'

@@ -3,9 +3,6 @@ import { EDITORIAL_LAYOUTS } from '../types.js'
 /**
  * Resolves the effective layout preset for a project based on manual overrides
  * or automatic content analysis.
- *
- * @param {Record<string, any>} project
- * @returns {'standard' | 'photographic' | 'technical' | 'research' | 'minimal'}
  */
 export function resolveEffectivePreset(project) {
   if (project.editorial?.layoutPreset) {
@@ -26,53 +23,59 @@ export function resolveEffectivePreset(project) {
 }
 
 /**
- * Determines the Hero Spread variant (Layout A) based on hero media type,
+ * Determines the Project Opening (S02 / Layout A) variant based on hero media type,
  * orientation, featured status, and chapter rhythm.
- *
- * @param {Record<string, any>} project
- * @param {string} preset
- * @param {Record<string, any>} rhythm
- * @returns {'full-bleed' | 'framed-plate' | 'technical-plate' | 'editorial-split'}
  */
 export function selectHeroVariant(project, preset, rhythm) {
   const hero = project.heroMedia
-  if (!hero) return 'editorial-split'
-
-  // Architectural drawings, plans, sections, and axonometrics must never be destructively cropped
-  if (hero.isTechnical || hero.isResearch || hero.mediaKind === 'model') {
-    return 'technical-plate'
+  if (!hero) {
+    return {
+      variant: 'typographic-opening',
+      reason: 'Hero fallback level 5 — no valid image asset; composed as typographic opening spread',
+    }
   }
 
-  // Portrait hero images compose best as asymmetric split or framed plate
+  if (hero.isTechnical || hero.isResearch || hero.mediaKind === 'model') {
+    return {
+      variant: 'technical-plate',
+      reason: `Technical/model hero (${hero.mediaKind}) — framed on neutral drafting mat without crop`,
+    }
+  }
+
   if (hero.orientation === 'portrait') {
-    return 'editorial-split'
+    return {
+      variant: 'editorial-split',
+      reason: `Portrait hero (${hero.width || '?'}×${hero.height || '?'}) — asymmetric split opening`,
+    }
   }
 
   if (preset === 'minimal') {
-    return 'framed-plate'
+    return {
+      variant: 'framed-plate',
+      reason: 'Minimal study preset — calm framed architectural plate',
+    }
   }
 
   if (project.editorial?.featured || preset === 'photographic') {
-    return rhythm.lastHeroVariant === 'full-bleed' ? 'framed-plate' : 'full-bleed'
+    const variant = rhythm.lastHeroVariant === 'full-bleed' ? 'framed-plate' : 'full-bleed'
+    return {
+      variant,
+      reason: `Featured/photographic opening with rhythm alternation (${variant})`,
+    }
   }
 
-  // Alternate between full-bleed and framed-plate deterministically across projects
   const variants = ['full-bleed', 'framed-plate']
   const preferred = variants[(project.seed + rhythm.projectOffset) % variants.length]
-  if (preferred === rhythm.lastHeroVariant) {
-    return preferred === 'full-bleed' ? 'framed-plate' : 'full-bleed'
+  const chosen = preferred === rhythm.lastHeroVariant
+    ? (preferred === 'full-bleed' ? 'framed-plate' : 'full-bleed')
+    : preferred
+
+  return {
+    variant: chosen,
+    reason: `Deterministic opening alternation across chapter (${chosen})`,
   }
-  return preferred
 }
 
-/**
- * Selects the diptych variant (Layout C) based on the aspect ratios of the two paired plates.
- *
- * @param {import('../types.js').EditorialMediaAsset} first
- * @param {import('../types.js').EditorialMediaAsset} second
- * @param {number} seed
- * @returns {'asymmetric-left' | 'asymmetric-right' | 'balanced' | 'vertical-stack'}
- */
 export function selectDiptychVariant(first, second, seed = 0) {
   if (first.orientation === 'panoramic' && second.orientation === 'panoramic') {
     return 'vertical-stack'
@@ -92,13 +95,6 @@ export function selectDiptychVariant(first, second, seed = 0) {
   return first.aspectRatio > second.aspectRatio ? 'asymmetric-left' : 'asymmetric-right'
 }
 
-/**
- * Selects the grid arrangement variant (Layout F) for 3+ images.
- *
- * @param {import('../types.js').EditorialMediaAsset[]} assets
- * @param {number} seed
- * @returns {'lead-plus-pair' | 'triptych' | 'quad-folio'}
- */
 export function selectGridVariant(assets, seed = 0) {
   if (assets.length === 4) {
     return 'quad-folio'
@@ -110,13 +106,6 @@ export function selectGridVariant(assets, seed = 0) {
   return 'triptych'
 }
 
-/**
- * Determines the lateral side for Text & Image (Layout G), alternating to avoid monotony.
- *
- * @param {Record<string, any>} rhythm
- * @param {number} seed
- * @returns {'image-right' | 'image-left'}
- */
 export function selectTextImageVariant(rhythm, seed = 0) {
   if (rhythm.lastTextImageSide === 'image-right') return 'image-left'
   if (rhythm.lastTextImageSide === 'image-left') return 'image-right'
@@ -124,19 +113,9 @@ export function selectTextImageVariant(rhythm, seed = 0) {
 }
 
 /**
- * Plans the sequence of content blocks for a project's remaining media after hero & intro.
- * Deterministic, responsive to content type, and prevents repetitive templates.
- *
- * @param {Object} params
- * @param {import('../types.js').EditorialMediaAsset[]} params.visualQueue
- * @param {import('../types.js').EditorialMediaAsset[]} params.researchQueue
- * @param {import('../types.js').EditorialMediaAsset[]} params.technicalQueue
- * @param {import('../types.js').EditorialMediaAsset[]} params.videoQueue
- * @param {import('../types.js').EditorialMediaAsset[]} params.pdfQueue
- * @param {string[]} params.extraParagraphs
- * @param {string} params.preset
- * @param {number} params.seed
- * @param {Record<string, any>} params.rhythm
+ * Editorial Composition Engine 2.0 — Plans the sequence of body blocks & spread
+ * families (`S04`–`S11`) with anti-repetition rhythm control and `presentationLength`
+ * awareness (`compact`, `standard`, `extended`).
  */
 export function planMediaSequence({
   visualQueue,
@@ -146,6 +125,8 @@ export function planMediaSequence({
   pdfQueue,
   extraParagraphs,
   preset,
+  presentationLength = 'standard',
+  preferredLayouts = [],
   seed,
   rhythm,
 }) {
@@ -156,10 +137,17 @@ export function planMediaSequence({
   const videos = [...videoQueue]
   const pdfs = [...pdfQueue]
   const paragraphs = [...extraParagraphs]
+  const recentFamilies = []
 
+  const recordFamily = (family) => {
+    recentFamilies.push(family)
+    if (recentFamilies.length > 3) recentFamilies.shift()
+  }
+
+  const lastFamily = () => recentFamilies[recentFamilies.length - 1] || null
   let stepCounter = 0
 
-  // Helper to pair a remaining prose paragraph with a visual/diagram via Layout G (Text & Image)
+  // 1. Pair extended narrative paragraph with a strong plate via S10 (Text & Image)
   if (paragraphs.length > 0 && (visuals.length > 0 || research.length > 0)) {
     const companion = preset === 'research' && research.length > 0
       ? research.shift()
@@ -169,148 +157,203 @@ export function planMediaSequence({
 
     planned.push({
       layout: EDITORIAL_LAYOUTS.TEXT_IMAGE,
+      spreadFamily: 'S10',
       variant: side,
       media: [companion],
       paragraphs: [paragraphs.shift()],
+      ruleReason: `Extended narrative paired with ${companion.mediaKind} via S10 Text & Image (${side})`,
     })
+    recordFamily('S10')
     stepCounter += 1
   }
 
-  // Research & Process spreads (Layout H): diagrams, simulations, scripts, models
+  // 2. Research, diagrams, environmental simulations & parametric scripts -> S08 / S09
   while (research.length > 0) {
-    const chunkSize = research.length >= 4 ? 2 : research.length
+    const isSequence = research.length >= 3 && presentationLength !== 'compact'
+    const chunkSize = presentationLength === 'extended'
+      ? Math.min(2, research.length)
+      : (research.length >= 4 ? 2 : research.length)
     const batch = research.splice(0, chunkSize)
+    const family = isSequence && lastFamily() === 'S08' ? 'S09' : 'S08'
+
     planned.push({
       layout: EDITORIAL_LAYOUTS.PROCESS_RESEARCH,
+      spreadFamily: family,
       variant: batch.length === 1 ? 'single-study' : (batch.length === 2 ? 'comparative-pair' : 'analytical-strip'),
       media: batch,
       paragraphs: paragraphs.length > 0 ? [paragraphs.shift()] : [],
+      ruleReason: family === 'S09'
+        ? `Process sequence of ${batch.length} analytical studies (S09)`
+        : `Research & analysis composition for ${batch.length} diagram/study asset(s) (S08)`,
     })
+    recordFamily(family)
     stepCounter += 1
   }
 
-  // Visual / photographic / render spreads: alternate Full Bleed (E), Diptych (C), Editorial Grid (F)
-  let previousVisualLayout = null
+  // 3. Visual / photographic / render spreads: alternate S04 Full Bleed, S05 Diptych, S11 Visual Essay
   while (visuals.length > 0) {
+    const preferEssay = preferredLayouts.includes('S11') || (visuals.length >= 3 && lastFamily() === 'S05')
+
     if (visuals.length === 1) {
       const solo = visuals.shift()
-      // Technical or portrait solo items should not be forced into full-bleed cover
-      const layout = (solo.orientation === 'portrait' || solo.isTechnical)
-        ? EDITORIAL_LAYOUTS.TECHNICAL_DOCUMENTATION
-        : EDITORIAL_LAYOUTS.FULL_BLEED
+      const useTechnicalFrame = solo.orientation === 'portrait' || solo.isTechnical
+      const family = useTechnicalFrame ? 'S06' : 'S04'
       planned.push({
-        layout,
-        variant: solo.orientation === 'portrait' ? 'single-plate' : 'immersive',
+        layout: useTechnicalFrame ? EDITORIAL_LAYOUTS.TECHNICAL_DOCUMENTATION : EDITORIAL_LAYOUTS.FULL_BLEED,
+        spreadFamily: family,
+        variant: useTechnicalFrame ? 'single-plate' : 'immersive',
         media: [solo],
+        ruleReason: useTechnicalFrame
+          ? `Portrait/technical solo plate preserved without cropping (S06)`
+          : `Dominant visual plate allocated to immersive Full Bleed spread (S04)`,
       })
-      previousVisualLayout = layout
+      recordFamily(family)
       stepCounter += 1
     } else if (visuals.length === 2) {
       const [first, second] = visuals.splice(0, 2)
+      const variant = selectDiptychVariant(first, second, seed + stepCounter)
       planned.push({
         layout: EDITORIAL_LAYOUTS.DIPTYCH,
-        variant: selectDiptychVariant(first, second, seed + stepCounter),
+        spreadFamily: 'S05',
+        variant,
         media: [first, second],
+        ruleReason: `Paired visual plates composed as S05 Photographic Diptych (${variant})`,
       })
-      previousVisualLayout = EDITORIAL_LAYOUTS.DIPTYCH
+      recordFamily('S05')
       stepCounter += 1
-    } else if (visuals.length === 3) {
-      const batch = visuals.splice(0, 3)
+    } else if (visuals.length === 3 || (preferEssay && visuals.length >= 3)) {
+      const takeCount = visuals.length === 4 ? 4 : 3
+      const batch = visuals.splice(0, takeCount)
+      const variant = selectGridVariant(batch, seed + stepCounter)
       planned.push({
         layout: EDITORIAL_LAYOUTS.EDITORIAL_GRID,
-        variant: selectGridVariant(batch, seed + stepCounter),
+        spreadFamily: 'S11',
+        variant,
         media: batch,
+        ruleReason: `${batch.length} visual plates composed as S11 Visual Essay (${variant})`,
       })
-      previousVisualLayout = EDITORIAL_LAYOUTS.EDITORIAL_GRID
+      recordFamily('S11')
       stepCounter += 1
     } else {
-      // 4+ visuals: build an engaging editorial cadence (never repetitive)
-      const preferFullBleed = preset === 'photographic'
-        && previousVisualLayout !== EDITORIAL_LAYOUTS.FULL_BLEED
+      // 4+ visuals: deliberate rhythm alternation (S04 Full Bleed <-> S05 Diptych <-> S11 Visual Essay)
+      const canFullBleed = lastFamily() !== 'S04'
         && visuals[0].orientation !== 'portrait'
-        && (stepCounter === 0 || visuals.length >= 5)
+        && (preset === 'photographic' || presentationLength === 'extended' || stepCounter === 0)
 
-      if (preferFullBleed) {
+      if (canFullBleed) {
         const lead = visuals.shift()
         planned.push({
           layout: EDITORIAL_LAYOUTS.FULL_BLEED,
+          spreadFamily: 'S04',
           variant: 'immersive',
           media: [lead],
+          ruleReason: `Pacing breather: single dominant image across Full Bleed spread (S04)`,
         })
-        previousVisualLayout = EDITORIAL_LAYOUTS.FULL_BLEED
-      } else if (previousVisualLayout !== EDITORIAL_LAYOUTS.DIPTYCH && visuals.length !== 4) {
+        recordFamily('S04')
+      } else if (lastFamily() !== 'S05' && visuals.length !== 4) {
         const [first, second] = visuals.splice(0, 2)
+        const variant = selectDiptychVariant(first, second, seed + stepCounter)
         planned.push({
           layout: EDITORIAL_LAYOUTS.DIPTYCH,
-          variant: selectDiptychVariant(first, second, seed + stepCounter),
+          spreadFamily: 'S05',
+          variant,
           media: [first, second],
+          ruleReason: `Rhythm alternation into S05 Photographic Diptych (${variant})`,
         })
-        previousVisualLayout = EDITORIAL_LAYOUTS.DIPTYCH
+        recordFamily('S05')
       } else {
         const takeCount = visuals.length === 4 ? 4 : 3
         const batch = visuals.splice(0, takeCount)
+        const variant = selectGridVariant(batch, seed + stepCounter)
         planned.push({
           layout: EDITORIAL_LAYOUTS.EDITORIAL_GRID,
-          variant: selectGridVariant(batch, seed + stepCounter),
+          spreadFamily: 'S11',
+          variant,
           media: batch,
+          ruleReason: `Multi-plate sequence composed as S11 Visual Essay (${variant})`,
         })
-        previousVisualLayout = EDITORIAL_LAYOUTS.EDITORIAL_GRID
+        recordFamily('S11')
       }
       stepCounter += 1
     }
   }
 
-  // Technical Documentation spreads (Layout D): plans, sections, elevations, axonometrics
+  // 4. Technical Documentation (S06 Architectural Documentation & S07 Technical Atlas)
   if (technical.length > 0) {
     while (technical.length > 0) {
-      if (technical[0].orientation === 'panoramic' && technical.length !== 2) {
+      if (
+        (technical[0].orientation === 'panoramic' && technical.length !== 2)
+        || (presentationLength === 'extended' && (technical[0].mediaKind === 'plan' || technical[0].mediaKind === 'section'))
+      ) {
+        const solo = technical.shift()
         planned.push({
           layout: EDITORIAL_LAYOUTS.TECHNICAL_DOCUMENTATION,
+          spreadFamily: 'S06',
           variant: 'single-plate',
-          media: [technical.shift()],
+          media: [solo],
+          ruleReason: `High-detail/panoramic ${solo.mediaKind} given dedicated uncropped S06 plate`,
         })
+        recordFamily('S06')
       } else if (technical.length === 1) {
+        const solo = technical.shift()
         planned.push({
           layout: EDITORIAL_LAYOUTS.TECHNICAL_DOCUMENTATION,
+          spreadFamily: 'S06',
           variant: 'single-plate',
-          media: [technical.shift()],
+          media: [solo],
+          ruleReason: `Dedicated architectural drawing plate (S06 — ${solo.mediaKind})`,
         })
+        recordFamily('S06')
       } else if (technical.length === 2) {
+        const pair = technical.splice(0, 2)
         planned.push({
           layout: EDITORIAL_LAYOUTS.TECHNICAL_DOCUMENTATION,
+          spreadFamily: 'S06',
           variant: 'paired-drawings',
-          media: technical.splice(0, 2),
+          media: pair,
+          ruleReason: `Paired technical drawings positioned one per page across spine (S06)`,
         })
+        recordFamily('S06')
       } else if (technical.length === 3) {
+        const suite = technical.splice(0, 3)
         planned.push({
           layout: EDITORIAL_LAYOUTS.TECHNICAL_DOCUMENTATION,
+          spreadFamily: 'S07',
           variant: 'drawing-suite',
-          media: technical.splice(0, 3),
+          media: suite,
+          ruleReason: `Three related drawings organized into S07 Technical Atlas`,
         })
+        recordFamily('S07')
       } else {
-        // Chunk in pairs so every architectural plan/section remains large and legible
+        const pair = technical.splice(0, 2)
+        const family = lastFamily() === 'S06' ? 'S07' : 'S06'
         planned.push({
           layout: EDITORIAL_LAYOUTS.TECHNICAL_DOCUMENTATION,
+          spreadFamily: family,
           variant: 'paired-drawings',
-          media: technical.splice(0, 2),
+          media: pair,
+          ruleReason: `Multi-sheet technical set chunked in pairs to preserve scale legibility (${family})`,
         })
+        recordFamily(family)
       }
       stepCounter += 1
     }
   }
 
-  // Video plates (rendered with EditorialVideoPlayer inside a full-bleed / feature frame)
+  // 5. Video motion plates -> S04 Full Bleed (motion-plate)
   for (const video of videos) {
     planned.push({
       layout: EDITORIAL_LAYOUTS.FULL_BLEED,
+      spreadFamily: 'S04',
       variant: 'motion-plate',
       media: [video],
+      ruleReason: 'Motion study presented in dedicated S04 motion plate',
     })
+    recordFamily('S04')
     stepCounter += 1
   }
 
-  // PDF architectural sheets / technical dossiers -> attach to last Technical Documentation
-  // block if one exists, otherwise emit a dedicated Technical Documentation sheets block
+  // 6. PDF architectural sheets -> attach to last S06/S07 technical block or emit dedicated S07 atlas
   if (pdfs.length > 0) {
     const existingTechBlock = [...planned]
       .reverse()
@@ -321,10 +364,13 @@ export function planMediaSequence({
     } else {
       planned.push({
         layout: EDITORIAL_LAYOUTS.TECHNICAL_DOCUMENTATION,
+        spreadFamily: 'S07',
         variant: 'document-sheets',
         media: [],
         documents: pdfs,
+        ruleReason: `${pdfs.length} archival PDF architectural sheet(s) organized in S07 Technical Atlas`,
       })
+      recordFamily('S07')
     }
   }
 

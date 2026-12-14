@@ -329,9 +329,10 @@ export default function PortfolioLightbox({
           >
             <div ref={canvasRef} className="pf-lightbox__canvas">
               <Image
-                src={currentItem.src}
-                alt={currentItem.title || currentItem.projectTitle}
+                src={currentItem.encodedSrc || currentItem.src}
+                alt={currentItem.alt || currentItem.title || currentItem.projectTitle}
                 fill
+                unoptimized={Boolean(currentItem.bypassOptimizer)}
                 quality={94}
                 sizes="100vw"
                 draggable={false}

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { formatTaxonomyLabel, getProjectYearLabel } from '@/lib/projects'
+import { resolveRenderableImageSource } from '@/lib/portfolio/assets/asset-resolver'
 import { DEFAULT_LOCALE, localizePath } from '@/lib/i18n'
 
 export default function ProjectPreview({
@@ -18,6 +19,7 @@ export default function ProjectPreview({
   const categoryLabel = formatTaxonomyLabel('category', project.category, locale)
   const yearLabel = getProjectYearLabel(project.year, locale)
   const href = localizePath(locale, `/projetos/${project.slug}`)
+  const resolvedThumb = resolveRenderableImageSource(project.thumbnail)
 
   if (variant === 'selected') {
     return (
@@ -29,9 +31,10 @@ export default function ProjectPreview({
       >
         <div className={`selected-project__media ${mediaClassName}`.trim()}>
           <Image
-            src={project.thumbnail}
+            src={resolvedThumb.src}
             alt={project.title}
             fill
+            unoptimized={resolvedThumb.unoptimized}
             loading="lazy"
             quality={imageQuality}
             sizes={imageSizes}
@@ -61,9 +64,10 @@ export default function ProjectPreview({
     >
       <div className="archive-card__media">
         <Image
-          src={project.thumbnail}
+          src={resolvedThumb.src}
           alt={project.title}
           fill
+          unoptimized={resolvedThumb.unoptimized}
           loading="lazy"
           quality={imageQuality}
           sizes={imageSizes}

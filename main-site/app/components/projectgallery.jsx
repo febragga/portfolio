@@ -10,6 +10,7 @@ import ArchTooltip from '@/components/arch-tooltip'
 import EditorialVideoPlayer from '@/components/editorial-video-player'
 import { useLocale } from '@/components/locale-provider'
 import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion'
+import { resolveRenderableImageSource } from '@/lib/portfolio/assets/asset-resolver'
 import '@/styles/gallery.css'
 
 const technicalMediaKinds = new Set(['drawing', 'plan', 'section', 'axonometric', 'diagram'])
@@ -24,12 +25,14 @@ const initialDrawingView = { scale: 1, x: 0, y: 0 }
 const clamp = (value, minimum, maximum) => Math.min(Math.max(value, minimum), maximum)
 
 function AtlasImage({ src, alt, className, quality, sizes, draggable, hidden = false, style, onError }) {
+  const resolved = resolveRenderableImageSource(src)
   return (
     <Image
       className={className}
-      src={src}
+      src={resolved.src}
       alt={alt}
       fill
+      unoptimized={resolved.unoptimized}
       loading="lazy"
       quality={quality}
       sizes={sizes}

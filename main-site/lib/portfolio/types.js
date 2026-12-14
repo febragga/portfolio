@@ -1,29 +1,52 @@
 /**
- * Portfolio Editorial System — Core Data Contracts & Constants
+ * Portfolio Editorial & Publishing System — Core Data Contracts (V2.0)
  *
- * All editorial structures are derived from the Single Source of Truth
- * (`main-site/lib/projects.js` + `main-site/lib/i18n/projects-i18n.js`).
- * Both Reading Mode, Spread Mode, and future PDF exporters consume
- * the same intermediate `PortfolioDocument`.
+ * Single Source of Truth: `main-site/lib/projects.js` + `main-site/lib/i18n/projects-i18n.js`
+ * Unified consumers:
+ *   • Magazine Mode (two-page spreads, 420×297 mm ratio default)
+ *   • Single Page Mode (one vertical page at a time for portrait tablets)
+ *   • Reading Mode 2.0 (continuous vertical editorial narrative)
+ *   • Publication Mode (Print route `/portfolio/print` + real PDF Export Engine)
  */
 
 /**
- * Editorial layout identifiers corresponding to Layouts A–J.
+ * Reading Mode & canonical block layout identifiers (Layouts A–J).
  */
 export const EDITORIAL_LAYOUTS = Object.freeze({
-  HERO_SPREAD: 'hero-spread',                   // Layout A — Dominant opening image + essential metadata
-  PROJECT_INTRODUCTION: 'project-introduction', // Layout B — Asymmetric intro text, technical specs, optional plate
-  DIPTYCH: 'diptych',                           // Layout C — Two paired images (horizontal or vertical)
-  TECHNICAL_DOCUMENTATION: 'technical-documentation', // Layout D — Plans, sections, elevations, axonometrics, PDFs
-  FULL_BLEED: 'full-bleed',                     // Layout E — Immersive full-width visual plate
-  EDITORIAL_GRID: 'editorial-grid',             // Layout F — Three or more images on a Swiss editorial grid
-  TEXT_IMAGE: 'text-image',                     // Layout G — Balanced text and image with lateral alternation
-  PROCESS_RESEARCH: 'process-research',         // Layout H — Diagrams, simulations, scripts, process studies
-  CHAPTER_DIVIDER: 'chapter-divider',           // Layout I — Annual chapter opening with monumental typography
-  PROJECT_CLOSING: 'project-closing',           // Layout J — Quiet project closing & transition
+  HERO_SPREAD: 'hero-spread',                         // Layout A
+  PROJECT_INTRODUCTION: 'project-introduction',       // Layout B
+  DIPTYCH: 'diptych',                                 // Layout C
+  TECHNICAL_DOCUMENTATION: 'technical-documentation', // Layout D
+  FULL_BLEED: 'full-bleed',                           // Layout E
+  EDITORIAL_GRID: 'editorial-grid',                   // Layout F
+  TEXT_IMAGE: 'text-image',                           // Layout G
+  PROCESS_RESEARCH: 'process-research',               // Layout H
+  CHAPTER_DIVIDER: 'chapter-divider',                 // Layout I
+  PROJECT_CLOSING: 'project-closing',                 // Layout J
+})
+
+/**
+ * Editorial Composition Engine 2.0 — 14 Spread Families (S01–S14).
+ */
+export const SPREAD_FAMILIES = Object.freeze({
+  S01: { id: 'S01', slug: 'chapter-opening', label: 'Chapter Opening' },
+  S02: { id: 'S02', slug: 'project-opening', label: 'Project Opening' },
+  S03: { id: 'S03', slug: 'editorial-introduction', label: 'Editorial Introduction' },
+  S04: { id: 'S04', slug: 'full-bleed', label: 'Full Bleed' },
+  S05: { id: 'S05', slug: 'photographic-diptych', label: 'Photographic Diptych' },
+  S06: { id: 'S06', slug: 'architectural-documentation', label: 'Architectural Documentation' },
+  S07: { id: 'S07', slug: 'technical-atlas', label: 'Technical Atlas' },
+  S08: { id: 'S08', slug: 'research-analysis', label: 'Research & Analysis' },
+  S09: { id: 'S09', slug: 'process-sequence', label: 'Process Sequence' },
+  S10: { id: 'S10', slug: 'text-image', label: 'Text & Image' },
+  S11: { id: 'S11', slug: 'visual-essay', label: 'Visual Essay' },
+  S12: { id: 'S12', slug: 'project-closing', label: 'Project Closing' },
+  S13: { id: 'S13', slug: 'index-contents', label: 'Index & Contents' },
+  S14: { id: 'S14', slug: 'colophon', label: 'Colophon' },
 })
 
 export const LAYOUT_PRESETS = Object.freeze([
+  'automatic',
   'standard',
   'photographic',
   'technical',
@@ -31,11 +54,102 @@ export const LAYOUT_PRESETS = Object.freeze([
   'minimal',
 ])
 
+export const PRESENTATION_LENGTHS = Object.freeze([
+  'compact',
+  'standard',
+  'extended',
+])
+
 export const GROUPING_MODES = Object.freeze([
   'chronological',
   'projectType',
   'category',
 ])
+
+/**
+ * Editorial publication proportions for Magazine Mode & Print/PDF Export.
+ * Default Magazine Mode candidate: Magazine Portrait (210×297mm single page -> 420×297mm horizontal spread).
+ */
+export const PUBLICATION_FORMATS = Object.freeze({
+  'a4-portrait': {
+    id: 'a4-portrait',
+    label: 'A4 Portrait',
+    pageWidthMm: 210,
+    pageHeightMm: 297,
+    spreadWidthMm: 420,
+    spreadHeightMm: 297,
+    orientation: 'portrait',
+    marginOuterMm: 16,
+    marginInnerMm: 20,
+    marginTopMm: 16,
+    marginBottomMm: 18,
+  },
+  'a4-landscape': {
+    id: 'a4-landscape',
+    label: 'A4 Landscape',
+    pageWidthMm: 297,
+    pageHeightMm: 210,
+    spreadWidthMm: 594,
+    spreadHeightMm: 210,
+    orientation: 'landscape',
+    marginOuterMm: 16,
+    marginInnerMm: 18,
+    marginTopMm: 14,
+    marginBottomMm: 16,
+  },
+  'a3-portrait': {
+    id: 'a3-portrait',
+    label: 'A3 Portrait',
+    pageWidthMm: 297,
+    pageHeightMm: 420,
+    spreadWidthMm: 594,
+    spreadHeightMm: 420,
+    orientation: 'portrait',
+    marginOuterMm: 20,
+    marginInnerMm: 24,
+    marginTopMm: 20,
+    marginBottomMm: 22,
+  },
+  'a3-landscape': {
+    id: 'a3-landscape',
+    label: 'A3 Landscape',
+    pageWidthMm: 420,
+    pageHeightMm: 297,
+    spreadWidthMm: 840,
+    spreadHeightMm: 297,
+    orientation: 'landscape',
+    marginOuterMm: 20,
+    marginInnerMm: 22,
+    marginTopMm: 18,
+    marginBottomMm: 20,
+  },
+  'square-250': {
+    id: 'square-250',
+    label: 'Square 250 × 250 mm',
+    pageWidthMm: 250,
+    pageHeightMm: 250,
+    spreadWidthMm: 500,
+    spreadHeightMm: 250,
+    orientation: 'square',
+    marginOuterMm: 18,
+    marginInnerMm: 20,
+    marginTopMm: 16,
+    marginBottomMm: 18,
+  },
+  'digital-16-9': {
+    id: 'digital-16-9',
+    label: 'Digital 16:9',
+    pageWidthMm: 338.67,
+    pageHeightMm: 190.5,
+    spreadWidthMm: 338.67,
+    spreadHeightMm: 190.5,
+    orientation: 'landscape',
+    marginOuterMm: 16,
+    marginInnerMm: 16,
+    marginTopMm: 14,
+    marginBottomMm: 15,
+  },
+})
 
 export const TECHNICAL_MEDIA_KINDS = new Set([
   'plan',
@@ -66,141 +180,3 @@ export const UNPUBLISHED_STATUSES = new Set([
   'hidden',
   'unpublished',
 ])
-
-/**
- * @typedef {'pt' | 'en' | 'fr'} LocaleCode
- *
- * @typedef {string | { pt?: string, en?: string, fr?: string }} LocalizedText
- *
- * @typedef {'image' | 'video' | 'pdf'} MediaType
- *
- * @typedef {'render' | 'photo' | 'plan' | 'section' | 'elevation' | 'axonometric' | 'diagram' | 'drawing' | 'model' | 'video' | 'pdf'} MediaKind
- *
- * @typedef {'landscape' | 'portrait' | 'square' | 'panoramic'} MediaOrientation
- *
- * @typedef {Object} EditorialMediaAsset
- * @property {string} id
- * @property {string} src
- * @property {string} [thumbnail]
- * @property {string} [poster]
- * @property {MediaType} type
- * @property {MediaKind} mediaKind
- * @property {string} title
- * @property {string} [caption]
- * @property {number | null} width
- * @property {number | null} height
- * @property {number} aspectRatio
- * @property {MediaOrientation} orientation
- * @property {boolean} isTechnical
- * @property {boolean} isResearch
- * @property {boolean} isHero
- * @property {string} surface
- * @property {'contain' | 'cover'} fit
- * @property {string} focalPoint
- * @property {string | null} documentLang
- * @property {number | null} duration
- *
- * @typedef {Object} EditorialSectionOverride
- * @property {string} layout - One of EDITORIAL_LAYOUTS values
- * @property {string[]} [media] - Media IDs or src paths to place in this block
- * @property {LocalizedText} [eyebrow]
- * @property {LocalizedText} [title]
- * @property {LocalizedText} [text]
- * @property {LocalizedText} [caption]
- * @property {string} [variant]
- *
- * @typedef {Object} PortfolioEditorialConfig
- * @property {boolean} [enabled] - Exclude project from portfolio when false
- * @property {boolean} [featured] - Elevate prominence within its chapter
- * @property {number} [order] - Explicit manual sort position within its chapter
- * @property {'automatic' | 'curated'} [presentationMode]
- * @property {'standard' | 'photographic' | 'technical' | 'research' | 'minimal'} [layoutPreset]
- * @property {string} [heroImage] - Src or media ID to promote as editorial hero
- * @property {string[]} [imageOrder] - Ordered media IDs or srcs for body composition
- * @property {string[]} [excludedImages] - Media IDs or srcs to exclude from magazine
- * @property {LocalizedText} [introduction] - Optional editorial intro override
- * @property {EditorialSectionOverride[]} [sections] - Curated manual layout sequence
- *
- * @typedef {Object} EditorialBlock
- * @property {string} id
- * @property {string} layout - One of EDITORIAL_LAYOUTS values
- * @property {string} [variant]
- * @property {number} order
- * @property {string} [eyebrow]
- * @property {string} [title]
- * @property {string} [subtitle]
- * @property {string} [lead]
- * @property {string} [body]
- * @property {string[]} [paragraphs]
- * @property {Array<{ key: string, label: string, value: string }>} [specs]
- * @property {EditorialMediaAsset[]} [media]
- * @property {EditorialMediaAsset[]} [documents]
- * @property {Object} [meta]
- *
- * @typedef {Object} PortfolioProject
- * @property {string} id
- * @property {string} sourceProjectId
- * @property {number} numericId
- * @property {string} slug
- * @property {string} anchorId
- * @property {string} chapterId
- * @property {number | null} year
- * @property {string} yearLabel
- * @property {number} chapterProjectIndex
- * @property {number} globalProjectIndex
- * @property {string} archiveCode
- * @property {string} title
- * @property {string} baseTitle
- * @property {string} [subtitle]
- * @property {string} description
- * @property {string} content
- * @property {string} category
- * @property {string} projectType
- * @property {string} status
- * @property {string | null} location
- * @property {string | null} competition
- * @property {boolean} featured
- * @property {string} preset
- * @property {string} presentationMode
- * @property {EditorialMediaAsset | null} heroMedia
- * @property {EditorialMediaAsset[]} allMedia
- * @property {EditorialBlock[]} blocks
- * @property {string} sourceUrl
- *
- * @typedef {Object} PortfolioChapter
- * @property {string} id
- * @property {string} anchorId
- * @property {string} indexLabel
- * @property {number} index
- * @property {number | null} year
- * @property {boolean} isUndated
- * @property {string} label
- * @property {string} title
- * @property {number} projectCount
- * @property {EditorialBlock} dividerBlock
- * @property {PortfolioProject[]} projects
- *
- * @typedef {Object} PortfolioMetadata
- * @property {string} title
- * @property {string} author
- * @property {string} discipline
- * @property {LocaleCode} locale
- * @property {string} groupingMode
- * @property {number | null} earliestYear
- * @property {number | null} latestYear
- * @property {string} chronologicalRange
- * @property {string} editionLabel
- * @property {number} totalChapters
- * @property {number} datedChapters
- * @property {number} totalProjects
- * @property {number} totalPlates
- * @property {number} totalTechnicalDrawings
- *
- * @typedef {Object} PortfolioDocument
- * @property {PortfolioMetadata} metadata
- * @property {EditorialBlock[]} cover
- * @property {Array<{ id: string, anchorId: string, indexLabel: string, label: string, year: number | null, isUndated: boolean, projectCount: number, projects: Array<{ slug: string, anchorId: string, title: string, category: string, projectType: string, archiveCode: string, featured: boolean }> }>} tableOfContents
- * @property {PortfolioChapter[]} chapters
- * @property {EditorialBlock[]} colophon
- * @property {EditorialMediaAsset[]} lightboxIndex
- */

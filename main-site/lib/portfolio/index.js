@@ -55,5 +55,28 @@ export {
   QUALITY_PROFILES,
   serializeExportConfigToQuery,
 } from './publication/presets.js'
+export {
+  classifyAssetOptimizationKind,
+  collectAssetPlacementMap,
+  defaultBrowserAssetLoader,
+  estimatePublicationFileSize,
+  planAssetOptimization,
+} from './publication/asset-optimizer.js'
+export {
+  computeActualPlacedImageMm,
+  computePageGeometry,
+  resolvePageLayout,
+} from './publication/layout-engine.js'
+export {
+  embedPublicationFonts,
+  measureTextBlockMm,
+  measureTextWidthPt,
+  normalizeEditorialText,
+  paginateParagraphsByMetrics,
+  paginateSpecsByMetrics,
+  PUBLICATION_FONT_FILES,
+  PUBLICATION_TYPE_SCALE,
+  wrapEditorialLines,
+} from './publication/typography.js'
 export { buildPublicationDocument } from './publication/paginator.js'
 export { generatePortfolioPdfBytes, sanitizePdfText } from './publication/pdf-generator.js'

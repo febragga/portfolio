@@ -45,3 +45,15 @@ export {
 } from './engine/layout-selector.js'
 export { buildPortfolioDocument } from './engine/composition-engine.js'
 export { buildSpreadsFromDocument, findSpreadIndexByAnchor } from './engine/spread-builder.js'
+export {
+  applyExportPreset,
+  buildPublicationFilename,
+  createDefaultExportConfig,
+  EXPORT_PRESETS,
+  parseExportConfigFromQuery,
+  PUBLICATION_THEMES,
+  QUALITY_PROFILES,
+  serializeExportConfigToQuery,
+} from './publication/presets.js'
+export { buildPublicationDocument } from './publication/paginator.js'
+export { generatePortfolioPdfBytes, sanitizePdfText } from './publication/pdf-generator.js'

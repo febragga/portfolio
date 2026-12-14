@@ -22,17 +22,32 @@ import { PublicationPageView, usePublicationQr } from '@/components/portfolio/pu
 const STORAGE_KEY = 'fb-portfolio-export-prefs'
 
 function readSavedPrefs(fallbackLocale) {
-  if (typeof window === 'undefined') return createDefaultExportConfig(fallbackLocale)
+  const defaults = createDefaultExportConfig(fallbackLocale)
+  if (typeof window === 'undefined') return defaults
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return createDefaultExportConfig(fallbackLocale)
+    if (!raw) return defaults
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return defaults
     return {
-      ...createDefaultExportConfig(fallbackLocale),
-      ...JSON.parse(raw),
+      ...defaults,
+      ...parsed,
+      presetId: EXPORT_PRESETS[parsed.presetId] ? parsed.presetId : defaults.presetId,
+      format: PUBLICATION_FORMATS[parsed.format] ? parsed.format : defaults.format,
+      theme: PUBLICATION_THEMES[parsed.theme] ? parsed.theme : defaults.theme,
+      quality: QUALITY_PROFILES[parsed.quality] ? parsed.quality : defaults.quality,
+      presentationLength: ['compact', 'standard', 'extended'].includes(parsed.presentationLength)
+        ? parsed.presentationLength
+        : defaults.presentationLength,
+      contentMode: ['all', 'selected', 'chapters'].includes(parsed.contentMode)
+        ? parsed.contentMode
+        : defaults.contentMode,
+      selectedProjectSlugs: Array.isArray(parsed.selectedProjectSlugs) ? parsed.selectedProjectSlugs : [],
+      selectedYears: Array.isArray(parsed.selectedYears) ? parsed.selectedYears : [],
       locale: fallbackLocale,
     }
   } catch {
-    return createDefaultExportConfig(fallbackLocale)
+    return defaults
   }
 }
 
@@ -50,6 +65,8 @@ export default function ExportStudioDialog({ open, onOpenChange }) {
   const [localeOverride, setLocaleOverride] = useState(null)
   const [previewPageIdx, setPreviewPageIdx] = useState(0)
   const [exportProgress, setExportProgress] = useState(null)
+  const [lastActualSizeMb, setLastActualSizeMb] = useState(null)
+  const abortControllerRef = useRef(null)
 
   const effectiveConfig = useMemo(
     () => ({ ...config, locale: localeOverride || locale }),
@@ -71,6 +88,7 @@ export default function ExportStudioDialog({ open, onOpenChange }) {
       return next
     })
     setPreviewPageIdx(0)
+    setLastActualSizeMb(null)
   }
 
   const publication = useMemo(
@@ -112,16 +130,29 @@ export default function ExportStudioDialog({ open, onOpenChange }) {
   const handleOpenPrintRoute = () => {
     const query = serializeExportConfigToQuery(effectiveConfig)
     const printUrl = localizePath(effectiveConfig.locale, `/portfolio/print?${query}`)
-    window.open(printUrl, '_blank', 'noopener,noreferrer')
+    const popup = window.open(printUrl, '_blank', 'noopener,noreferrer')
+    if (!popup) {
+      toast.info(ex.popupBlocked)
+      window.location.assign(printUrl)
+    }
+  }
+
+  const handleCancelExport = () => {
+    abortControllerRef.current?.abort()
   }
 
   const handleDownloadPdf = async () => {
     if (exportProgress) return
+    const controller = new AbortController()
+    abortControllerRef.current = controller
     setExportProgress({ phase: 'initializing', current: 0, total: publication.pages.length })
     try {
       const result = await generatePortfolioPdfBytes(publication, {
         onProgress: (stage) => setExportProgress(stage),
+        signal: controller.signal,
       })
+      const actualMb = +(result.sizeBytes / (1024 * 1024)).toFixed(2)
+      setLastActualSizeMb(actualMb)
       const blob = new Blob([result.bytes], { type: 'application/pdf' })
       const url = URL.createObjectURL(blob)
       const anchor = window.document.createElement('a')
@@ -129,10 +160,15 @@ export default function ExportStudioDialog({ open, onOpenChange }) {
       anchor.download = result.filename
       anchor.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 4000)
-      toast.success(ex.downloadSuccess, { description: result.filename })
-    } catch {
-      toast.error(ex.downloadError)
+      toast.success(ex.downloadSuccess, { description: `${result.filename} · ${actualMb} MB` })
+    } catch (err) {
+      if (err?.name === 'AbortError') {
+        toast.info(ex.exportCancelled)
+      } else {
+        toast.error(ex.downloadError)
+      }
     } finally {
+      abortControllerRef.current = null
       setExportProgress(null)
     }
   }
@@ -409,8 +445,20 @@ export default function ExportStudioDialog({ open, onOpenChange }) {
                 </button>
               </div>
 
-              {/* Resolution warnings summary */}
+              {/* File Size Estimate + Resolution warnings summary */}
               <div className="pf-export__warnings">
+                <div className="pf-export__size-row technical-label">
+                  <span>
+                    {lastActualSizeMb !== null
+                      ? `${ex.actualSizeLabel}: ${lastActualSizeMb} MB`
+                      : `${ex.estimateLabel}: ~${publication.sizeEstimate?.estimatedMb ?? '—'} MB`}
+                  </span>
+                  {publication.sizeEstimate?.exceedsTarget && (
+                    <span className="pf-diagnostics__warn">
+                      {ex.targetExceededNote} ({publication.sizeEstimate.targetSizeMb} MB)
+                    </span>
+                  )}
+                </div>
                 <span className="technical-label">
                   {ex.warningsLabel} ({publication.printWarnings.length})
                 </span>
@@ -434,11 +482,20 @@ export default function ExportStudioDialog({ open, onOpenChange }) {
               {stageLabel() || `${publication.filename} · ${publication.metadata.totalPages} ${ex.pagesUnit}`}
             </div>
             <div className="pf-export__actions">
+              {exportProgress && (
+                <button
+                  type="button"
+                  className="pf-action-btn"
+                  onClick={handleCancelExport}
+                >
+                  {ex.cancelExport}
+                </button>
+              )}
               <button
                 type="button"
                 className="pf-action-btn"
                 onClick={handleOpenPrintRoute}
-                disabled={publication.pages.length === 0}
+                disabled={publication.pages.length === 0 || Boolean(exportProgress)}
               >
                 {ex.openPrintView} ↗
               </button>

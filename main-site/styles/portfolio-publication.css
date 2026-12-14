@@ -140,7 +140,18 @@
 }
 
 .pf-mag-folio__sheet .pf-plate__frame {
-  max-height: 55dvh;
+  max-height: min(50dvh, 460px);
+}
+
+.pf-mag-folio__sheet .pf-hero,
+.pf-mag-folio__sheet .pf-intro,
+.pf-mag-folio__sheet .pf-diptych,
+.pf-mag-folio__sheet .pf-technical,
+.pf-mag-folio__sheet .pf-fullbleed,
+.pf-mag-folio__sheet .pf-edgrid,
+.pf-mag-folio__sheet .pf-textimage,
+.pf-mag-folio__sheet .pf-research {
+  padding-block: 0;
 }
 
 /* Single Page Mode reflow inside narrower folio */
@@ -598,6 +609,16 @@
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   font-size: 0.8rem;
+}
+
+.pf-export__size-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .pf-export__warnings-ok {

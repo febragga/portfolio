@@ -37,8 +37,10 @@ export default function PortfolioMediaPlate({
   const { locale, dictionary } = useLocale()
   const p = dictionary.portfolio
   const common = dictionary.common
-  // loadStage: 'primary' -> 'direct-retry' -> 'unavailable'
-  const [loadStage, setLoadStage] = useState('primary')
+  // Keyed finite state: 'primary' -> 'direct-retry' -> 'unavailable' (strict max 1 retry per URL, zero loops)
+  const assetKey = asset?.rawSrc || asset?.originalSrc || asset?.src || ''
+  const [loadState, setLoadState] = useState({ key: assetKey, stage: 'primary' })
+  const loadStage = loadState.key === assetKey ? loadState.stage : 'primary'
 
   if (!asset) return null
 
@@ -105,13 +107,14 @@ export default function PortfolioMediaPlate({
 
   const handleImageError = () => {
     if (loadStage === 'primary' && !useUnoptimized) {
-      setLoadStage('direct-retry')
+      setLoadState({ key: assetKey, stage: 'direct-retry' })
       return
     }
+    if (loadStage === 'unavailable') return
     if (process.env.NODE_ENV !== 'production') {
       console.warn(`[Portfolio Asset Resolver] Asset failed to load: ${asset.rawSrc || asset.src}`)
     }
-    setLoadStage('unavailable')
+    setLoadState({ key: assetKey, stage: 'unavailable' })
     if (typeof onAssetUnavailable === 'function') {
       onAssetUnavailable(asset)
     }

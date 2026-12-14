@@ -42,9 +42,38 @@ export const PUBLICATION_THEMES = Object.freeze({
 })
 
 export const QUALITY_PROFILES = Object.freeze({
-  digital: { id: 'digital', targetPpi: 150, jpegQuality: 0.82, maxImageEdgePx: 1800 },
-  standard: { id: 'standard', targetPpi: 200, jpegQuality: 0.88, maxImageEdgePx: 2600 },
-  high: { id: 'high', targetPpi: 300, jpegQuality: 0.94, maxImageEdgePx: 4000 },
+  digital: {
+    id: 'digital',
+    targetPpi: 150,
+    technicalMinPpi: 200,
+    jpegQuality: 82,
+    maxImageEdgePx: 1800,
+    preserveOriginal: false,
+  },
+  standard: {
+    id: 'standard',
+    targetPpi: 200,
+    technicalMinPpi: 250,
+    jpegQuality: 88,
+    maxImageEdgePx: 2600,
+    preserveOriginal: false,
+  },
+  high: {
+    id: 'high',
+    targetPpi: 300,
+    technicalMinPpi: 300,
+    jpegQuality: 93,
+    maxImageEdgePx: 4200,
+    preserveOriginal: false,
+  },
+  archive: {
+    id: 'archive',
+    targetPpi: 300,
+    technicalMinPpi: 300,
+    jpegQuality: 100,
+    maxImageEdgePx: Infinity,
+    preserveOriginal: true,
+  },
 })
 
 /**
@@ -60,6 +89,7 @@ export const EXPORT_PRESETS = Object.freeze({
     theme: 'white-editorial',
     quality: 'standard',
     filterMode: 'all',
+    targetSizeMb: 30,
   },
   'selected-works': {
     id: 'selected-works',
@@ -69,6 +99,7 @@ export const EXPORT_PRESETS = Object.freeze({
     theme: 'white-editorial',
     quality: 'standard',
     filterMode: 'selected',
+    targetSizeMb: 20,
   },
   'internship-application': {
     id: 'internship-application',
@@ -78,6 +109,7 @@ export const EXPORT_PRESETS = Object.freeze({
     theme: 'white-editorial',
     quality: 'digital',
     filterMode: 'internship',
+    targetSizeMb: 10,
   },
   'academic-portfolio': {
     id: 'academic-portfolio',
@@ -87,6 +119,7 @@ export const EXPORT_PRESETS = Object.freeze({
     theme: 'white-editorial',
     quality: 'standard',
     filterMode: 'academic',
+    targetSizeMb: 30,
   },
   'technical-portfolio': {
     id: 'technical-portfolio',
@@ -96,6 +129,7 @@ export const EXPORT_PRESETS = Object.freeze({
     theme: 'white-editorial',
     quality: 'high',
     filterMode: 'technical',
+    targetSizeMb: null,
   },
   'print-edition': {
     id: 'print-edition',
@@ -105,6 +139,7 @@ export const EXPORT_PRESETS = Object.freeze({
     theme: 'white-editorial',
     quality: 'high',
     filterMode: 'all',
+    targetSizeMb: null,
   },
 })
 

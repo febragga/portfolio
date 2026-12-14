@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { findSpreadIndexByAnchor } from '@/lib/portfolio'
 
 const PREF_VIEW_KEY = 'fb-portfolio-view-mode'
@@ -30,6 +30,8 @@ export function usePortfolioNavigation({
     projectTitle: null,
   }))
 
+  const anchorLockUntilRef = useRef(0)
+
   const scrollToAnchor = useCallback((anchorId, behavior = 'smooth') => {
     if (typeof window === 'undefined') return
     const clean = String(anchorId || '').replace(/^#/, '')
@@ -41,12 +43,35 @@ export function usePortfolioNavigation({
       target = window.document.querySelector(`[data-pf-slug="${clean}"]`)
     }
     if (target) {
+      const resolvedAnchor = target.dataset.pfSection || clean
+      setActiveState((prev) => ({
+        anchorId: resolvedAnchor,
+        chapterLabel: target.dataset.pfChapter || prev.chapterLabel,
+        projectLabel: target.dataset.pfProjectLabel || null,
+        projectTitle: target.dataset.pfProjectTitle || null,
+      }))
+      // Guard against transient scroll-tracking overwrites while `content-visibility: auto` settles
+      anchorLockUntilRef.current = Date.now() + 700
+
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      target.scrollIntoView({ behavior: reduced ? 'auto' : behavior, block: 'start' })
+      const scrollBehavior = reduced ? 'auto' : behavior
+      target.scrollIntoView({ behavior: scrollBehavior, block: 'start' })
+
+      if (scrollBehavior === 'auto') {
+        window.requestAnimationFrame(() => {
+          window.setTimeout(() => {
+            if (!target.isConnected) return
+            const rect = target.getBoundingClientRect()
+            if (Math.abs(rect.top) > 140) {
+              target.scrollIntoView({ behavior: 'auto', block: 'start' })
+            }
+          }, 120)
+        })
+      }
     }
   }, [])
 
-  const updateUrlHash = useCallback((anchorId) => {
+  const updateUrlHash = useCallback((anchorId, { push = false } = {}) => {
     if (typeof window === 'undefined' || !anchorId) return
     const clean = String(anchorId).replace(/^#/, '')
     try {
@@ -58,8 +83,14 @@ export function usePortfolioNavigation({
     }
 
     const url = new URL(window.location.href)
-    url.hash = (!clean || clean === 'cover') ? '' : clean
-    window.history.replaceState(window.history.state, '', url)
+    const nextHash = (!clean || clean === 'cover') ? '' : `#${clean}`
+    if (url.hash === nextHash) return
+    url.hash = nextHash
+    if (push) {
+      window.history.pushState(window.history.state, '', url)
+    } else {
+      window.history.replaceState(window.history.state, '', url)
+    }
   }, [])
 
   // Detect responsive viewport tier & initialize preferred reading mode cleanly on mount
@@ -144,6 +175,10 @@ export function usePortfolioNavigation({
       const maxScroll = Math.max(1, window.document.documentElement.scrollHeight - window.innerHeight)
       setReadingProgress(Math.min(1, Math.max(0, scrollTop / maxScroll)))
 
+      if (Date.now() < anchorLockUntilRef.current) {
+        return
+      }
+
       const nodes = [...window.document.querySelectorAll('[data-pf-section]')]
       if (!nodes.length) return
 
@@ -212,7 +247,7 @@ export function usePortfolioNavigation({
     const clean = String(anchorId || '').replace(/^#/, '')
     if (!clean) return
 
-    updateUrlHash(clean)
+    updateUrlHash(clean, { push: true })
 
     if (viewMode !== 'reading') {
       const nextIndex = findSpreadIndexByAnchor(spreads, clean)
@@ -223,20 +258,25 @@ export function usePortfolioNavigation({
     scrollToAnchor(clean, 'smooth')
   }, [viewMode, spreads, setSpreadIndex, scrollToAnchor, updateUrlHash])
 
-  // Handle browser hashchange events
+  // Handle browser hashchange & Back/Forward popstate events seamlessly
   useEffect(() => {
     if (typeof window === 'undefined') return undefined
-    const onHashChange = () => {
-      const hash = window.location.hash.replace(/^#/, '').trim()
-      if (!hash) return
+    const syncFromLocation = () => {
+      const hash = window.location.hash.replace(/^#/, '').trim() || 'cover'
       if (viewMode !== 'reading') {
         setSpreadIndex(findSpreadIndexByAnchor(spreads, hash))
+      } else if (hash === 'cover') {
+        window.scrollTo({ top: 0, behavior: 'auto' })
       } else {
         window.requestAnimationFrame(() => scrollToAnchor(hash, 'auto'))
       }
     }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+    window.addEventListener('hashchange', syncFromLocation)
+    window.addEventListener('popstate', syncFromLocation)
+    return () => {
+      window.removeEventListener('hashchange', syncFromLocation)
+      window.removeEventListener('popstate', syncFromLocation)
+    }
   }, [viewMode, spreads, setSpreadIndex, scrollToAnchor])
 
   const persistViewMode = useCallback((mode) => {

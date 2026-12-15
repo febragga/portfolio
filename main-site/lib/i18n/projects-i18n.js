@@ -106,6 +106,11 @@ export const TAXONOMY_TRANSLATIONS = {
       en: 'São Paulo Architecture Biennale',
       fr: 'Biennale d’architecture de São Paulo',
     },
+    'belo horizonte - mg': {
+      pt: 'Belo Horizonte — MG',
+      en: 'Belo Horizonte, Brazil',
+      fr: 'Belo Horizonte, Brésil',
+    },
   },
 }
 
@@ -121,6 +126,7 @@ export const PROJECT_PDF_DOCUMENT_LANG = {
   'escola-lele': { 'pdf-01': 'pt' },
   'biblioteca-aml': { 'pdf-01': 'pt', 'pdf-02': 'pt' },
   matriz: { 'pdf-01': 'en' },
+  'iluminacao-experienciada': { 'pdf-01': 'pt' },
 }
 
 export const PROJECTS_TRANSLATIONS = {
@@ -485,6 +491,52 @@ export const PROJECTS_TRANSLATIONS = {
         'img-07': 'Axonométrie — Configuration compacte',
         'img-08': 'Axonométrie — Configuration déployée',
         'pdf-01': 'Planche complète — Concours Terra Viva (117286_1)',
+      },
+    },
+  },
+  'iluminacao-experienciada': {
+    en: {
+      title: 'Experienced Daylight — Church of Pampulha',
+      description: 'FAU-USP & PUC Minas university extension project dedicated to physical and digital modeling and qualitative/quantitative daylight analysis of Oscar Niemeyer’s Church of Pampulha.',
+      content: 'Developed in December 2026 as a joint University Extension Activity (AEX) between FAU-USP and PUC Minas (Poços de Caldas campus), this study investigated natural light incidence and spatial distribution in Oscar Niemeyer’s Church of Saint Francis of Assisi (Church of Pampulha). My work spanned nearly every stage of the SketchUp and Rhinoceros digital models, the assembly of the 1:100 dismountable physical model fabricated with 3D printing and laser cutting, the initial architectural reading sketch, and the complete environmental simulation suite in Ladybug and Honeybee—evaluating direct sun hours, incident solar radiation, Useful Daylight Illuminance (UDI), Daylight Autonomy (DA), mean radiant temperature, relative humidity, and adaptive comfort across interior zones. The archive also includes final model photography and D5 renders produced by the team to document the chapel’s luminous atmosphere and dialogue with the lagoon.',
+      searchKeywords: ['aex', 'extension', 'pampulha', 'oscar niemeyer', 'church of saint francis', 'daylight', 'ladybug', 'honeybee', 'physical model', '3d printing', 'rhino', 'sketchup', 'fau-usp'],
+      gallery: {
+        'img-01': 'Ladybug + Honeybee — Direct Sun Hours (Author: Fernando Braga)',
+        'img-02': 'Ladybug + Honeybee — Incident Solar Radiation (Author: Fernando Braga)',
+        'img-03': 'Ladybug + Honeybee — UDI & Daylight Autonomy (Author: Fernando Braga)',
+        'img-04': 'Ladybug + Honeybee — Adaptive Comfort Charts (Author: Fernando Braga)',
+        'img-05': 'Ladybug + Honeybee — Mean Radiant Temperature & Relative Humidity (Author: Fernando Braga)',
+        'img-06': 'Building Study — Freehand Sketch (Author: Fernando Braga)',
+        'img-07': 'Digital Modeling — SketchUp Axonometrics (FAU-USP Team)',
+        'img-08': 'Parametric Modeling — Parabolic Vaults in Rhinoceros + Grasshopper (FAU-USP Team)',
+        'img-09': 'Digital Fabrication — 3D-Printed Model Components (1:100 Scale)',
+        'img-10': '1:100 Physical Model — Front Facade & Brises (FAU-USP)',
+        'img-11': '1:100 Physical Model — Rear Facade & Portinari Tile Mural (FAU-USP)',
+        'img-12': '1:100 Physical Model — Dismountable Section & Interior Nave (FAU-USP)',
+        'img-13': 'D5 Daylight Simulation — Interior & Portinari Mural (Render: Felipe Annoni / AEX Team)',
+        'pdf-01': 'Full AEX Notebook — Experienced Daylight (FAU-USP & PUC Minas)',
+      },
+    },
+    fr: {
+      title: 'Lumière Expérimentée — Église de Pampulha',
+      description: 'Projet d’extension universitaire entre la FAU-USP et la PUC Minas consacré à la modélisation physique et numérique et à l’analyse de la lumière naturelle de l’église de Pampulha d’Oscar Niemeyer.',
+      content: 'Menée en décembre 2026 dans le cadre d’une activité d’extension universitaire (AEX) associant la FAU-USP et la PUC Minas (campus de Poços de Caldas), cette recherche étudie l’incidence et la répartition de la lumière naturelle dans l’église Saint-François-d’Assise (Pampulha) d’Oscar Niemeyer. Ma contribution a couvert presque toutes les étapes des modèles numériques sur SketchUp et Rhinoceros, le montage de la maquette physique démontable au 1:100 réalisée par impression 3D et découpe laser, le croquis initial de lecture du bâtiment ainsi que l’ensemble des simulations environnementales sous Ladybug et Honeybee — analysant les heures d’ensoleillement direct, le rayonnement solaire incident, l’éclairement utile (UDI), l’autonomie en lumière du jour (DA), la température radiante moyenne, l’humidité relative et le confort adaptatif des zones intérieures. Le dossier rassemble également les photographies de la maquette finale et des rendus D5 réalisés par l’équipe pour documenter l’atmosphère lumineuse intérieure et le rapport à la lagune.',
+      searchKeywords: ['aex', 'extension', 'pampulha', 'oscar niemeyer', 'lumière naturelle', 'ladybug', 'honeybee', 'maquette physique', 'impression 3d', 'rhino', 'sketchup', 'fau-usp'],
+      gallery: {
+        'img-01': 'Ladybug + Honeybee — Heures d’ensoleillement direct (Auteur : Fernando Braga)',
+        'img-02': 'Ladybug + Honeybee — Rayonnement solaire incident (Auteur : Fernando Braga)',
+        'img-03': 'Ladybug + Honeybee — UDI et autonomie en lumière du jour (Auteur : Fernando Braga)',
+        'img-04': 'Ladybug + Honeybee — Diagrammes de confort adaptatif (Auteur : Fernando Braga)',
+        'img-05': 'Ladybug + Honeybee — Température radiante moyenne et humidité relative (Auteur : Fernando Braga)',
+        'img-06': 'Étude de l’édifice — Croquis à main levée (Auteur : Fernando Braga)',
+        'img-07': 'Modélisation numérique — Axonométries SketchUp (Équipe FAU-USP)',
+        'img-08': 'Modélisation paramétrique — Voûtes paraboliques sur Rhinoceros + Grasshopper (Équipe FAU-USP)',
+        'img-09': 'Fabrication numérique — Pièces imprimées en 3D pour montage (Échelle 1:100)',
+        'img-10': 'Maquette physique 1:100 — Façade principale et brise-soleil (FAU-USP)',
+        'img-11': 'Maquette physique 1:100 — Façade arrière et fresque d’azulejos de Portinari (FAU-USP)',
+        'img-12': 'Maquette physique 1:100 — Coupe démontable et nef intérieure (FAU-USP)',
+        'img-13': 'Simulation D5 — Lumière naturelle intérieure et fresque de Portinari (Rendu : Felipe Annoni / Équipe AEX)',
+        'pdf-01': 'Cahier complet AEX — Lumière Expérimentée (FAU-USP & PUC Minas)',
       },
     },
   },

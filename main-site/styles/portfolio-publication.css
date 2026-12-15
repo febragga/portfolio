@@ -97,9 +97,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-.pf-mag-folio__stage {
+.pf-mag-folio__stage-wrap {
   position: relative;
   min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.pf-mag-folio__stage {
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -121,12 +132,102 @@
   z-index: 1;
 }
 
+/* Subtle architectural page-turn leaf (composited transform + opacity only) */
+.pf-mag-folio__turn-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pf-mag-folio__turn-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  opacity: 0;
+  backface-visibility: visible;
+  pointer-events: none;
+}
+
+.pf-mag-folio__turn-leaf--next {
+  left: 50%;
+  transform-origin: left center;
+  border-left: 1px solid var(--color-line-strong);
+  background: linear-gradient(
+    90deg,
+    light-dark(rgb(36 38 39 / 11%), rgb(0 0 0 / 32%)) 0%,
+    var(--color-surface) 18%,
+    var(--color-bg) 96%,
+    light-dark(rgb(36 38 39 / 8%), rgb(255 255 255 / 6%)) 100%
+  );
+}
+
+.pf-mag-folio__turn-leaf--prev {
+  left: 0;
+  transform-origin: right center;
+  border-right: 1px solid var(--color-line-strong);
+  background: linear-gradient(
+    270deg,
+    light-dark(rgb(36 38 39 / 11%), rgb(0 0 0 / 32%)) 0%,
+    var(--color-surface) 18%,
+    var(--color-bg) 96%,
+    light-dark(rgb(36 38 39 / 8%), rgb(255 255 255 / 6%)) 100%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf-mag-folio__turn-leaf--next {
+    animation: pf-page-turn-next 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .pf-mag-folio__turn-leaf--prev {
+    animation: pf-page-turn-prev 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes pf-page-turn-next {
+  0% {
+    opacity: 0;
+    transform: perspective(2200px) rotateY(0deg);
+  }
+  18% {
+    opacity: 0.72;
+  }
+  58% {
+    opacity: 0.56;
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(2200px) rotateY(-176deg);
+  }
+}
+
+@keyframes pf-page-turn-prev {
+  0% {
+    opacity: 0;
+    transform: perspective(2200px) rotateY(0deg);
+  }
+  18% {
+    opacity: 0.72;
+  }
+  58% {
+    opacity: 0.56;
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(2200px) rotateY(176deg);
+  }
+}
+
 .pf-mag-folio__sheet {
   position: relative;
   z-index: 2;
   min-height: 100%;
   display: grid;
   align-content: center;
+  transform-origin: center center;
 }
 
 .pf-mag-folio__sheet .pf-editorial-grid {

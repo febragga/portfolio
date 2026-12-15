@@ -71,9 +71,10 @@ describe('Portfolio Editorial Engine — Dynamic Evolution & Edge Cases', () => 
       locale: 'pt',
     })
 
+    const expected2026 = liveProjects.filter((p) => Number(p.year) === 2026).length + 1
     const chapter2026 = doc.chapters.find((c) => c.year === 2026)
     assert.ok(chapter2026)
-    assert.equal(chapter2026.projectCount, 6)
+    assert.equal(chapter2026.projectCount, expected2026)
     assert.ok(chapter2026.projects.some((p) => p.slug === 'novo-2026'))
   })
 

@@ -28,6 +28,48 @@ import PortfolioColophon from '@/components/portfolio/colophon/portfolio-colopho
  *   • Scrubbable interactive progress bar
  *   • Optional dev-only Editorial Diagnostics bar (`?debug=editorial`)
  */
+const SPREAD_SHEET_VARIANTS = {
+  enter: (dir) => ({
+    opacity: 0,
+    transform:
+      dir >= 0
+        ? 'perspective(2200px) rotateY(6.5deg) translate3d(16px, 0, -12px) scale(0.994)'
+        : 'perspective(2200px) rotateY(-6.5deg) translate3d(-16px, 0, -12px) scale(0.994)',
+  }),
+  center: {
+    opacity: 1,
+    transform: 'perspective(2200px) rotateY(0deg) translate3d(0, 0, 0) scale(1)',
+  },
+  exit: (dir) => ({
+    opacity: 0,
+    transform:
+      dir >= 0
+        ? 'perspective(2200px) rotateY(-6.5deg) translate3d(-16px, 0, -12px) scale(0.994)'
+        : 'perspective(2200px) rotateY(6.5deg) translate3d(16px, 0, -12px) scale(0.994)',
+  }),
+}
+
+const SINGLE_SHEET_VARIANTS = {
+  enter: (dir) => ({
+    opacity: 0,
+    transform:
+      dir >= 0
+        ? 'perspective(1800px) rotateY(4.5deg) translate3d(14px, 0, -8px) scale(0.996)'
+        : 'perspective(1800px) rotateY(-4.5deg) translate3d(-14px, 0, -8px) scale(0.996)',
+  }),
+  center: {
+    opacity: 1,
+    transform: 'perspective(1800px) rotateY(0deg) translate3d(0, 0, 0) scale(1)',
+  },
+  exit: (dir) => ({
+    opacity: 0,
+    transform:
+      dir >= 0
+        ? 'perspective(1800px) rotateY(-4.5deg) translate3d(-14px, 0, -8px) scale(0.996)'
+        : 'perspective(1800px) rotateY(4.5deg) translate3d(14px, 0, -8px) scale(0.996)',
+  }),
+}
+
 export default function MagazineMode({
   document,
   spreads,
@@ -49,23 +91,65 @@ export default function MagazineMode({
   const tb = p.toolbar
   const reducedMotion = useReducedMotion()
   const [direction, setDirection] = useState(1)
+  const [pageTurn, setPageTurn] = useState(null)
   const stageRef = useRef(null)
   const touchOriginRef = useRef(null)
+  const prevSpreadIndexRef = useRef(spreadIndex)
+  const suppressLeafRef = useRef(false)
+  const turnNonceRef = useRef(0)
 
   const currentSpread = spreads[spreadIndex] || spreads[0]
   const totalSpreads = spreads.length
   const hasPrev = spreadIndex > 0
   const hasNext = spreadIndex < totalSpreads - 1
 
-  const goToSpread = useCallback((nextIdx) => {
+  const triggerPageTurn = useCallback((dir) => {
+    if (reducedMotion || singlePage) return
+    turnNonceRef.current += 1
+    setPageTurn({ id: turnNonceRef.current, dir })
+  }, [reducedMotion, singlePage])
+
+  // Clear turning leaf safely even if reduced-motion or tab visibility interrupts animationend
+  useEffect(() => {
+    if (!pageTurn) return undefined
+    const timer = window.setTimeout(() => {
+      setPageTurn((current) => (current?.id === pageTurn.id ? null : current))
+    }, 420)
+    return () => window.clearTimeout(timer)
+  }, [pageTurn])
+
+  // Sync direction and leaf animation when spreadIndex changes externally (e.g. Index or Thumbnails)
+  useEffect(() => {
+    const prev = prevSpreadIndexRef.current
+    if (prev !== spreadIndex) {
+      const nextDir = spreadIndex > prev ? 1 : -1
+      setDirection(nextDir)
+      if (!suppressLeafRef.current) {
+        triggerPageTurn(nextDir)
+      }
+      suppressLeafRef.current = false
+      prevSpreadIndexRef.current = spreadIndex
+      if (stageRef.current) {
+        stageRef.current.scrollTop = 0
+      }
+    }
+  }, [spreadIndex, triggerPageTurn])
+
+  const goToSpread = useCallback((nextIdx, { suppressLeaf = false } = {}) => {
     const bounded = Math.min(Math.max(nextIdx, 0), totalSpreads - 1)
     if (bounded === spreadIndex) return
-    setDirection(bounded > spreadIndex ? 1 : -1)
+    const nextDir = bounded > spreadIndex ? 1 : -1
+    suppressLeafRef.current = suppressLeaf
+    setDirection(nextDir)
+    if (!suppressLeaf) {
+      triggerPageTurn(nextDir)
+    }
+    prevSpreadIndexRef.current = bounded
     onChangeSpreadIndex(bounded)
     if (stageRef.current) {
       stageRef.current.scrollTop = 0
     }
-  }, [spreadIndex, totalSpreads, onChangeSpreadIndex])
+  }, [spreadIndex, totalSpreads, onChangeSpreadIndex, triggerPageTurn])
 
   // Chapter & project navigation jumps directly from bottom magazine bar
   const jumpChapter = (delta) => {
@@ -160,7 +244,7 @@ export default function MagazineMode({
 
   if (!currentSpread) return null
 
-  const enterOffset = direction >= 0 ? 22 : -22
+  const activeVariants = singlePage ? SINGLE_SHEET_VARIANTS : SPREAD_SHEET_VARIANTS
   const folioDisplay = singlePage
     ? `${sp.pageLabel} ${String(spreadIndex + 1).padStart(3, '0')}`
     : `${currentSpread.folioLeft}–${currentSpread.folioRight}`
@@ -187,25 +271,45 @@ export default function MagazineMode({
           </span>
         </header>
 
-        <div
-          ref={stageRef}
-          className="pf-mag-folio__stage"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
+        <div className="pf-mag-folio__stage-wrap">
           {!singlePage && !currentSpread.crossesSpine && (
             <span className="pf-mag-folio__spine" aria-hidden="true" />
           )}
 
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={currentSpread.id}
-              className={`pf-mag-folio__sheet pf-mag-folio__sheet--${currentSpread.kind} pf-mag-folio__sheet--${currentSpread.spreadFamily}`}
-              initial={reducedMotion ? false : { opacity: 0, transform: `translate3d(${enterOffset}px, 0, 0)` }}
-              animate={{ opacity: 1, transform: 'translate3d(0, 0, 0)' }}
-              exit={reducedMotion ? undefined : { opacity: 0, transform: `translate3d(${-enterOffset}px, 0, 0)` }}
-              transition={{ duration: reducedMotion ? 0 : MOTION_DURATION.menu, ease: MOTION_EASE }}
-            >
+          {!reducedMotion && !singlePage && pageTurn && (
+            <div className="pf-mag-folio__turn-overlay" aria-hidden="true">
+              <span
+                key={pageTurn.id}
+                className={`pf-mag-folio__turn-leaf ${
+                  pageTurn.dir >= 0 ? 'pf-mag-folio__turn-leaf--next' : 'pf-mag-folio__turn-leaf--prev'
+                }`}
+                onAnimationEnd={() => {
+                  setPageTurn((current) => (current?.id === pageTurn.id ? null : current))
+                }}
+              />
+            </div>
+          )}
+
+          <div
+            ref={stageRef}
+            className="pf-mag-folio__stage"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
+            <AnimatePresence mode="wait" initial={false} custom={direction}>
+              <motion.div
+                key={currentSpread.id}
+                custom={direction}
+                variants={activeVariants}
+                className={`pf-mag-folio__sheet pf-mag-folio__sheet--${currentSpread.kind} pf-mag-folio__sheet--${currentSpread.spreadFamily}`}
+                initial={reducedMotion ? false : 'enter'}
+                animate="center"
+                exit={reducedMotion ? undefined : 'exit'}
+                transition={{
+                  duration: reducedMotion ? 0 : MOTION_DURATION.menu * 0.85,
+                  ease: MOTION_EASE,
+                }}
+              >
               {currentSpread.kind === 'cover' && (
                 <PortfolioCover
                   document={document}
@@ -260,8 +364,9 @@ export default function MagazineMode({
                   onPrint={onOpenExport}
                 />
               )}
-            </motion.div>
-          </AnimatePresence>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
 
         {/* Dev-only Editorial Diagnostics Bar (never shown to regular visitors) */}
@@ -379,7 +484,7 @@ export default function MagazineMode({
               min={0}
               max={Math.max(0, totalSpreads - 1)}
               value={spreadIndex}
-              onChange={(event) => goToSpread(Number(event.target.value))}
+              onChange={(event) => goToSpread(Number(event.target.value), { suppressLeaf: true })}
               aria-label={sp.scrubProgressAria}
               className="pf-mag-bar__range"
             />

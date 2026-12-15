@@ -96,7 +96,8 @@ export default function EditorialVideoPlayer({
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(Number.isFinite(durationHint) ? durationHint : 0)
   const [bufferedEnd, setBufferedEnd] = useState(0)
-  const [hasError, setHasError] = useState(false)
+  const [errorSrc, setErrorSrc] = useState(null)
+  const hasError = errorSrc === src
 
   const pauseOtherVideos = useCallback(() => {
     const activeVideo = videoRef.current
@@ -204,12 +205,20 @@ export default function EditorialVideoPlayer({
   }
 
   useEffect(() => {
+    const video = videoRef.current
     const onFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement))
     }
+    const onWebkitBeginFullscreen = () => setIsFullscreen(true)
+    const onWebkitEndFullscreen = () => setIsFullscreen(false)
+
     document.addEventListener('fullscreenchange', onFullscreenChange)
+    video?.addEventListener('webkitbeginfullscreen', onWebkitBeginFullscreen)
+    video?.addEventListener('webkitendfullscreen', onWebkitEndFullscreen)
     return () => {
       document.removeEventListener('fullscreenchange', onFullscreenChange)
+      video?.removeEventListener('webkitbeginfullscreen', onWebkitBeginFullscreen)
+      video?.removeEventListener('webkitendfullscreen', onWebkitEndFullscreen)
       window.clearTimeout(hideControlsTimerRef.current)
     }
   }, [])
@@ -252,6 +261,7 @@ export default function EditorialVideoPlayer({
         <video
           ref={videoRef}
           className="editorial-video__element"
+          src={src}
           playsInline
           preload="metadata"
           poster={poster}
@@ -285,11 +295,10 @@ export default function EditorialVideoPlayer({
           onWaiting={() => setIsBuffering(true)}
           onCanPlay={() => setIsBuffering(false)}
           onError={() => {
-            setHasError(true)
+            setErrorSrc(src)
             onError?.()
           }}
         >
-          <source src={src} type="video/mp4" />
           {v.unsupportedText}
         </video>
 

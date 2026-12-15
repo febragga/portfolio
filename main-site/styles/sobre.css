@@ -196,7 +196,7 @@
   display: grid;
   grid-template-columns: 1fr 4fr 7fr;
   gap: var(--grid-gap);
-  align-items: baseline;
+  align-items: center;
   padding-block: clamp(1.5rem, 3vw, 2.5rem);
   border-bottom: 1px solid var(--color-line);
 }
@@ -207,9 +207,66 @@
   letter-spacing: -0.04em;
 }
 
-.capability-row p {
+.capability-tools {
+  --tool-logo-color: light-dark(var(--steel-blue), #d8c096);
+  --tool-logo-color-hover: light-dark(var(--steel-blue-hover), #ebd6b0);
+  --tool-logo-bg: light-dark(rgb(36 102 139 / 7%), rgb(216 192 150 / 8%));
+  --tool-logo-border: light-dark(rgb(36 102 139 / 22%), rgb(216 192 150 / 24%));
+
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.75rem;
+}
+
+.capability-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.68rem 0.35rem 0.42rem;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  background: var(--color-bg);
   color: var(--color-ink-dim);
-  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-size: clamp(0.9rem, 1.05vw, 1.04rem);
+  line-height: 1.2;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.capability-tool__icon {
+  width: 1.55rem;
+  height: 1.55rem;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--tool-logo-bg);
+  border: 1px solid var(--tool-logo-border);
+  color: var(--tool-logo-color);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.capability-tool__name {
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .capability-tool:hover {
+    border-color: var(--tool-logo-border);
+    color: var(--color-ink);
+  }
+
+  .capability-tool:hover .capability-tool__icon {
+    color: var(--tool-logo-color-hover);
+    border-color: var(--tool-logo-color);
+  }
 }
 
 .certificate-list {
@@ -319,10 +376,11 @@
 
   .capability-row {
     grid-template-columns: auto 1fr;
-    row-gap: 0.5rem;
+    align-items: start;
+    row-gap: 0.75rem;
   }
 
-  .capability-row p {
+  .capability-tools {
     grid-column: 2;
   }
 
@@ -392,8 +450,8 @@
     font-size: clamp(2.7rem, 1.4vw, 3.4rem);
   }
 
-  .capability-row p {
-    font-size: clamp(1.3rem, 0.68vw, 1.6rem);
+  .capability-tool {
+    font-size: clamp(1.04rem, 0.56vw, 1.24rem);
   }
 
   .certificate-row {

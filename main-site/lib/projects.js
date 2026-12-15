@@ -439,8 +439,8 @@ export const projects = [
         id: 'postal-mail-video',
         type: 'video',
         mediaKind: 'video',
-        width: 1600,
-        height: 3200,
+        width: 960,
+        height: 1920,
         duration: 10.04,
         src: '/img/objetos/04_Post_Mail_Texture_Painting/05_DaVinci/final_07.mp4',
         title: 'Postal Mail — Cena de Movimento',
@@ -849,6 +849,163 @@ export const projects = [
         src: '/img/arquitetura/11_Matriz/prancha-matriz.pdf',
         title: 'Prancha Completa — Concurso Terra Viva (117286_1)',
         poster: '/img/arquitetura/11_Matriz/prancha-matriz.pdf'
+      }
+    ]
+  },
+  {
+    id: 18,
+    slug: 'iluminacao-experienciada',
+    title: 'Iluminação Experienciada — Igreja da Pampulha',
+    image: '/img/arquitetura/12_Iluminacao_Experienciada/render-d5-exterior.jpg',
+    thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/render-d5-exterior.jpg',
+    heroMedia: { width: 1573, height: 1132, fit: 'contain', kind: 'render', surface: 'auto' },
+    category: 'edifício público',
+    projectType: 'projeto de extensão',
+    location: 'belo horizonte - mg',
+    year: 2026,
+    publishedAt: '2026-12-15',
+    status: 'concluído',
+    collaboration: 'FAU-USP · PUC Minas Poços de Caldas',
+    searchKeywords: ['aex', 'extensão', 'pampulha', 'oscar niemeyer', 'igreja são francisco de assis', 'iluminação natural', 'ladybug', 'honeybee', 'maquete física', 'impressão 3d', 'rhino', 'sketchup', 'fau-usp'],
+    description: 'Atividade de Extensão (AEX) entre FAU-USP e PUC Minas dedicada à modelagem física e virtual e à análise qualitativa e quantitativa da iluminação natural na Igreja da Pampulha, de Oscar Niemeyer.',
+    content: 'Desenvolvida em dezembro de 2026 como Atividade de Extensão (AEX) em parceria entre a FAU-USP e a PUC Minas (campus Poços de Caldas), a pesquisa investigou a incidência e a distribuição da iluminação natural na Igreja de São Francisco de Assis (Igreja da Pampulha), de Oscar Niemeyer. Minha atuação atravessou quase todas as etapas do modelo digital em SketchUp e Rhinoceros, a montagem da maquete física desmontável em escala 1:100 produzida com impressão 3D e corte a laser, o croqui inicial de leitura do edifício e, em destaque, toda a bateria de simulações ambientais em Ladybug e Honeybee — avaliando horas de sol direto, radiação solar incidente, iluminância útil (UDI), autonomia de luz natural (DA), temperatura radiante média, umidade relativa e conforto adaptativo das zonas internas. O arquivo reúne ainda os registros da maquete final e renderizações em D5 desenvolvidas pela equipe para documentar a atmosfera luminosa do interior e da relação com a lagoa.',
+    gallery: [
+      {
+        id: 'img-01',
+        type: 'image',
+        mediaKind: 'diagram',
+        width: 3204,
+        height: 1235,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/ladybug-horas-sol-direto.jpg',
+        title: 'Ladybug + Honeybee — Horas de Sol Direto (Autoria: Fernando Braga)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/ladybug-horas-sol-direto.jpg'
+      },
+      {
+        id: 'img-02',
+        type: 'image',
+        mediaKind: 'diagram',
+        width: 3204,
+        height: 1235,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/ladybug-radiacao-incidente.jpg',
+        title: 'Ladybug + Honeybee — Radiação Solar Incidente (Autoria: Fernando Braga)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/ladybug-radiacao-incidente.jpg'
+      },
+      {
+        id: 'img-03',
+        type: 'image',
+        mediaKind: 'diagram',
+        width: 3276,
+        height: 1276,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/ladybug-udi-autonomia-luz.jpg',
+        title: 'Ladybug + Honeybee — UDI e Autonomia de Luz Natural (Autoria: Fernando Braga)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/ladybug-udi-autonomia-luz.jpg'
+      },
+      {
+        id: 'img-04',
+        type: 'image',
+        mediaKind: 'diagram',
+        width: 3276,
+        height: 1079,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/honeybee-conforto-adaptativo.jpg',
+        title: 'Ladybug + Honeybee — Cartas de Conforto Adaptativo (Autoria: Fernando Braga)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/honeybee-conforto-adaptativo.jpg'
+      },
+      {
+        id: 'img-05',
+        type: 'image',
+        mediaKind: 'diagram',
+        width: 3154,
+        height: 1377,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/honeybee-temperatura-umidade.jpg',
+        title: 'Ladybug + Honeybee — Temperatura Radiante Média e Umidade Relativa (Autoria: Fernando Braga)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/honeybee-temperatura-umidade.jpg'
+      },
+      {
+        id: 'img-06',
+        type: 'image',
+        mediaKind: 'drawing',
+        width: 2664,
+        height: 1438,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/croqui-fernando-braga.jpg',
+        title: 'Estudo do Edifício — Croqui à Mão Livre (Autoria: Fernando Braga)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/croqui-fernando-braga.jpg'
+      },
+      {
+        id: 'img-07',
+        type: 'image',
+        mediaKind: 'axonometric',
+        width: 3240,
+        height: 1094,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/modelo-sketchup-axonometria.jpg',
+        title: 'Modelagem Digital — Axonometrias em SketchUp (Equipe FAU-USP)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/modelo-sketchup-axonometria.jpg'
+      },
+      {
+        id: 'img-08',
+        type: 'image',
+        mediaKind: 'diagram',
+        width: 3211,
+        height: 1377,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/modelo-rhino-grasshopper.jpg',
+        title: 'Modelagem Paramétrica — Abóbadas Parabólicas em Rhinoceros + Grasshopper (Equipe FAU-USP)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/modelo-rhino-grasshopper.jpg'
+      },
+      {
+        id: 'img-09',
+        type: 'image',
+        mediaKind: 'model',
+        width: 1717,
+        height: 1142,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/fabricacao-impressao-3d.jpg',
+        title: 'Fabricação Digital — Componentes Impressos em 3D para Montagem (Escala 1:100)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/fabricacao-impressao-3d.jpg'
+      },
+      {
+        id: 'img-10',
+        type: 'image',
+        mediaKind: 'model',
+        width: 1555,
+        height: 1071,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/maquete-fisica-fachada.jpg',
+        title: 'Maquete Física 1:100 — Fachada Principal e Brises (FAU-USP)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/maquete-fisica-fachada.jpg'
+      },
+      {
+        id: 'img-11',
+        type: 'image',
+        mediaKind: 'model',
+        width: 1573,
+        height: 1071,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/maquete-fisica-portinari.jpg',
+        title: 'Maquete Física 1:100 — Fachada Posterior e Painel de Portinari (FAU-USP)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/maquete-fisica-portinari.jpg'
+      },
+      {
+        id: 'img-12',
+        type: 'image',
+        mediaKind: 'model',
+        width: 1505,
+        height: 1079,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/maquete-fisica-interior.jpg',
+        title: 'Maquete Física 1:100 — Seção Desmontável e Nave Interna (FAU-USP)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/maquete-fisica-interior.jpg'
+      },
+      {
+        id: 'img-13',
+        type: 'image',
+        mediaKind: 'render',
+        width: 1573,
+        height: 1132,
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/render-d5-interior.jpg',
+        title: 'Simulação D5 — Iluminação Natural Interior e Mural de Portinari (Render: Felipe Annoni / Equipe AEX)',
+        thumbnail: '/img/arquitetura/12_Iluminacao_Experienciada/render-d5-interior.jpg'
+      },
+      {
+        id: 'pdf-01',
+        type: 'pdf',
+        src: '/img/arquitetura/12_Iluminacao_Experienciada/caderno-aex-iluminacao-experienciada.pdf',
+        title: 'Caderno Completo AEX — Iluminação Experienciada (FAU-USP & PUC Minas)',
+        poster: '/img/arquitetura/12_Iluminacao_Experienciada/caderno-aex-iluminacao-experienciada.pdf'
       }
     ]
   },

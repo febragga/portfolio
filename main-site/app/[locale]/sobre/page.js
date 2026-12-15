@@ -1,4 +1,5 @@
 import '@/styles/sobre.css'
+import ToolLogo from '@/components/tool-logo'
 import { getDictionary, resolveLocale } from '@/lib/i18n'
 import { pageMetadata } from '@/lib/site'
 
@@ -89,13 +90,28 @@ export default async function Sobre({ params }) {
           </header>
 
           <div className="capabilities-list">
-            {a.capabilities.map((capability) => (
-              <div className="capability-row" key={capability.index}>
-                <span className="technical-label technical-label--blue">{capability.index}</span>
-                <h3>{capability.title}</h3>
-                <p>{capability.tools}</p>
-              </div>
-            ))}
+            {a.capabilities.map((capability) => {
+              const toolItems = capability.tools
+                .split('·')
+                .map((item) => item.trim())
+                .filter(Boolean)
+              return (
+                <div className="capability-row" key={capability.index}>
+                  <span className="technical-label technical-label--blue">{capability.index}</span>
+                  <h3>{capability.title}</h3>
+                  <ul className="capability-tools" aria-label={capability.title}>
+                    {toolItems.map((tool) => (
+                      <li className="capability-tool" key={tool}>
+                        <span className="capability-tool__icon" aria-hidden="true">
+                          <ToolLogo name={tool} />
+                        </span>
+                        <span className="capability-tool__name">{tool}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            })}
           </div>
         </div>
       </section>

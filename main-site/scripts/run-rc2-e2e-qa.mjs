@@ -23,9 +23,8 @@ import { runNetworkAssetValidation } from './verify-network-assets.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const mainSiteDir = path.resolve(__dirname, '..')
-const repoRoot = path.resolve(mainSiteDir, '..')
-const evidenceDir = path.join(repoRoot, 'docs/portfolio-rc3/evidence')
-const refPdfDir = path.join(repoRoot, 'docs/portfolio-rc3')
+const evidenceDir = path.resolve(mainSiteDir, process.env.PORTFOLIO_QA_DIR || '../docs/portfolio-rc3', 'evidence')
+const refPdfDir = path.resolve(mainSiteDir, process.env.PORTFOLIO_QA_DIR || '../docs/portfolio-rc3')
 
 fs.mkdirSync(evidenceDir, { recursive: true })
 
@@ -281,7 +280,7 @@ try {
   // Test FR route + Theme menu toggle (Light -> Dark)
   await page.goto(`${BASE_URL}/fr/portfolio#cover`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(300)
-  const frHeading = await page.locator('.pf-cover__display').textContent()
+  const frHeading = await page.locator('.mg-page h1, .pf-cover__display').textContent()
   const frExportLabel = await page.locator('.pf-toolbar__export-btn').textContent()
   const initialTheme = await page.evaluate(() => document.documentElement.getAttribute('data-theme') || 'system')
   let toggledTheme = initialTheme
@@ -408,7 +407,7 @@ try {
   }
 
   // 5. Regression Check across existing website routes
-  for (const route of ['/pt', '/pt/projetos', '/pt/projetos/ed-solaris', '/pt/sobre', '/pt/built-ins']) {
+  for (const route of ['/pt', '/pt/projetos', '/pt/projetos/ed-solaris', '/pt/sobre', '/pt/contato', '/pt/built-ins']) {
     const routeErrors = []
     const onErr = (msg) => { if (msg.type() === 'error') routeErrors.push(msg.text()) }
     page.on('console', onErr)

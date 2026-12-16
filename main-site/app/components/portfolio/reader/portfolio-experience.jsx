@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { buildSpreadsFromDocument, findSpreadIndexByAnchor } from '@/lib/portfolio'
+import { buildSpreadsFromDocument } from '@/lib/portfolio'
+import { findPageIndexByAnchor } from '@/lib/portfolio/engine/spread-builder'
 import { usePortfolioNavigation } from '@/components/portfolio/hooks/use-portfolio-navigation'
 import EditorialToolbar from '@/components/portfolio/navigation/editorial-toolbar'
 import PortfolioIndexDrawer from '@/components/portfolio/index/portfolio-index-drawer'
@@ -11,18 +12,10 @@ import ExportStudioDialog from '@/components/portfolio/export/export-studio-dial
 import ReadingMode from '@/components/portfolio/reader/reading-mode'
 import MagazineMode from '@/components/portfolio/magazine/magazine-mode'
 
-/**
- * Top-level interactive controller for `/portfolio` (Editorial Experience 2.0).
- *
- * Modes derived from the single canonical `PortfolioDocument`:
- *   • `magazine` — Default on desktop (>= 1024px): horizontal two-page spreads (420×297 mm ratio)
- *   • `single`   — Portrait tablet / compact window single-page monograph mode
- *   • `reading`  — Continuous vertical editorial narrative (default on smartphones < 640px)
- *   • Export Studio (`ExportStudioDialog`) -> Print Route (`/portfolio/print`) + real PDF Download
- */
+// One logical page survives changes between the spread and single-page cameras.
 export default function PortfolioExperience({ document }) {
   const [viewMode, setViewMode] = useState('magazine')
-  const [spreadIndex, setSpreadIndex] = useState(0)
+  const [pageIndex, setPageIndex] = useState(0)
   const [indexOpen, setIndexOpen] = useState(false)
   const [thumbsOpen, setThumbsOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
@@ -31,6 +24,8 @@ export default function PortfolioExperience({ document }) {
 
   const spreads = useMemo(() => buildSpreadsFromDocument(document), [document])
 
+  const pages = useMemo(() => spreads.flatMap(pair => pair.pages), [spreads])
+  const spreadIndex = pages[pageIndex]?.spreadIndex || 0
   const {
     viewportTier,
     canUseSpread,
@@ -46,8 +41,8 @@ export default function PortfolioExperience({ document }) {
     spreads,
     viewMode,
     setViewMode,
-    spreadIndex,
-    setSpreadIndex,
+    pageIndex,
+    setPageIndex,
   })
 
   // Apply/clean up Immersive Mode flag on document root
@@ -86,8 +81,11 @@ export default function PortfolioExperience({ document }) {
 
     // Reading -> Magazine / Single
     if (viewMode === 'reading' && nextMode !== 'reading') {
-      const targetSpread = findSpreadIndexByAnchor(spreads, activeState.anchorId)
-      setSpreadIndex(targetSpread)
+      const previous = spreads[spreadIndex]
+      const sameSection = (previous?.projectAnchorId || previous?.chapter?.anchorId || previous?.kind) === activeState.anchorId
+      const nextPage = sameSection ? pageIndex : findPageIndexByAnchor(spreads, activeState.anchorId)
+      setPageIndex(nextPage)
+      updateUrlHash(pages[nextPage]?.anchorId)
       setViewMode(nextMode)
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'auto' })
@@ -95,7 +93,7 @@ export default function PortfolioExperience({ document }) {
       return
     }
 
-    // Magazine <-> Single (exact same spreadIndex!)
+    // Magazine <-> Single (exact same pageIndex!)
     if (viewMode !== 'reading' && nextMode !== 'reading') {
       setViewMode(nextMode)
       return
@@ -103,32 +101,31 @@ export default function PortfolioExperience({ document }) {
 
     // Magazine / Single -> Reading
     const currentSpread = spreads[spreadIndex]
-    const targetAnchor = currentSpread?.projectAnchorId || currentSpread?.anchorId || 'cover'
+    const targetAnchor = currentSpread?.projectAnchorId || currentSpread?.chapter?.anchorId || currentSpread?.kind || 'cover'
+    updateUrlHash(targetAnchor)
     setViewMode('reading')
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         scrollToAnchor(targetAnchor, 'auto')
       })
     })
-  }, [viewMode, viewportTier, persistViewMode, spreads, activeState.anchorId, spreadIndex, scrollToAnchor])
+  }, [viewMode, viewportTier, persistViewMode, spreads, activeState.anchorId, spreadIndex, scrollToAnchor, updateUrlHash, pages, pageIndex])
 
-  const handleChangeSpreadIndex = useCallback((nextIdx) => {
-    setSpreadIndex(nextIdx)
-    const target = spreads[nextIdx]
-    if (target) {
-      updateUrlHash(target.projectAnchorId || target.anchorId)
-    }
-  }, [spreads, updateUrlHash])
+  const changePage = useCallback((index) => {
+    const page = pages[index]
+    if (!page) return
+    setPageIndex(index)
+    updateUrlHash(page.anchorId)
+  }, [pages, updateUrlHash])
 
-  const handleSelectThumbnailSpread = useCallback((nextIdx) => {
-    setSpreadIndex(nextIdx)
-    const target = spreads[nextIdx]
+  const selectThumbnail = (index) => {
     if (viewMode === 'reading') {
-      if (target) navigateToAnchor(target.projectAnchorId || target.anchorId)
-    } else if (target) {
-      updateUrlHash(target.projectAnchorId || target.anchorId)
+      const target = spreads[index]
+      navigateToAnchor(target.projectAnchorId || target.chapter?.anchorId || target.kind)
+    } else {
+      changePage(viewMode === 'single' ? index : spreads[index].pageLeft - 1)
     }
-  }, [spreads, viewMode, navigateToAnchor, updateUrlHash])
+  }
 
   const handleInspectMedia = useCallback((asset) => {
     if (!asset || asset.type !== 'image') return
@@ -144,26 +141,21 @@ export default function PortfolioExperience({ document }) {
   const firstChapterAnchor = document.chapters[0]?.anchorId || 'index'
   const anyDrawerOpen = indexOpen || thumbsOpen || exportOpen
 
+  const toolbar = {
+    activeState, readingProgress, viewMode, viewportTier, immersive,
+    onOpenIndex: () => setIndexOpen(true),
+    onOpenThumbnails: () => setThumbsOpen(true),
+    onChangeViewMode: handleViewModeChange,
+    onToggleImmersive: () => setImmersive(prev => !prev),
+    onOpenExport: () => setExportOpen(true),
+  }
+
   return (
     <main
       id="conteudo"
       className={`pf-publication pf-publication--${viewMode} ${immersive ? 'pf-publication--immersive' : ''}`}
     >
-      <EditorialToolbar
-        activeState={activeState}
-        readingProgress={readingProgress}
-        viewMode={viewMode}
-        viewportTier={viewportTier}
-        immersive={immersive}
-        spreadIndex={spreadIndex}
-        totalSpreads={spreads.length}
-        onOpenIndex={() => setIndexOpen(true)}
-        onOpenThumbnails={() => setThumbsOpen(true)}
-        onChangeViewMode={handleViewModeChange}
-        onToggleImmersive={() => setImmersive((prev) => !prev)}
-        onOpenExport={() => setExportOpen(true)}
-      />
-
+      {viewMode === 'reading' && <EditorialToolbar {...toolbar} />}
       {viewMode === 'reading' ? (
         <ReadingMode
           document={document}
@@ -179,17 +171,16 @@ export default function PortfolioExperience({ document }) {
         <MagazineMode
           document={document}
           spreads={spreads}
-          spreadIndex={spreadIndex}
+          pages={pages}
+          pageIndex={pageIndex}
+          toolbar={toolbar}
           singlePage={viewMode === 'single'}
           debugMode={debugMode}
           lightboxOpen={lightboxState.open}
           anyDrawerOpen={anyDrawerOpen}
-          onChangeSpreadIndex={handleChangeSpreadIndex}
-          onOpenIndex={() => setIndexOpen(true)}
-          onOpenThumbnails={() => setThumbsOpen(true)}
+          onChangePage={changePage}
           onNavigateAnchor={navigateToAnchor}
           onInspectMedia={handleInspectMedia}
-          onOpenExport={() => setExportOpen(true)}
         />
       )}
 
@@ -205,8 +196,9 @@ export default function PortfolioExperience({ document }) {
         open={thumbsOpen}
         onOpenChange={setThumbsOpen}
         spreads={spreads}
-        activeSpreadIndex={spreadIndex}
-        onSelectSpread={handleSelectThumbnailSpread}
+        singlePages={viewMode === 'single' ? pages : null}
+        activeSpreadIndex={viewMode === 'single' ? pageIndex : spreadIndex}
+        onSelectSpread={selectThumbnail}
       />
 
       <ExportStudioDialog

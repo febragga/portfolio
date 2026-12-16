@@ -1,24 +1,20 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { findSpreadIndexByAnchor } from '@/lib/portfolio'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { findPageIndexByAnchor } from '@/lib/portfolio/engine/spread-builder'
+import { readerTier } from '@/lib/portfolio/engine/magazine-layout'
 
 const PREF_VIEW_KEY = 'fb-portfolio-view-mode'
 const PREF_ANCHOR_KEY = 'fb-portfolio-last-anchor'
 
-/**
- * Manages responsive viewport tier (`desktop` >= 1024px -> Magazine Mode default,
- * `tablet` 640-1023px -> Single Page Mode default, `mobile` < 640px -> Reading Mode default),
- * Reading Mode scroll tracking, stable deep links (`/portfolio#2026`, `/portfolio#ed-solaris`,
- * `/portfolio?view=magazine`), and local preference persistence.
- */
+// Page indices refer to the flattened publication. Reading keeps its own scroll tracker.
 export function usePortfolioNavigation({
   document: portfolioDoc,
   spreads,
   viewMode,
   setViewMode,
-  spreadIndex,
-  setSpreadIndex,
+  pageIndex,
+  setPageIndex,
 }) {
   const [viewportTier, setViewportTier] = useState('desktop')
   const [readingProgress, setReadingProgress] = useState(0)
@@ -30,6 +26,7 @@ export function usePortfolioNavigation({
     projectTitle: null,
   }))
 
+  const [initialized, setInitialized] = useState(false)
   const anchorLockUntilRef = useRef(0)
 
   const scrollToAnchor = useCallback((anchorId, behavior = 'smooth') => {
@@ -75,7 +72,7 @@ export function usePortfolioNavigation({
     if (typeof window === 'undefined' || !anchorId) return
     const clean = String(anchorId).replace(/^#/, '')
     try {
-      if (clean && clean !== 'cover') {
+      if (clean) {
         window.localStorage.setItem(PREF_ANCHOR_KEY, clean)
       }
     } catch {
@@ -97,20 +94,16 @@ export function usePortfolioNavigation({
   useEffect(() => {
     if (typeof window === 'undefined') return undefined
 
-    const computeTier = () => {
-      if (window.matchMedia('(min-width: 1024px)').matches) return 'desktop'
-      if (window.matchMedia('(min-width: 640px)').matches) return 'tablet'
-      return 'mobile'
-    }
-
+    const computeTier = () => readerTier(window.innerWidth, window.innerHeight, window.matchMedia('(pointer: coarse)').matches)
     const initialTier = computeTier()
     const params = new URLSearchParams(window.location.search)
     const queryView = params.get('view')
     const isDebug = params.get('debug') === 'editorial'
-      && (process.env.NODE_ENV !== 'production' || params.get('allow') === '1')
+      && process.env.NODE_ENV !== 'production'
 
     const frame = window.requestAnimationFrame(() => {
       setViewportTier(initialTier)
+      setInitialized(true)
       setDebugMode(isDebug)
 
       let savedView = null
@@ -127,7 +120,7 @@ export function usePortfolioNavigation({
           : 'reading'
 
       if (queryView === 'magazine' || queryView === 'single' || queryView === 'reading') {
-        resolvedMode = initialTier === 'mobile' && queryView === 'magazine' ? 'reading' : queryView
+        resolvedMode = initialTier === 'mobile' ? 'reading' : initialTier === 'tablet' && queryView === 'magazine' ? 'single' : queryView
       } else if (savedView === 'magazine' || savedView === 'single' || savedView === 'reading') {
         if (!(initialTier === 'mobile' && savedView !== 'reading') && !(initialTier === 'tablet' && savedView === 'magazine')) {
           resolvedMode = savedView
@@ -137,23 +130,46 @@ export function usePortfolioNavigation({
       setViewMode(resolvedMode)
 
       // Resolve initial hash anchor (e.g. `#2025`, `#ed-solaris`, `#2026-matriz`)
-      const hash = window.location.hash.replace(/^#/, '').trim()
-      if (hash) {
-        if (resolvedMode === 'reading') {
-          window.requestAnimationFrame(() => scrollToAnchor(hash, 'auto'))
-        } else {
-          setSpreadIndex(findSpreadIndexByAnchor(spreads, hash))
+      const hash = window.location.hash.slice(1).trim()
+      if (resolvedMode === 'reading') {
+        if (hash) {
+          const entry = spreads[Math.floor(findPageIndexByAnchor(spreads, hash) / 2)]
+          const anchor = entry?.projectAnchorId || entry?.chapter?.anchorId || entry?.kind
+          window.requestAnimationFrame(() => scrollToAnchor(anchor, 'auto'))
         }
+      } else {
+        let anchor = hash
+        try {
+          const saved = JSON.parse(window.localStorage.getItem('fb-magazine-position'))
+          if (!anchor && saved?.id) {
+            const found = spreads.flatMap(pair => pair.pages).find(page => page.id === saved.id)
+            anchor = found?.anchorId || saved.project
+          }
+        } catch { /* Private browsing or corrupt preferences. */ }
+        setPageIndex(findPageIndexByAnchor(spreads, anchor))
       }
     })
 
+    let previousTier = initialTier
     const onResize = () => {
       const tier = computeTier()
+      if (tier === previousTier) return
+      previousTier = tier
       setViewportTier(tier)
-      if (tier === 'mobile') {
+      if (tier === 'mobile' && window.document.querySelector('.pf-mag-shell')) {
+        const visible = window.document.querySelector('[data-current] [data-page]')
+        const pair = spreads[Math.floor((Number(visible?.dataset.page) - 1) / 2)]
+        const anchor = pair?.projectAnchorId || pair?.chapter?.anchorId || pair?.kind
         setViewMode('reading')
+        window.requestAnimationFrame(() => scrollToAnchor(anchor, 'auto'))
       } else if (tier === 'tablet') {
         setViewMode((prev) => (prev === 'magazine' ? 'single' : prev))
+      } else if (tier === 'desktop' && queryView !== 'single') {
+        try {
+          if (window.localStorage.getItem(PREF_VIEW_KEY) !== 'single') {
+            setViewMode(prev => prev === 'single' ? 'magazine' : prev)
+          }
+        } catch { /* Keep the current mode. */ }
       }
     }
 
@@ -162,7 +178,7 @@ export function usePortfolioNavigation({
       window.cancelAnimationFrame(frame)
       window.removeEventListener('resize', onResize)
     }
-  }, [setViewMode, setSpreadIndex, spreads, scrollToAnchor])
+  }, [setViewMode, setPageIndex, spreads, scrollToAnchor])
 
   // Sync active reading position & scroll progress in Reading Mode
   useEffect(() => {
@@ -222,26 +238,14 @@ export function usePortfolioNavigation({
     }
   }, [viewMode, portfolioDoc.metadata.chronologicalRange])
 
-  // Keep active location & progress synchronized in Magazine / Single Page modes
-  useEffect(() => {
-    if (viewMode === 'reading' || !spreads.length) return undefined
-    const current = spreads[spreadIndex] || spreads[0]
-    if (!current) return undefined
-
-    const frame = window.requestAnimationFrame(() => {
-      setReadingProgress(spreads.length > 1 ? spreadIndex / (spreads.length - 1) : 1)
-      setActiveState({
-        anchorId: current.projectAnchorId || current.anchorId || 'cover',
-        chapterLabel: current.chapterLabel || portfolioDoc.metadata.chronologicalRange,
-        projectLabel: current.project
-          ? String(current.project.chapterProjectIndex).padStart(2, '0')
-          : null,
-        projectTitle: current.projectTitle || null,
-      })
-    })
-
-    return () => window.cancelAnimationFrame(frame)
-  }, [viewMode, spreadIndex, spreads, portfolioDoc.metadata.chronologicalRange])
+  const current = spreads[Math.floor(pageIndex / 2)] || spreads[0]
+  const page = current?.pages[pageIndex % 2]
+  useLayoutEffect(() => {
+    if (!initialized || viewMode === 'reading' || !page) return
+    try {
+      window.localStorage.setItem('fb-magazine-position', JSON.stringify({ id: page.id, project: page.projectId }))
+    } catch { /* Storage is optional. */ }
+  }, [initialized, page, viewMode])
 
   const navigateToAnchor = useCallback((anchorId) => {
     const clean = String(anchorId || '').replace(/^#/, '')
@@ -250,25 +254,27 @@ export function usePortfolioNavigation({
     updateUrlHash(clean, { push: true })
 
     if (viewMode !== 'reading') {
-      const nextIndex = findSpreadIndexByAnchor(spreads, clean)
-      setSpreadIndex(nextIndex)
+      const nextIndex = findPageIndexByAnchor(spreads, clean)
+      setPageIndex(nextIndex)
       return
     }
 
     scrollToAnchor(clean, 'smooth')
-  }, [viewMode, spreads, setSpreadIndex, scrollToAnchor, updateUrlHash])
+  }, [viewMode, spreads, setPageIndex, scrollToAnchor, updateUrlHash])
 
   // Handle browser hashchange & Back/Forward popstate events seamlessly
   useEffect(() => {
     if (typeof window === 'undefined') return undefined
     const syncFromLocation = () => {
-      const hash = window.location.hash.replace(/^#/, '').trim() || 'cover'
+      const hash = window.location.hash.slice(1).trim() || 'cover'
       if (viewMode !== 'reading') {
-        setSpreadIndex(findSpreadIndexByAnchor(spreads, hash))
+        setPageIndex(findPageIndexByAnchor(spreads, hash))
       } else if (hash === 'cover') {
         window.scrollTo({ top: 0, behavior: 'auto' })
       } else {
-        window.requestAnimationFrame(() => scrollToAnchor(hash, 'auto'))
+        const entry = spreads[Math.floor(findPageIndexByAnchor(spreads, hash) / 2)]
+        const anchor = entry?.projectAnchorId || entry?.chapter?.anchorId || entry?.kind
+        window.requestAnimationFrame(() => scrollToAnchor(anchor, 'auto'))
       }
     }
     window.addEventListener('hashchange', syncFromLocation)
@@ -277,7 +283,7 @@ export function usePortfolioNavigation({
       window.removeEventListener('hashchange', syncFromLocation)
       window.removeEventListener('popstate', syncFromLocation)
     }
-  }, [viewMode, spreads, setSpreadIndex, scrollToAnchor])
+  }, [viewMode, spreads, setPageIndex, scrollToAnchor])
 
   const persistViewMode = useCallback((mode) => {
     try {
@@ -292,7 +298,11 @@ export function usePortfolioNavigation({
     canUseSpread: viewportTier === 'desktop',
     debugMode,
     readingProgress,
-    activeState,
+    activeState: viewMode === 'reading' ? activeState : {
+      anchorId: current?.projectAnchorId || current?.chapter?.anchorId || current?.kind,
+      chapterLabel: current?.chapterLabel,
+      projectTitle: current?.projectTitle,
+    },
     navigateToAnchor,
     scrollToAnchor,
     updateUrlHash,

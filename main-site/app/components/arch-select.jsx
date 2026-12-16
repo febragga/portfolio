@@ -8,7 +8,13 @@ export default function ArchSelect({
   options,
   label,
   labelId,
+  title,
+  disabled = false,
+  align = 'start',
+  sideOffset = 6,
   className = '',
+  popupClassName = '',
+  triggerProps = {},
 }) {
   const activeOption = options.find((option) => option.value === value)
 
@@ -17,11 +23,14 @@ export default function ArchSelect({
       value={value}
       onValueChange={onValueChange}
       items={options}
+      disabled={disabled}
     >
       <Select.Trigger
+        {...triggerProps}
         className={`arch-select__trigger ${className}`.trim()}
         aria-labelledby={labelId}
         aria-label={labelId ? undefined : label}
+        title={title}
       >
         <Select.Value className="arch-select__value">
           {activeOption?.label ?? ''}
@@ -48,17 +57,18 @@ export default function ArchSelect({
         <Select.Positioner
           className="arch-select__positioner"
           side="bottom"
-          align="start"
-          sideOffset={6}
+          align={align}
+          sideOffset={sideOffset}
           collisionPadding={12}
           alignItemWithTrigger={false}
         >
-          <Select.Popup className="arch-select__popup">
+          <Select.Popup className={`arch-select__popup ${popupClassName}`.trim()}>
             <Select.List className="arch-select__list">
               {options.map((option) => (
                 <Select.Item
                   key={option.value}
                   value={option.value}
+                  data-value={option.value}
                   className="arch-select__item"
                 >
                   <Select.ItemText className="arch-select__item-text">

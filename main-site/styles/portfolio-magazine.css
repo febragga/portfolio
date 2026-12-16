@@ -15,16 +15,156 @@ body:has(.pf-mag-shell) .site-footer { display: none; }
 .pf-mag-shell .pf-toolbar__left, .pf-mag-shell .pf-toolbar__controls { flex: none; gap: 6px; }
 .pf-mag-shell :is(.pf-toolbar__btn,.pf-toolbar__mode-btn) { font-size: 11px; padding-inline: 10px; }
 .mg-tools, .mg-actions, .mg-location { display: flex; align-items: center; }
-.mg-tools, .mg-navigation { font: 12px/1.3 var(--font-technical); color: var(--color-ink-dim); }
-.mg-tools button, .mg-tools select, .mg-actions button, .mg-location input {
+.mg-tools { gap: 6px; color: var(--color-ink-dim); }
+.mg-navigation { font: 12px/1.3 var(--font-technical); color: var(--color-ink-dim); }
+.mg-actions button, .mg-location input {
   background: transparent;
   min-width: 34px;
   min-height: 36px;
   border: 0;
   padding-inline: 6px;
 }
-.mg-tools select { background-color: var(--color-bg); border-left: 1px solid var(--color-border); }
-.mg-tools button:not(:nth-child(2)), .mg-actions button { font-size: 19px; }
+.mg-actions button { font-size: 19px; }
+
+/* Architectural magazine toolbar controls — Swiss 1px hairline parity with .pf-toolbar */
+.mg-zoom {
+  display: inline-flex;
+  align-items: center;
+  isolation: isolate;
+}
+.mg-zoom__btn,
+.mg-icon-btn {
+  position: relative;
+  z-index: 0;
+  height: 36px;
+  min-height: 36px;
+  min-width: 34px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-dim);
+  font-family: var(--font-technical);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+.mg-zoom__btn + .mg-zoom__btn { margin-left: -1px; }
+.mg-zoom__btn--readout {
+  min-width: 52px;
+  padding-inline: 10px;
+  color: var(--color-ink);
+}
+.mg-icon-btn {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+}
+.mg-icon-btn[aria-pressed='true'] {
+  background: var(--color-accent-wash);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.mg-zoom__btn:focus-visible,
+.mg-icon-btn:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+  border-color: var(--color-accent);
+}
+
+/* Base UI Select — compact editorial toolbar variant */
+.mg-select.arch-select__trigger {
+  width: auto;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  color: var(--color-ink-dim);
+  font-family: var(--font-technical);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  text-transform: uppercase;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+.mg-select.arch-select__trigger:active { transform: none; }
+.mg-select.arch-select__trigger[data-popup-open] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-wash);
+  color: var(--color-ink);
+}
+.mg-select.arch-select__trigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+  border-color: var(--color-accent);
+}
+.mg-select.arch-select__trigger:disabled,
+.mg-select.arch-select__trigger[data-disabled] {
+  opacity: 0.38;
+  cursor: default;
+}
+.mg-select.arch-select__trigger .arch-select__icon {
+  color: var(--color-ink-faint);
+}
+.mg-select.arch-select__trigger:hover:not(:disabled) .arch-select__icon {
+  color: var(--color-ink-dim);
+}
+.mg-select.arch-select__trigger[data-popup-open] .arch-select__icon {
+  color: var(--color-accent);
+}
+
+.mg-select__popup.arch-select__popup {
+  min-width: max(var(--anchor-width), 156px);
+  max-width: min(240px, calc(100vw - 1.5rem));
+  padding: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  box-shadow: 0 14px 36px var(--overlay-shadow);
+}
+.mg-select__popup .arch-select__list { gap: 2px; }
+.mg-select__popup .arch-select__item {
+  min-height: 34px;
+  padding: 6px 10px;
+  gap: 12px;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  color: var(--color-ink-dim);
+  font-family: var(--font-technical);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mg-select__popup .arch-select__item[data-highlighted] {
+  background: var(--color-surface-elevated);
+  color: var(--color-ink);
+}
+.mg-select__popup .arch-select__item[data-selected] {
+  background: var(--color-accent-wash);
+  border-left-color: var(--color-accent);
+  color: var(--color-ink);
+}
+.mg-select__popup .arch-select__item[data-selected][data-highlighted] {
+  background: var(--color-accent-wash);
+}
 .pf-mag-shell button:disabled { opacity: 0.34; cursor: default; }
 .mg-navigation {
   display: grid;
@@ -198,17 +338,29 @@ body:has(.pf-mag-shell) .site-footer { display: none; }
 .pf-publication--immersive :is(.mg-title,.mg-step span,.mg-actions button:not(.mg-step),.mg-location form) { display: none; }
 .pf-publication--immersive .mg-navigation { padding-block: 2px; border: 0; }
 .pf-publication--immersive .pf-mag-bar__scrubber { height: 10px; }
-.pf-mag-shell[data-quiet] .pf-toolbar:not(:has(:focus-visible)),
+.pf-mag-shell[data-quiet] .pf-toolbar:not(:has(:focus-visible)):not(:has([data-popup-open])),
 .pf-mag-shell[data-quiet] .mg-step:not(:focus-visible) { opacity: 0; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) {
-  .pf-mag-shell :is(.mg-tools,.mg-navigation,.mg-page) button:not(:disabled):hover { color: var(--color-accent); background-color: var(--color-accent-wash); }
+  .pf-mag-shell :is(.mg-navigation,.mg-page) button:not(:disabled):hover { color: var(--color-accent); background-color: var(--color-accent-wash); }
   .pf-mag-shell .mg-page .pf-plate__inspect-trigger:not(:disabled):hover { background: transparent; }
+  .mg-zoom__btn:not(:disabled):hover,
+  .mg-icon-btn:not(:disabled):hover,
+  .mg-select.arch-select__trigger:not(:disabled):not([data-popup-open]):hover {
+    z-index: 1;
+    color: var(--color-ink);
+    border-color: var(--color-line-strong);
+    background-color: var(--color-surface);
+  }
 }
 @media (max-width: 1200px) {
   .pf-mag-shell .pf-toolbar__inner { padding-inline: 12px; gap: 3px; }
   .pf-mag-shell :is(.pf-toolbar__btn,.pf-toolbar__mode-btn) { font-size: 10px; padding-inline: 6px; }
-  .mg-tools { font-size: 11px; }
-  .mg-tools button, .mg-tools select { min-width: 30px; padding-inline: 4px; }
+  .mg-tools { gap: 4px; }
+  .mg-zoom__btn, .mg-select.arch-select__trigger { font-size: 10px; padding-inline: 7px; }
+  .mg-zoom__btn { min-width: 30px; }
+  .mg-zoom__btn--readout { min-width: 44px; padding-inline: 6px; }
+  .mg-select.arch-select__trigger { gap: 6px; }
+  .mg-icon-btn { width: 32px; min-width: 32px; }
   .mg-location { font-size: 11px; gap: 8px; }
   .mg-title { max-width: 16vw; }
 }

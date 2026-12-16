@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useLocale } from '@/components/locale-provider'
+import ArchSelect from '@/components/arch-select'
 import EditorialToolbar from '@/components/portfolio/navigation/editorial-toolbar'
 import MagazinePage from './magazine-page'
 import { useCamera, useGestures } from './use-camera'
@@ -10,6 +11,37 @@ import { PAGE } from '@/lib/portfolio/engine/magazine-layout'
 
 function Tool({ label, children, ...props }) {
   return <button type="button" aria-label={label} title={label} {...props}>{children}</button>
+}
+
+function ZoomIcon({ kind }) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M2.25 6H9.75" stroke="currentColor" strokeWidth="1.35" strokeLinecap="square" />
+      {kind === 'plus' && <path d="M6 2.25V9.75" stroke="currentColor" strokeWidth="1.35" strokeLinecap="square" />}
+    </svg>
+  )
+}
+
+function FullscreenIcon({ active }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      {active ? (
+        <path
+          d="M5 2V5H2M9 2V5H12M5 12V9H2M9 12V9H12"
+          stroke="currentColor"
+          strokeWidth="1.35"
+          strokeLinecap="square"
+        />
+      ) : (
+        <path
+          d="M2 5.25V2H5.25M8.75 2H12V5.25M12 8.75V12H8.75M5.25 12H2V8.75"
+          stroke="currentColor"
+          strokeWidth="1.35"
+          strokeLinecap="square"
+        />
+      )}
+    </svg>
+  )
 }
 
 function useAdjacentImages(spreads, index) {
@@ -120,7 +152,9 @@ export default function MagazineMode({
     const reveal = () => {
       clearTimeout(timer)
       delete node.dataset.quiet
-      timer = setTimeout(() => { node.dataset.quiet = 'true' }, 2100)
+      timer = setTimeout(() => {
+        if (!node.querySelector('[data-popup-open]')) node.dataset.quiet = 'true'
+      }, 2100)
     }
     reveal()
     const events = ['pointermove', 'pointerdown', 'keydown', 'focusin']
@@ -136,8 +170,8 @@ export default function MagazineMode({
     if (blocked) return
     function key(event) {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey
-        || event.target.closest('input,textarea,select,[contenteditable],video,[role="dialog"]')
-        || document.querySelector('[role="dialog"][data-open],[role="menu"][data-open]')) return
+        || event.target.closest('input,textarea,select,[contenteditable],video,[role="dialog"],[role="combobox"],[role="listbox"]')
+        || document.querySelector('[role="dialog"][data-open],[role="menu"][data-open],[role="listbox"][data-open],[data-popup-open]')) return
       const delta = { ArrowRight: 1, ArrowLeft: -1, PageDown: 1, PageUp: -1 }[event.key]
       if (event.key === 'Escape') turn.cancel()
       else if (event.key === '+' || event.key === '=') camera.zoom(1.25)
@@ -186,6 +220,17 @@ export default function MagazineMode({
       })}
     </div>
   }
+  const fitOptions = immersive
+    ? [{ value: 'fit', label: singlePage ? m.page : m.spread }]
+    : [
+        { value: 'fit', label: singlePage ? m.page : m.spread },
+        { value: 'width', label: m.width },
+      ]
+  const motionOptions = [
+    ...(!singlePage ? [{ value: 'physical', label: m.physical }] : []),
+    { value: 'slide', label: m.slide },
+    { value: 'instant', label: m.instant },
+  ]
   const label = current.projectTitle || tb[current.kind + 'Label'] || current.chapterLabel
   const position = singlePage ? sp.pageLabel + ' ' + String(index + 1).padStart(3, '0')
     : m.pair + ' ' + String(index + 1).padStart(2, '0')
@@ -193,26 +238,64 @@ export default function MagazineMode({
     ref={shell} aria-label={singlePage ? sp.singleViewerAria : sp.viewerAria}>
     <EditorialToolbar {...toolbar}>
       <div className="mg-tools">
-        <Tool label={m.minus} disabled={camera.ratio <= 0.5} onClick={() => camera.zoom(0.8)}>−</Tool>
-        <Tool label={m.reset} onClick={camera.reset}>{Math.round(camera.ratio * 100)}%</Tool>
-        <Tool label={m.plus} disabled={camera.ratio >= 4} onClick={() => camera.zoom(1.25)}>+</Tool>
-        <select aria-label={singlePage ? m.page : m.spread} value={fitWidth ? 'width' : 'fit'} onChange={e => {
-          save(motion, e.target.value === 'width')
-          camera.reset()
-        }}>
-          <option value="fit">{singlePage ? m.page : m.spread}</option>
-          {!immersive && <option value="width">{m.width}</option>}
-        </select>
-        <select aria-label={m.animation} title={m.animation} disabled={reduced} value={selectedMode}
-          onChange={e => save(e.target.value, widthFit)}>
-          {!singlePage && <option value="physical">{m.physical}</option>}
-          <option value="slide">{m.slide}</option>
-          <option value="instant">{m.instant}</option>
-        </select>
-        {fullscreen !== null && <Tool label={fullscreen ? m.exit : m.fullscreen} onClick={() => {
-          const action = fullscreen ? document.exitFullscreen() : document.documentElement.requestFullscreen()
-          action.catch(() => { if (!immersive) toolbar.onToggleImmersive() })
-        }}>⛶</Tool>}
+        <div className="mg-zoom" role="group" aria-label={p.lightbox.zoomControlsAria}>
+          <Tool className="mg-zoom__btn" label={m.minus} disabled={camera.ratio <= 0.5} onClick={() => camera.zoom(0.8)}>
+            <ZoomIcon kind="minus" />
+          </Tool>
+          <Tool className="mg-zoom__btn mg-zoom__btn--readout" label={m.reset} onClick={camera.reset}>
+            {Math.round(camera.ratio * 100)}%
+          </Tool>
+          <Tool className="mg-zoom__btn" label={m.plus} disabled={camera.ratio >= 4} onClick={() => camera.zoom(1.25)}>
+            <ZoomIcon kind="plus" />
+          </Tool>
+        </div>
+
+        <ArchSelect
+          value={fitWidth ? 'width' : 'fit'}
+          onValueChange={next => {
+            if (!next) return
+            save(motion, next === 'width')
+            camera.reset()
+          }}
+          options={fitOptions}
+          label={singlePage ? m.page : m.spread}
+          title={singlePage ? m.page : m.spread}
+          disabled={immersive}
+          className="mg-select"
+          popupClassName="mg-select__popup"
+          sideOffset={4}
+          triggerProps={{ 'data-control': 'fit' }}
+        />
+
+        <ArchSelect
+          value={selectedMode}
+          onValueChange={next => {
+            if (!next) return
+            save(next, widthFit)
+          }}
+          options={motionOptions}
+          label={m.animation}
+          title={m.animation}
+          disabled={reduced}
+          className="mg-select"
+          popupClassName="mg-select__popup"
+          sideOffset={4}
+          triggerProps={{ 'data-control': 'motion' }}
+        />
+
+        {fullscreen !== null && (
+          <Tool
+            className="mg-icon-btn"
+            label={fullscreen ? m.exit : m.fullscreen}
+            aria-pressed={Boolean(fullscreen)}
+            onClick={() => {
+              const action = fullscreen ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+              action.catch(() => { if (!immersive) toolbar.onToggleImmersive() })
+            }}
+          >
+            <FullscreenIcon active={Boolean(fullscreen)} />
+          </Tool>
+        )}
       </div>
     </EditorialToolbar>
     <div className="pf-mag-folio" ref={stage} {...gestures} data-pan={camera.panning || undefined}>

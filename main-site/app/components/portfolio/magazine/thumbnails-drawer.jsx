@@ -12,6 +12,7 @@ export default function ThumbnailsDrawer({
   open,
   onOpenChange,
   spreads = [],
+  singlePages,
   activeSpreadIndex = 0,
   onSelectSpread,
 }) {
@@ -19,6 +20,7 @@ export default function ThumbnailsDrawer({
   const sp = dictionary.portfolio.spread
   const closeButtonRef = useRef(null)
 
+  const entries = singlePages || spreads
   const pick = (index) => {
     onOpenChange(false)
     onSelectSpread(index)
@@ -36,7 +38,7 @@ export default function ThumbnailsDrawer({
           <header className="pf-drawer__header">
             <div>
               <span className="technical-label technical-label--blue">
-                {String(spreads.length).padStart(2, '0')} {sp.spreadCounterPrefix}s
+                {singlePages ? sp.pageLabel : sp.spreadCounterPrefix} · {entries.length}
               </span>
               <Dialog.Title className="pf-drawer__title">{sp.thumbnailsTitle}</Dialog.Title>
             </div>
@@ -50,22 +52,23 @@ export default function ThumbnailsDrawer({
             </button>
           </header>
 
-          <p className="pf-drawer__subtitle">{sp.thumbnailsSubtitle}</p>
+          <p className="pf-drawer__subtitle">{singlePages ? sp.scrubProgressAria : sp.thumbnailsSubtitle}</p>
 
           <div className="pf-thumbs-grid">
-            {spreads.map((spread) => {
-              const isCurrent = spread.spreadIndex === activeSpreadIndex
-              const thumb = spread.thumbnailAsset
+            {entries.map((entry, index) => {
+              const spread = spreads[entry.spreadIndex]
+              const isCurrent = index === activeSpreadIndex
+              const thumb = singlePages ? entry.assets.find(a => a.type === 'image') : spread.thumbnailAsset
               return (
                 <button
-                  key={spread.id}
+                  key={entry.id}
                   type="button"
                   className="pf-thumb-card"
                   aria-current={isCurrent ? 'true' : undefined}
-                  onClick={() => pick(spread.spreadIndex)}
+                  onClick={() => pick(index)}
                 >
                   <div className={`pf-thumb-card__sheet pf-thumb-card__sheet--${spread.kind}`}>
-                    <span className="pf-thumb-card__spine" aria-hidden="true" />
+                    {!singlePages && <span className="pf-thumb-card__spine" aria-hidden="true" />}
                     {thumb?.encodedSrc || thumb?.src ? (
                       <img
                         src={thumb.encodedSrc || thumb.src}
@@ -75,22 +78,14 @@ export default function ThumbnailsDrawer({
                       />
                     ) : (
                       <span className="pf-thumb-card__label technical-label">
-                        {spread.kind === 'chapter'
-                          ? spread.chapterLabel
-                          : spread.kind === 'cover'
-                            ? 'PORTFOLIO'
-                            : spread.kind === 'index'
-                              ? 'INDEX'
-                              : 'COLOPHON'}
+                        {dictionary.portfolio.toolbar[spread.kind + 'Label'] || spread.projectTitle || spread.chapterLabel}
                       </span>
                     )}
-                    <span className="pf-thumb-card__family technical-label">
-                      {spread.spreadFamily}
-                    </span>
+
                   </div>
                   <div className="pf-thumb-card__meta">
                     <span className="technical-label pf-thumb-card__folio">
-                      {spread.folioLeft}–{spread.folioRight}
+                      {singlePages ? String(entry.number).padStart(3, '0') : spread.folioLeft + '–' + spread.folioRight}
                     </span>
                     <span className="pf-thumb-card__title">
                       {spread.projectTitle || spread.chapterLabel}

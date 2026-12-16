@@ -1,0 +1,303 @@
+{
+  "baseUrl": "http://localhost:3102",
+  "browserExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "executedAt": "2026-12-16T19:30:54.886Z",
+  "networkAssets": {
+    "origin": "http://localhost:3102",
+    "checkedAt": "2026-12-16T19:30:58.590Z",
+    "uniqueUrlsChecked": 90,
+    "totalPassed": 90,
+    "totalFailed": 0,
+    "priorityProjects": {
+      "estudio-a": {
+        "checked": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "projeto-2": {
+        "checked": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "ed-solaris": {
+        "checked": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "casa-do-lago": {
+        "checked": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "objetos-3d": {
+        "checked": 12,
+        "passed": 12,
+        "failed": 0
+      },
+      "escola": {
+        "checked": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "escola-lele": {
+        "checked": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "projeto-da-paisagem": {
+        "checked": 5,
+        "passed": 5,
+        "failed": 0
+      }
+    },
+    "failures": []
+  },
+  "viewports": [
+    {
+      "name": "desktop-1920",
+      "width": 1920,
+      "height": 1080,
+      "expectedMode": "magazine",
+      "status": 200,
+      "scrollW": 1920,
+      "innerW": 1920,
+      "overflowPx": 0,
+      "activeMode": "magazine",
+      "toolbarOverlap": false,
+      "toolbarGapPx": 1250,
+      "visibleImages": 1,
+      "brokenImages": [],
+      "modeMatch": true,
+      "consoleErrors": [],
+      "pass": true
+    },
+    {
+      "name": "desktop-1440",
+      "width": 1440,
+      "height": 900,
+      "expectedMode": "magazine",
+      "status": 200,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowPx": 0,
+      "activeMode": "magazine",
+      "toolbarOverlap": false,
+      "toolbarGapPx": 790,
+      "visibleImages": 1,
+      "brokenImages": [],
+      "modeMatch": true,
+      "consoleErrors": [],
+      "pass": true
+    },
+    {
+      "name": "desktop-1366",
+      "width": 1366,
+      "height": 768,
+      "expectedMode": "magazine",
+      "status": 200,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowPx": 0,
+      "activeMode": "magazine",
+      "toolbarOverlap": false,
+      "toolbarGapPx": 719,
+      "visibleImages": 1,
+      "brokenImages": [],
+      "modeMatch": true,
+      "consoleErrors": [],
+      "pass": true
+    },
+    {
+      "name": "desktop-1024",
+      "width": 1024,
+      "height": 768,
+      "expectedMode": "magazine",
+      "status": 200,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowPx": 0,
+      "activeMode": "magazine",
+      "toolbarOverlap": false,
+      "toolbarGapPx": 503,
+      "visibleImages": 1,
+      "brokenImages": [],
+      "modeMatch": true,
+      "consoleErrors": [],
+      "pass": true
+    },
+    {
+      "name": "tablet-768",
+      "width": 768,
+      "height": 1024,
+      "expectedMode": "single",
+      "status": 200,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowPx": 0,
+      "activeMode": "single",
+      "toolbarOverlap": false,
+      "toolbarGapPx": 309,
+      "visibleImages": 0,
+      "brokenImages": [],
+      "modeMatch": true,
+      "consoleErrors": [],
+      "pass": true
+    },
+    {
+      "name": "mobile-390",
+      "width": 390,
+      "height": 844,
+      "expectedMode": "reading",
+      "status": 200,
+      "scrollW": 390,
+      "innerW": 390,
+      "overflowPx": 0,
+      "activeMode": "reading",
+      "toolbarOverlap": false,
+      "toolbarGapPx": 6,
+      "visibleImages": 73,
+      "brokenImages": [],
+      "modeMatch": true,
+      "consoleErrors": [],
+      "pass": true
+    }
+  ],
+  "interactiveFlows": {
+    "spreadAfterRight": "Página dupla 02 / 74 · Pág. 003–004",
+    "spreadAfterLeft": "Página dupla 01 / 74 · Pág. 001–002",
+    "solarisCheck": {
+      "title": "Edifício Solaris",
+      "visibleImgs": 1,
+      "broken": 0,
+      "folio": "Página dupla 43 / 74 · Pág. 085–086"
+    },
+    "lightboxVisible": true,
+    "thumbCount": 74,
+    "readingHash": "#2025-ed-solaris",
+    "resumedTitle": "Edifício Solaris",
+    "enExportActive": "true",
+    "frHeading": "PORTFOLIO",
+    "frExportLabel": "Exporter",
+    "themeToggle": {
+      "initialTheme": "system",
+      "toggledTheme": "light",
+      "changed": true
+    },
+    "consoleErrors": []
+  },
+  "corruptedLocalStorage": {
+    "recoveredCleanly": true,
+    "pageErrors": []
+  },
+  "runtimeFallbackSimulation": {
+    "interceptedRequests": 1,
+    "noRetryLoop": true,
+    "hasTypographicFallback": true,
+    "hasBrokenPlaceholderText": false,
+    "pass": true
+  },
+  "browserPdfDownload": {
+    "suggestedFilename": "Fernando_Braga_Internship_Portfolio_2026_EN.pdf",
+    "savedPath": "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\browser-download-Fernando_Braga_Internship_Portfolio_2026_EN.pdf",
+    "pages": 16,
+    "sizeBytes": 6090731,
+    "sizeMB": 5.81,
+    "widthMm": 297,
+    "heightMm": 210,
+    "hasOutlines": true,
+    "previewEstimateText": "Estimated size: ~5.2 MB"
+  },
+  "browserPrintPdf": {
+    "savedPath": "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\browser-print-selected-works-a4l-pt.pdf",
+    "pages": 15,
+    "sizeBytes": 24975070,
+    "sizeMB": 23.82,
+    "widthMm": 297,
+    "heightMm": 209.9,
+    "pageCount": 15,
+    "totalImgs": 27,
+    "brokenImgs": 0,
+    "failedAttr": 0,
+    "overlaps": []
+  },
+  "fidelityComparison": {
+    "edition": "Selected Works (PT, A4 Landscape, Standard, White Editorial)",
+    "htmlPrintPages": 15,
+    "browserPrintPdfPages": 15,
+    "binaryPdfPages": 15,
+    "pageCountParity": true,
+    "browserPrintSizeMB": 23.82,
+    "binaryPdfSizeMB": 5.26,
+    "browserPrintDimsMm": "297.0×209.9",
+    "binaryPdfDimsMm": "297.0×210.0"
+  },
+  "regressions": [
+    {
+      "route": "/pt",
+      "status": 200,
+      "visibleImgs": 7,
+      "brokenImgs": 0,
+      "consoleErrors": [],
+      "pass": true
+    },
+    {
+      "route": "/pt/projetos",
+      "status": 200,
+      "visibleImgs": 14,
+      "brokenImgs": 0,
+      "consoleErrors": [],
+      "pass": true
+    },
+    {
+      "route": "/pt/projetos/ed-solaris",
+      "status": 200,
+      "visibleImgs": 3,
+      "brokenImgs": 0,
+      "consoleErrors": [],
+      "pass": true
+    },
+    {
+      "route": "/pt/sobre",
+      "status": 200,
+      "visibleImgs": 4,
+      "brokenImgs": 0,
+      "consoleErrors": [],
+      "pass": true
+    },
+    {
+      "route": "/pt/contato",
+      "status": 200,
+      "visibleImgs": 0,
+      "brokenImgs": 0,
+      "consoleErrors": [],
+      "pass": true
+    },
+    {
+      "route": "/pt/built-ins",
+      "status": 200,
+      "visibleImgs": 21,
+      "brokenImgs": 0,
+      "consoleErrors": [],
+      "pass": true
+    }
+  ],
+  "contactSheets": [
+    {
+      "path": "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\contact-sheet-selected-works-pt.png",
+      "width": 1760,
+      "height": 1268,
+      "tiles": 15
+    }
+  ],
+  "screenshots": [
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\viewport-desktop-1440.png",
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\viewport-tablet-768.png",
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\viewport-mobile-390.png",
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\magazine-ed-solaris.png",
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\export-studio-en.png",
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\print-selected-works-page-01.png",
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\print-selected-works-page-02.png",
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\print-selected-works-page-03.png",
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\print-selected-works-page-15.png"
+  ]
+}

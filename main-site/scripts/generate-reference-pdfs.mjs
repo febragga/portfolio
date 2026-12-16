@@ -28,7 +28,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const mainSiteDir = path.resolve(__dirname, '..')
 const publicDir = path.join(mainSiteDir, 'public')
-const outDir = path.resolve(mainSiteDir, '../docs/portfolio-rc3')
+const outDir = path.resolve(mainSiteDir, process.env.PORTFOLIO_QA_DIR || '../docs/portfolio-rc3')
 
 fs.mkdirSync(outDir, { recursive: true })
 

@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# RC4 local browser print and CLI PDF proofs
+/.next-rc4-qa/

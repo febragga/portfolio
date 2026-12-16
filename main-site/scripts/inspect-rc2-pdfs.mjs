@@ -29,9 +29,8 @@ import sharp from 'sharp'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const mainSiteDir = path.resolve(__dirname, '..')
-const repoRoot = path.resolve(mainSiteDir, '..')
-const refPdfDir = path.join(repoRoot, 'docs/portfolio-rc3')
-const evidenceDir = path.join(repoRoot, 'docs/portfolio-rc3/evidence')
+const refPdfDir = path.resolve(mainSiteDir, process.env.PORTFOLIO_QA_DIR || '../docs/portfolio-rc3')
+const evidenceDir = path.resolve(mainSiteDir, process.env.PORTFOLIO_QA_DIR || '../docs/portfolio-rc3', 'evidence')
 const pdfjsBuildDir = path.join(mainSiteDir, 'node_modules/pdfjs-dist/build')
 
 fs.mkdirSync(evidenceDir, { recursive: true })

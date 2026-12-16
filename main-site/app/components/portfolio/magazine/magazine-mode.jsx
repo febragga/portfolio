@@ -1,504 +1,254 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import NumberFlow from '@number-flow/react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocale } from '@/components/locale-provider'
-import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion'
-import PortfolioCover from '@/components/portfolio/cover/portfolio-cover'
-import PortfolioToc from '@/components/portfolio/index/portfolio-toc'
-import ChapterDivider from '@/components/portfolio/chapters/chapter-divider'
-import EditorialBlockRenderer from '@/components/portfolio/editorial-layouts/editorial-block-renderer'
-import PortfolioColophon from '@/components/portfolio/colophon/portfolio-colophon'
+import EditorialToolbar from '@/components/portfolio/navigation/editorial-toolbar'
+import MagazinePage from './magazine-page'
+import { useCamera, useGestures } from './use-camera'
+import { usePageTurn } from './use-page-turn'
+import { PAGE } from '@/lib/portfolio/engine/magazine-layout'
 
-/**
- * Magazine Mode 2.0 & Single Page Mode — True paginated architectural publication.
- *
- * Proportions:
- *   • Magazine Mode (desktop >= 1024px): Two vertical portrait pages (210×297 mm each)
- *     forming a 420×297 mm horizontal architectural spread with central spine discipline
- *     and 6+6 = 12 column composition.
- *   • Single Page Mode (portrait tablets / narrow windows): One vertical architectural
- *     page at a time without crushing text or drawings into unreadable miniature scale.
- *
- * Navigation:
- *   • Previous / Next buttons, Keyboard arrows (`←`/`→`, `Home`/`End`)
- *   • Touch swipe gestures (`touch-action: pan-y`)
- *   • Chapter jump & Project jump buttons
- *   • Scrubbable interactive progress bar
- *   • Optional dev-only Editorial Diagnostics bar (`?debug=editorial`)
- */
-const SPREAD_SHEET_VARIANTS = {
-  enter: (dir) => ({
-    opacity: 0,
-    transform:
-      dir >= 0
-        ? 'perspective(2200px) rotateY(6.5deg) translate3d(16px, 0, -12px) scale(0.994)'
-        : 'perspective(2200px) rotateY(-6.5deg) translate3d(-16px, 0, -12px) scale(0.994)',
-  }),
-  center: {
-    opacity: 1,
-    transform: 'perspective(2200px) rotateY(0deg) translate3d(0, 0, 0) scale(1)',
-  },
-  exit: (dir) => ({
-    opacity: 0,
-    transform:
-      dir >= 0
-        ? 'perspective(2200px) rotateY(-6.5deg) translate3d(-16px, 0, -12px) scale(0.994)'
-        : 'perspective(2200px) rotateY(6.5deg) translate3d(16px, 0, -12px) scale(0.994)',
-  }),
+function Tool({ label, children, ...props }) {
+  return <button type="button" aria-label={label} title={label} {...props}>{children}</button>
 }
 
-const SINGLE_SHEET_VARIANTS = {
-  enter: (dir) => ({
-    opacity: 0,
-    transform:
-      dir >= 0
-        ? 'perspective(1800px) rotateY(4.5deg) translate3d(14px, 0, -8px) scale(0.996)'
-        : 'perspective(1800px) rotateY(-4.5deg) translate3d(-14px, 0, -8px) scale(0.996)',
-  }),
-  center: {
-    opacity: 1,
-    transform: 'perspective(1800px) rotateY(0deg) translate3d(0, 0, 0) scale(1)',
-  },
-  exit: (dir) => ({
-    opacity: 0,
-    transform:
-      dir >= 0
-        ? 'perspective(1800px) rotateY(-4.5deg) translate3d(-14px, 0, -8px) scale(0.996)'
-        : 'perspective(1800px) rotateY(4.5deg) translate3d(14px, 0, -8px) scale(0.996)',
-  }),
+function useAdjacentImages(spreads, index) {
+  useEffect(() => {
+    const images = new Map()
+    for (const neighbor of [spreads[index + 1], spreads[index - 1]]) {
+      for (const page of neighbor?.pages || []) {
+        for (const asset of page.assets) {
+          const src = asset.encodedSrc || asset.src
+          if (asset.type !== 'image' || images.has(src)) continue
+          const img = new Image()
+          img.fetchPriority = 'low'
+          img.src = src
+          img.decode().catch(() => {})
+          images.set(src, img)
+        }
+      }
+    }
+    return () => {
+      for (const image of images.values()) if (!image.complete) image.removeAttribute('src')
+      images.clear()
+    }
+  }, [spreads, index])
+}
+
+function useReaderPreferences() {
+  const [motion, setMotion] = useState('physical')
+  const [widthFit, setWidthFit] = useState(false)
+  const [reduced, setReduced] = useState(false)
+  const [fullscreen, setFullscreen] = useState(null)
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    const updateMotion = () => setReduced(media.matches)
+    const updateScreen = () => setFullscreen(document.fullscreenEnabled ? Boolean(document.fullscreenElement) : null)
+    updateMotion()
+    updateScreen()
+    media.addEventListener('change', updateMotion)
+    document.addEventListener('fullscreenchange', updateScreen)
+    const frame = requestAnimationFrame(() => {
+      try {
+        const prefs = JSON.parse(localStorage.getItem('fb-magazine-settings'))
+        if (['instant', 'slide', 'physical'].includes(prefs?.motion)) setMotion(prefs.motion)
+        setWidthFit(prefs?.widthFit === true)
+      } catch { /* Defaults also work with blocked storage. */ }
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      media.removeEventListener('change', updateMotion)
+      document.removeEventListener('fullscreenchange', updateScreen)
+    }
+  }, [])
+  function save(nextMotion, nextFit) {
+    setMotion(nextMotion)
+    setWidthFit(nextFit)
+    try {
+      localStorage.setItem('fb-magazine-settings', JSON.stringify({ motion: nextMotion, widthFit: nextFit }))
+    } catch { /* Session only. */ }
+  }
+  return { motion, widthFit, reduced, fullscreen, save }
+}
+
+function Location({ pageIndex, count, jump, children, immersive }) {
+  const [editing, setEditing] = useState(false)
+  const { magazine, spread } = useLocale().dictionary.portfolio
+  if (immersive) return <span>{children}</span>
+  if (!editing) return <button title={magazine.goto} onClick={() => setEditing(true)}>{children}</button>
+  return <form onSubmit={event => {
+    event.preventDefault()
+    jump(Number(event.currentTarget.elements.folio.value) - 1)
+    setEditing(false)
+  }}>
+    <label>{spread.pageLabel} <input key={pageIndex} name="folio" type="number" min={1} max={count}
+      autoFocus onFocus={event => event.target.select()} required aria-label={magazine.goto} title={magazine.goto} defaultValue={pageIndex + 1}
+      onBlur={() => setEditing(false)} onKeyDown={event => { if (event.key === 'Escape') setEditing(false) }} /></label>
+  </form>
 }
 
 export default function MagazineMode({
-  document,
-  spreads,
-  spreadIndex,
-  singlePage = false,
-  debugMode = false,
-  onChangeSpreadIndex,
-  onOpenIndex,
-  onOpenThumbnails,
-  onNavigateAnchor,
-  onInspectMedia,
-  onOpenExport,
-  lightboxOpen,
-  anyDrawerOpen,
+  document: publication, pages, spreads, pageIndex, toolbar, singlePage, debugMode,
+  lightboxOpen, anyDrawerOpen, onChangePage, onNavigateAnchor, onInspectMedia,
 }) {
-  const { dictionary } = useLocale()
-  const p = dictionary.portfolio
-  const sp = p.spread
-  const tb = p.toolbar
-  const reducedMotion = useReducedMotion()
-  const [direction, setDirection] = useState(1)
-  const [pageTurn, setPageTurn] = useState(null)
-  const stageRef = useRef(null)
-  const touchOriginRef = useRef(null)
-  const prevSpreadIndexRef = useRef(spreadIndex)
-  const suppressLeafRef = useRef(false)
-  const turnNonceRef = useRef(0)
+  const p = useLocale().dictionary.portfolio
+  const { magazine: m, toolbar: tb, spread: sp } = p
+  const { immersive } = toolbar
+  const book = useRef(null)
+  const stage = useRef(null)
+  const shell = useRef(null)
+  const spreadIndex = pages[pageIndex].spreadIndex
+  const current = spreads[spreadIndex]
+  const index = singlePage ? pageIndex : spreadIndex
+  const total = singlePage ? pages.length : spreads.length
+  const blocked = lightboxOpen || anyDrawerOpen
+  const { motion, widthFit, reduced, fullscreen, save } = useReaderPreferences()
+  const fitWidth = widthFit && !immersive
+  const camera = useCamera(stage, singlePage, immersive, fitWidth, index)
+  const selectedMode = reduced ? 'instant' : singlePage && motion === 'physical' ? 'slide' : motion
+  const mode = camera.panning ? 'instant' : selectedMode
+  const commit = i => onChangePage(singlePage ? i : spreads[i].pageLeft - 1)
+  const turn = usePageTurn({ book, index, total, mode, onCommit: commit, blocked, viewport: camera.viewport })
+  const gestures = useGestures(book, camera, turn, mode === 'instant')
+  const { target } = turn
+  useAdjacentImages(spreads, spreadIndex)
 
-  const currentSpread = spreads[spreadIndex] || spreads[0]
-  const totalSpreads = spreads.length
-  const hasPrev = spreadIndex > 0
-  const hasNext = spreadIndex < totalSpreads - 1
-
-  const triggerPageTurn = useCallback((dir) => {
-    if (reducedMotion || singlePage) return
-    turnNonceRef.current += 1
-    setPageTurn({ id: turnNonceRef.current, dir })
-  }, [reducedMotion, singlePage])
-
-  // Clear turning leaf safely even if reduced-motion or tab visibility interrupts animationend
   useEffect(() => {
-    if (!pageTurn) return undefined
-    const timer = window.setTimeout(() => {
-      setPageTurn((current) => (current?.id === pageTurn.id ? null : current))
-    }, 420)
-    return () => window.clearTimeout(timer)
-  }, [pageTurn])
+    if (!immersive) return
+    const node = shell.current
+    let timer
+    const reveal = () => {
+      clearTimeout(timer)
+      delete node.dataset.quiet
+      timer = setTimeout(() => { node.dataset.quiet = 'true' }, 2100)
+    }
+    reveal()
+    const events = ['pointermove', 'pointerdown', 'keydown', 'focusin']
+    events.forEach(name => window.addEventListener(name, reveal))
+    return () => {
+      clearTimeout(timer)
+      delete node.dataset.quiet
+      events.forEach(name => window.removeEventListener(name, reveal))
+    }
+  }, [immersive])
 
-  // Sync direction and leaf animation when spreadIndex changes externally (e.g. Index or Thumbnails)
   useEffect(() => {
-    const prev = prevSpreadIndexRef.current
-    if (prev !== spreadIndex) {
-      const nextDir = spreadIndex > prev ? 1 : -1
-      setDirection(nextDir)
-      if (!suppressLeafRef.current) {
-        triggerPageTurn(nextDir)
-      }
-      suppressLeafRef.current = false
-      prevSpreadIndexRef.current = spreadIndex
-      if (stageRef.current) {
-        stageRef.current.scrollTop = 0
-      }
+    if (blocked) return
+    function key(event) {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey
+        || event.target.closest('input,textarea,select,[contenteditable],video,[role="dialog"]')
+        || document.querySelector('[role="dialog"][data-open],[role="menu"][data-open]')) return
+      const delta = { ArrowRight: 1, ArrowLeft: -1, PageDown: 1, PageUp: -1 }[event.key]
+      if (event.key === 'Escape') turn.cancel()
+      else if (event.key === '+' || event.key === '=') camera.zoom(1.25)
+      else if (event.key === '-') camera.zoom(0.8)
+      else if (event.key === '0') camera.reset()
+      else if (delta || event.key === 'Home' || event.key === 'End') {
+        turn.cancel()
+        const to = delta ? index + delta : event.key === 'Home' ? 0 : total - 1
+        if (to >= 0 && to < total) commit(to)
+      } else return
+      event.preventDefault()
     }
-  }, [spreadIndex, triggerPageTurn])
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
 
-  const goToSpread = useCallback((nextIdx, { suppressLeaf = false } = {}) => {
-    const bounded = Math.min(Math.max(nextIdx, 0), totalSpreads - 1)
-    if (bounded === spreadIndex) return
-    const nextDir = bounded > spreadIndex ? 1 : -1
-    suppressLeafRef.current = suppressLeaf
-    setDirection(nextDir)
-    if (!suppressLeaf) {
-      triggerPageTurn(nextDir)
-    }
-    prevSpreadIndexRef.current = bounded
-    onChangeSpreadIndex(bounded)
-    if (stageRef.current) {
-      stageRef.current.scrollTop = 0
-    }
-  }, [spreadIndex, totalSpreads, onChangeSpreadIndex, triggerPageTurn])
-
-  // Chapter & project navigation jumps directly from bottom magazine bar
-  const jumpChapter = (delta) => {
-    const chapterIndices = spreads
-      .map((item, idx) => (item.kind === 'chapter' ? idx : -1))
-      .filter((idx) => idx >= 0)
-    if (!chapterIndices.length) return
-    if (delta > 0) {
-      const next = chapterIndices.find((idx) => idx > spreadIndex)
-      if (next !== undefined) goToSpread(next)
-    } else {
-      const prev = [...chapterIndices].reverse().find((idx) => idx < spreadIndex)
-      if (prev !== undefined) goToSpread(prev)
-    }
+  const chapters = spreads.filter(pair => pair.kind === 'chapter' && pair.chapter.anchorId === pair.anchorId)
+  const projects = spreads.filter(pair => pair.projectAnchorId && pair.projectAnchorId === pair.anchorId)
+  function jumpButton(items, dir, label, glyph) {
+    const destination = dir > 0 ? items.find(item => item.spreadIndex > spreadIndex)
+      : items.findLast(item => item.spreadIndex < spreadIndex)
+    return <Tool label={label} disabled={!destination}
+      onClick={() => onChangePage(destination.pageLeft - 1)}>{glyph}</Tool>
+  }
+  function stepButton(dir) {
+    const label = dir > 0 ? sp.nextSpread : sp.prevSpread
+    return <Tool className="mg-step" label={label} disabled={index + dir < 0 || index + dir >= total}
+      onClick={() => turn.start(dir)}>{dir < 0 && '←'}<span>{label}</span>{dir > 0 && '→'}</Tool>
   }
 
-  const jumpProject = (delta) => {
-    const seen = new Set()
-    const projectStarts = []
-    spreads.forEach((item, idx) => {
-      if (item.projectAnchorId && !seen.has(item.projectAnchorId)) {
-        seen.add(item.projectAnchorId)
-        projectStarts.push(idx)
-      }
-    })
-    if (!projectStarts.length) return
-    if (delta > 0) {
-      const next = projectStarts.find((idx) => idx > spreadIndex)
-      if (next !== undefined) goToSpread(next)
-    } else {
-      const prev = [...projectStarts].reverse().find((idx) => idx < spreadIndex)
-      if (prev !== undefined) goToSpread(prev)
-    }
-  }
-
-  // Keyboard navigation (`←` / `→` / `PageUp` / `PageDown` / `Home` / `End`)
-  useEffect(() => {
-    if (lightboxOpen || anyDrawerOpen) return undefined
-
-    const onKeyDown = (event) => {
-      const tag = event.target?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return
-
-      if (event.key === 'ArrowRight' || event.key === 'PageDown') {
-        event.preventDefault()
-        goToSpread(spreadIndex + 1)
-      } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
-        event.preventDefault()
-        goToSpread(spreadIndex - 1)
-      } else if (event.key === 'Home') {
-        event.preventDefault()
-        goToSpread(0)
-      } else if (event.key === 'End') {
-        event.preventDefault()
-        goToSpread(totalSpreads - 1)
-      }
-    }
-
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [lightboxOpen, anyDrawerOpen, spreadIndex, totalSpreads, goToSpread])
-
-  // Selective next-spread image preloading (only next 1 spread to stay lean)
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const nextSpread = spreads[spreadIndex + 1]
-    const nextAsset = nextSpread?.block?.media?.find((item) => item.type === 'image')
-    if (!nextAsset) return
-    const img = new window.Image()
-    img.src = nextAsset.encodedSrc || nextAsset.src
-  }, [spreads, spreadIndex])
-
-  // Touch swipe gesture support (horizontal swipe turns spreads while preserving vertical scroll)
-  const handleTouchStart = (event) => {
-    const touch = event.changedTouches?.[0]
-    if (!touch) return
-    touchOriginRef.current = { x: touch.clientX, y: touch.clientY }
-  }
-
-  const handleTouchEnd = (event) => {
-    const origin = touchOriginRef.current
-    touchOriginRef.current = null
-    const touch = event.changedTouches?.[0]
-    if (!origin || !touch) return
-    const dx = touch.clientX - origin.x
-    const dy = touch.clientY - origin.y
-    if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      if (dx < 0) goToSpread(spreadIndex + 1)
-      else goToSpread(spreadIndex - 1)
-    }
-  }
-
-  if (!currentSpread) return null
-
-  const activeVariants = singlePage ? SINGLE_SHEET_VARIANTS : SPREAD_SHEET_VARIANTS
-  const folioDisplay = singlePage
-    ? `${sp.pageLabel} ${String(spreadIndex + 1).padStart(3, '0')}`
-    : `${currentSpread.folioLeft}–${currentSpread.folioRight}`
-
-  const positionLabel = currentSpread.projectTitle
-    ? `${currentSpread.chapterLabel} / ${currentSpread.projectOrderLabel || ''} ${currentSpread.projectTitle}`.trim()
-    : currentSpread.chapterLabel
-
-  return (
-    <section
-      className={`pf-mag-shell ${singlePage ? 'pf-mag-shell--single' : 'pf-mag-shell--spread'}`}
-      aria-label={singlePage ? sp.singleViewerAria : sp.viewerAria}
-    >
-      <div className={`pf-mag-folio ${currentSpread.crossesSpine && !singlePage ? 'pf-mag-folio--bleed-spine' : ''}`}>
-        <header className="pf-mag-folio__running-head technical-label">
-          <span className="pf-mag-folio__brand">
-            {document.metadata.author} · {document.metadata.title}
-          </span>
-          <span className="pf-mag-folio__running-center">
-            {positionLabel}
-          </span>
-          <span className="pf-mag-folio__folio-code">
-            {currentSpread.spreadFamily} · {folioDisplay}
-          </span>
-        </header>
-
-        <div className="pf-mag-folio__stage-wrap">
-          {!singlePage && !currentSpread.crossesSpine && (
-            <span className="pf-mag-folio__spine" aria-hidden="true" />
-          )}
-
-          {!reducedMotion && !singlePage && pageTurn && (
-            <div className="pf-mag-folio__turn-overlay" aria-hidden="true">
-              <span
-                key={pageTurn.id}
-                className={`pf-mag-folio__turn-leaf ${
-                  pageTurn.dir >= 0 ? 'pf-mag-folio__turn-leaf--next' : 'pf-mag-folio__turn-leaf--prev'
-                }`}
-                onAnimationEnd={() => {
-                  setPageTurn((current) => (current?.id === pageTurn.id ? null : current))
-                }}
-              />
-            </div>
-          )}
-
-          <div
-            ref={stageRef}
-            className="pf-mag-folio__stage"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          >
-            <AnimatePresence mode="wait" initial={false} custom={direction}>
-              <motion.div
-                key={currentSpread.id}
-                custom={direction}
-                variants={activeVariants}
-                className={`pf-mag-folio__sheet pf-mag-folio__sheet--${currentSpread.kind} pf-mag-folio__sheet--${currentSpread.spreadFamily}`}
-                initial={reducedMotion ? false : 'enter'}
-                animate="center"
-                exit={reducedMotion ? undefined : 'exit'}
-                transition={{
-                  duration: reducedMotion ? 0 : MOTION_DURATION.menu * 0.85,
-                  ease: MOTION_EASE,
-                }}
-              >
-              {currentSpread.kind === 'cover' && (
-                <PortfolioCover
-                  document={document}
-                  canUseSpread={false}
-                  isSpreadContext
-                  onStartReading={() => goToSpread(1)}
-                  onOpenIndex={onOpenIndex}
-                  onSwitchToSpread={() => {}}
-                  onInspectMedia={onInspectMedia}
-                />
-              )}
-
-              {currentSpread.kind === 'index' && (
-                <PortfolioToc
-                  document={{ ...document, tableOfContents: currentSpread.tableOfContents || document.tableOfContents }}
-                  isSpreadContext
-                  onNavigateAnchor={onNavigateAnchor}
-                />
-              )}
-
-              {currentSpread.kind === 'chapter' && (
-                <ChapterDivider
-                  chapter={currentSpread.chapter}
-                  isSpreadContext
-                  onNavigateAnchor={onNavigateAnchor}
-                />
-              )}
-
-              {currentSpread.kind === 'block' && (
-                <div className="pf-spread-block-wrap">
-                  <EditorialBlockRenderer
-                    block={currentSpread.block}
-                    project={currentSpread.project}
-                    onInspectMedia={onInspectMedia}
-                  />
-                  {currentSpread.closingBlock && (
-                    <EditorialBlockRenderer
-                      block={currentSpread.closingBlock}
-                      project={currentSpread.project}
-                      onInspectMedia={onInspectMedia}
-                      compactClosing
-                    />
-                  )}
-                </div>
-              )}
-
-              {currentSpread.kind === 'colophon' && (
-                <PortfolioColophon
-                  document={document}
-                  isSpreadContext
-                  onReturnToCover={() => goToSpread(0)}
-                  onPrint={onOpenExport}
-                />
-              )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
+  function sheet(i, incoming) {
+    const pair = singlePage ? spreads[pages[i].spreadIndex] : spreads[i]
+    const physical = target?.mode === 'physical'
+    const items = singlePage ? [pages[i]] : pair.pages
+    return <div className="mg-sheet" key={items[0].id} data-current={!incoming || undefined}
+      data-incoming={incoming || undefined} inert={incoming || Boolean(target)}>
+      {items.map(page => {
+        const movingSide = physical && (page.side === 'right') === (target.dir > 0)
+        const back = physical && incoming && !movingSide
+        return <div key={page.id} className="mg-leaf" data-front={(!incoming && movingSide) || undefined}
+          data-back={back || undefined}>
+          <MagazinePage page={page} spread={pair} publication={publication}
+            onInspect={onInspectMedia} onNavigate={onNavigateAnchor} />
+          {back && <div className="mg-shade" />}
         </div>
-
-        {/* Dev-only Editorial Diagnostics Bar (never shown to regular visitors) */}
-        {debugMode && currentSpread.diagnostics && (
-          <aside className="pf-diagnostics technical-label" aria-label="Editorial diagnostics">
-            <span>TEMPLATE: {currentSpread.diagnostics.templateId}</span>
-            <span>FAMILY: {currentSpread.spreadFamily} ({currentSpread.spreadFamilyLabel})</span>
-            {currentSpread.projectSlug && <span>SOURCE: {currentSpread.projectSlug}</span>}
-            {currentSpread.diagnostics.preset && <span>PRESET: {currentSpread.diagnostics.preset}</span>}
-            {currentSpread.diagnostics.presentationLength && <span>LENGTH: {currentSpread.diagnostics.presentationLength}</span>}
-            <span>OVERRIDE: {currentSpread.diagnostics.overridesApplied ? 'YES' : 'AUTO'}</span>
-            <span>RULE: {currentSpread.diagnostics.ruleReason}</span>
-            {currentSpread.diagnostics.warnings?.length > 0 && (
-              <span className="pf-diagnostics__warn">
-                WARNINGS: {currentSpread.diagnostics.warnings.join(' | ')}
-              </span>
-            )}
-          </aside>
-        )}
-
-        {/* Architectural Magazine Bottom Bar with Scrubbable Progress */}
-        <footer className="pf-mag-bar">
-          <div className="pf-mag-bar__row">
-            <div className="pf-mag-bar__left">
-              <button
-                type="button"
-                className="pf-mag-bar__nav-btn technical-label"
-                onClick={() => goToSpread(spreadIndex - 1)}
-                disabled={!hasPrev}
-                aria-label={sp.prevSpread}
-                title={sp.prevTooltip}
-              >
-                <span aria-hidden="true">←</span>
-                <span>{sp.prevSpread}</span>
-              </button>
-
-              <div className="pf-mag-bar__jumps">
-                <button
-                  type="button"
-                  className="pf-mag-bar__mini-btn technical-label"
-                  onClick={() => jumpChapter(-1)}
-                  aria-label={tb.prevChapterAria}
-                  title={tb.prevChapterAria}
-                >
-                  «CH
-                </button>
-                <button
-                  type="button"
-                  className="pf-mag-bar__mini-btn technical-label"
-                  onClick={() => jumpProject(-1)}
-                  aria-label={tb.prevProjectAria}
-                  title={tb.prevProjectAria}
-                >
-                  ‹PRJ
-                </button>
-              </div>
-            </div>
-
-            <div className="pf-mag-bar__center technical-label">
-              <span className="pf-mag-bar__location">{positionLabel}</span>
-              <span className="pf-mag-bar__folios">
-                <NumberFlow value={spreadIndex + 1} format={{ minimumIntegerDigits: 2 }} />
-                /{String(totalSpreads).padStart(2, '0')} · {folioDisplay}
-              </span>
-            </div>
-
-            <div className="pf-mag-bar__right">
-              <div className="pf-mag-bar__jumps">
-                <button
-                  type="button"
-                  className="pf-mag-bar__mini-btn technical-label"
-                  onClick={() => jumpProject(1)}
-                  aria-label={tb.nextProjectAria}
-                  title={tb.nextProjectAria}
-                >
-                  PRJ›
-                </button>
-                <button
-                  type="button"
-                  className="pf-mag-bar__mini-btn technical-label"
-                  onClick={() => jumpChapter(1)}
-                  aria-label={tb.nextChapterAria}
-                  title={tb.nextChapterAria}
-                >
-                  CH»
-                </button>
-              </div>
-
-              <button
-                type="button"
-                className="pf-mag-bar__mini-btn technical-label"
-                onClick={onOpenThumbnails}
-              >
-                {tb.thumbnailsButton}
-              </button>
-
-              <button
-                type="button"
-                className="pf-mag-bar__nav-btn technical-label"
-                onClick={() => goToSpread(spreadIndex + 1)}
-                disabled={!hasNext}
-                aria-label={sp.nextSpread}
-                title={sp.nextTooltip}
-              >
-                <span>{sp.nextSpread}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Scrubbable direct progress slider */}
-          <div className="pf-mag-bar__scrubber">
-            <input
-              type="range"
-              min={0}
-              max={Math.max(0, totalSpreads - 1)}
-              value={spreadIndex}
-              onChange={(event) => goToSpread(Number(event.target.value), { suppressLeaf: true })}
-              aria-label={sp.scrubProgressAria}
-              className="pf-mag-bar__range"
-            />
-            <div className="pf-mag-bar__track" aria-hidden="true">
-              <span
-                className="pf-mag-bar__fill"
-                style={{
-                  transform: `scaleX(${totalSpreads > 1 ? Math.max(0.015, spreadIndex / (totalSpreads - 1)) : 1})`,
-                }}
-              />
-            </div>
-          </div>
-        </footer>
+      })}
+    </div>
+  }
+  const label = current.projectTitle || tb[current.kind + 'Label'] || current.chapterLabel
+  const position = singlePage ? sp.pageLabel + ' ' + String(index + 1).padStart(3, '0')
+    : m.pair + ' ' + String(index + 1).padStart(2, '0')
+  return <section className={'pf-mag-shell pf-mag-shell--' + (singlePage ? 'single' : 'spread')}
+    ref={shell} aria-label={singlePage ? sp.singleViewerAria : sp.viewerAria}>
+    <EditorialToolbar {...toolbar}>
+      <div className="mg-tools">
+        <Tool label={m.minus} disabled={camera.ratio <= 0.5} onClick={() => camera.zoom(0.8)}>−</Tool>
+        <Tool label={m.reset} onClick={camera.reset}>{Math.round(camera.ratio * 100)}%</Tool>
+        <Tool label={m.plus} disabled={camera.ratio >= 4} onClick={() => camera.zoom(1.25)}>+</Tool>
+        <select aria-label={singlePage ? m.page : m.spread} value={fitWidth ? 'width' : 'fit'} onChange={e => {
+          save(motion, e.target.value === 'width')
+          camera.reset()
+        }}>
+          <option value="fit">{singlePage ? m.page : m.spread}</option>
+          {!immersive && <option value="width">{m.width}</option>}
+        </select>
+        <select aria-label={m.animation} title={m.animation} disabled={reduced} value={selectedMode}
+          onChange={e => save(e.target.value, widthFit)}>
+          {!singlePage && <option value="physical">{m.physical}</option>}
+          <option value="slide">{m.slide}</option>
+          <option value="instant">{m.instant}</option>
+        </select>
+        {fullscreen !== null && <Tool label={fullscreen ? m.exit : m.fullscreen} onClick={() => {
+          const action = fullscreen ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+          action.catch(() => { if (!immersive) toolbar.onToggleImmersive() })
+        }}>⛶</Tool>}
       </div>
-    </section>
-  )
+    </EditorialToolbar>
+    <div className="pf-mag-folio" ref={stage} {...gestures} data-pan={camera.panning || undefined}>
+      <div className="mg-book" ref={book} data-phase="idle" data-motion={target?.mode} data-direction={target?.dir}
+        style={{ width: camera.width, height: PAGE.height, transform: camera.transform,
+          '--outer': PAGE.outer + 'px', '--inner': PAGE.inner + 'px', '--top': PAGE.top + 'px', '--bottom': PAGE.bottom + 'px' }}>
+        {sheet(index, false)}
+        {target && target.to < total && sheet(target.to, true)}
+        {target?.mode === 'physical' && <div className="mg-cast" />}
+      </div>
+    </div>
+    {debugMode && <aside className="pf-diagnostics">{current.spreadFamily} · {JSON.stringify(current.diagnostics)}</aside>}
+    <footer className="mg-navigation">
+      <div className="mg-actions">{stepButton(-1)}
+        {jumpButton(chapters, -1, tb.prevChapterAria, '«')}
+        {jumpButton(projects, -1, tb.prevProjectAria, '‹')}
+      </div>
+      <div className="mg-location">
+        <span className="mg-title">{label}</span>
+        <Location key={pageIndex} pageIndex={pageIndex} count={pages.length} jump={onChangePage} immersive={immersive}>
+          <span className="pf-mag-folio__folio-code" aria-live="polite">
+            {position} / {total}{!singlePage && ' · ' + sp.pageLabel + ' ' + current.folioLeft + '–' + current.folioRight}
+          </span>
+        </Location>
+      </div>
+      <div className="mg-actions">
+        {jumpButton(projects, 1, tb.nextProjectAria, '›')}
+        {jumpButton(chapters, 1, tb.nextChapterAria, '»')}
+        {stepButton(1)}
+      </div>
+      <div className="pf-mag-bar__scrubber">
+        <input className="pf-mag-bar__range" type="range" min={0} max={total - 1} value={index}
+          aria-label={sp.scrubProgressAria} onChange={e => commit(Number(e.target.value))} />
+        <div className="pf-mag-bar__track"><span className="pf-mag-bar__fill"
+          style={{ transform: 'scaleX(' + (index + 1) / total + ')' }} /></div>
+      </div>
+    </footer>
+  </section>
 }

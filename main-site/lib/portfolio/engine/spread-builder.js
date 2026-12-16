@@ -1,3 +1,4 @@
+import { assemblePages, contentsPairs, resolveFrames } from './magazine-layout.js'
 import { EDITORIAL_LAYOUTS, SPREAD_FAMILIES } from '../types.js'
 
 /**
@@ -16,14 +17,15 @@ export function buildSpreadsFromDocument(document) {
   const spreads = []
   let spreadCounter = 0
 
-  const pushSpread = (spread) => {
+  const append = (spread, frames, part) => {
+    const suffix = part ? `-part-${part + 1}` : ''
     const index = spreadCounter
     spreadCounter += 1
     const pageLeft = index * 2 + 1
     const pageRight = index * 2 + 2
     const familyInfo = SPREAD_FAMILIES[spread.spreadFamily] || SPREAD_FAMILIES.S11
 
-    spreads.push({
+    const pair = {
       ...spread,
       spreadIndex: index,
       pageLeft,
@@ -31,7 +33,19 @@ export function buildSpreadsFromDocument(document) {
       folioLeft: String(pageLeft).padStart(3, '0'),
       folioRight: String(pageRight).padStart(3, '0'),
       spreadFamilyLabel: familyInfo.label,
-    })
+      id: spread.id + suffix,
+      anchorId: spread.anchorId + suffix,
+      crossesSpine: frames[0].role === 'panorama',
+    }
+    pair.pages = assemblePages(pair, frames)
+    spreads.push(pair)
+  }
+
+  const pushSpread = (spread) => {
+    const pairs = resolveFrames(spread)
+    pairs.forEach((frames, part) => append({
+      ...spread, closingBlock: part === pairs.length - 1 ? spread.closingBlock : null,
+    }, frames, part))
   }
 
   // Spread 0: Monograph Cover (Left: Title Page / Masthead | Right: Cover Plate)
@@ -57,7 +71,8 @@ export function buildSpreadsFromDocument(document) {
   })
 
   // Spread 1: Editorial Index & Contents (S13 — with real spread page numbers resolved below!)
-  pushSpread({
+  const indexPairs = contentsPairs(document.tableOfContents)
+  indexPairs.forEach((groups, part) => append({
     id: 'spread-index',
     kind: 'index',
     spreadFamily: 'S13',
@@ -68,7 +83,7 @@ export function buildSpreadsFromDocument(document) {
     projectTitle: null,
     crossesSpine: false,
     blockIds: ['portfolio-index'],
-    tableOfContents: document.tableOfContents,
+    tableOfContents: groups.flat(),
     thumbnailAsset: null,
     diagnostics: {
       templateId: 'S13-INDEX',
@@ -76,7 +91,7 @@ export function buildSpreadsFromDocument(document) {
       overridesApplied: false,
       warnings: [],
     },
-  })
+  }, groups.map(chapters => ({ role: 'index', chapters })), part))
 
   // Chapters & Projects
   for (const chapter of document.chapters) {
@@ -218,16 +233,17 @@ export function buildSpreadsFromDocument(document) {
     }
   }
 
-  const indexSpread = spreads.find((s) => s.kind === 'index')
-  if (indexSpread) {
-    indexSpread.tableOfContents = (indexSpread.tableOfContents || []).map((chapter) => ({
-      ...chapter,
-      folio: chapterFolioMap.get(chapter.anchorId) || '005',
-      projects: chapter.projects.map((proj) => ({
-        ...proj,
-        folio: projectFolioMap.get(proj.anchorId) || '007',
-      })),
-    }))
+  for (const pair of spreads.filter(item => item.kind === 'index')) {
+    for (const page of pair.pages) {
+      page.frame.chapters = page.frame.chapters.map(chapter => ({
+        ...chapter,
+        folio: chapterFolioMap.get(chapter.anchorId),
+        projects: chapter.projects.map(project => ({
+          ...project, folio: projectFolioMap.get(project.anchorId),
+        })),
+      }))
+    }
+    pair.tableOfContents = pair.pages.flatMap(page => page.frame.chapters)
   }
 
   return spreads
@@ -240,7 +256,7 @@ export function buildSpreadsFromDocument(document) {
  */
 export function findSpreadIndexByAnchor(spreads, targetAnchor) {
   if (!targetAnchor || !spreads.length) return 0
-  const clean = String(targetAnchor).replace(/^#/, '').trim().toLowerCase()
+  const clean = String(targetAnchor).replace(/^#/, '').trim().toLowerCase().replace(/~r$/, '')
   if (!clean) return 0
 
   const exactIndex = spreads.findIndex(
@@ -260,4 +276,10 @@ export function findSpreadIndexByAnchor(spreads, targetAnchor) {
       || String(spread.chapterLabel || '').toLowerCase() === clean,
   )
   return byChapter >= 0 ? byChapter : 0
+}
+
+
+export function findPageIndexByAnchor(spreads, anchor) {
+  const index = findSpreadIndexByAnchor(spreads, anchor)
+  return (spreads[index]?.pageLeft || 1) - 1 + (String(anchor).endsWith('~r') ? 1 : 0)
 }

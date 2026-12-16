@@ -1,6 +1,5 @@
 'use client'
 
-import NumberFlow from '@number-flow/react'
 import { useLocale } from '@/components/locale-provider'
 
 /**
@@ -13,8 +12,7 @@ export default function EditorialToolbar({
   viewMode,
   viewportTier,
   immersive,
-  spreadIndex,
-  totalSpreads,
+  children,
   onOpenIndex,
   onOpenThumbnails,
   onChangeViewMode,
@@ -59,18 +57,12 @@ export default function EditorialToolbar({
             </button>
           )}
 
-          <div className="pf-toolbar__position technical-label" aria-live="polite">
+          {viewMode === 'reading' && <div className="pf-toolbar__position technical-label" aria-live="polite">
             <span className="pf-toolbar__chapter">{locationDisplay}</span>
-            {viewMode !== 'reading' && totalSpreads > 0 && (
-              <span className="pf-toolbar__spread-count">
-                <NumberFlow value={spreadIndex + 1} format={{ minimumIntegerDigits: 2 }} />
-                /{String(totalSpreads).padStart(2, '0')}
-              </span>
-            )}
-          </div>
+          </div>}
         </div>
 
-        <div className="pf-toolbar__progress-wrap" aria-hidden="true">
+        {viewMode === 'reading' ? <div className="pf-toolbar__progress-wrap" aria-hidden="true">
           <div className="pf-toolbar__progress-track">
             <span
               className="pf-toolbar__progress-fill"
@@ -78,7 +70,7 @@ export default function EditorialToolbar({
             />
           </div>
           <span className="pf-toolbar__pct technical-label">{String(pct).padStart(2, '0')}%</span>
-        </div>
+        </div> : children}
 
         <div className="pf-toolbar__controls">
           {showSingleToggle && (

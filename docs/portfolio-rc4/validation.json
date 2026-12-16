@@ -1,0 +1,191 @@
+{
+  "chromium": "159.0.8154.59",
+  "viewports": [
+    {
+      "width": 2560,
+      "height": 1440,
+      "mode": "spread",
+      "scroll": 0,
+      "horizontal": 0,
+      "fits": true,
+      "bookWidth": 1721.01025390625,
+      "bookHeight": 1217
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "mode": "spread",
+      "scroll": 0,
+      "horizontal": 0,
+      "fits": true,
+      "bookWidth": 1217.57568359375,
+      "bookHeight": 861
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "mode": "spread",
+      "scroll": 0,
+      "horizontal": 0,
+      "fits": true,
+      "bookWidth": 980,
+      "bookHeight": 693
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "mode": "spread",
+      "scroll": 0,
+      "horizontal": 0,
+      "fits": true,
+      "bookWidth": 793.333251953125,
+      "bookHeight": 561
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "mode": "spread",
+      "scroll": 0,
+      "horizontal": 0,
+      "fits": true,
+      "bookWidth": 793.333251953125,
+      "bookHeight": 561
+    },
+    {
+      "width": 1180,
+      "height": 820,
+      "mode": "spread",
+      "scroll": 0,
+      "horizontal": 0,
+      "fits": true,
+      "bookWidth": 866.86865234375,
+      "bookHeight": 613
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "mode": "single",
+      "scroll": 0,
+      "horizontal": 0,
+      "fits": true,
+      "bookWidth": 550.675537109375,
+      "bookHeight": 778.8125
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mode": "reading",
+      "scroll": 30575,
+      "horizontal": 0
+    }
+  ],
+  "checks": [
+    "forward and reverse physical turns",
+    "outer edge click",
+    "contents link",
+    "lightbox preserves position",
+    "thumbnail navigation",
+    "project jump",
+    "chapter jump",
+    "drawer index",
+    "right-page round trip, reload and deep link",
+    "stored position without hash",
+    "single thumbnails",
+    "cancel",
+    "drag commit",
+    "eight clicks, single commit",
+    "resize abort",
+    "theme during and after turn",
+    "zoom and drag pan",
+    "cursor zoom",
+    "fit width wheel pan",
+    "immersive reveal, navigation and exit",
+    "native fullscreen",
+    "reduced motion",
+    "instant",
+    "slide",
+    "reading native keyboard scroll",
+    "2560 × 1440",
+    "1920 × 1080",
+    "1440 × 900",
+    "1366 × 768",
+    "1024 × 768",
+    "1180 × 820",
+    "768 × 1024",
+    "touch swipe",
+    "pinch with no turn",
+    "390 × 844",
+    "native phone scrolling",
+    "pt frame bounds",
+    "en frame bounds",
+    "fr frame bounds",
+    "flip frames",
+    "cancel frames",
+    "curl frames",
+    "immersive-turn frames",
+    "slide frames"
+  ],
+  "errors": [],
+  "scans": [
+    {
+      "locale": "pt",
+      "count": 74,
+      "issues": []
+    },
+    {
+      "locale": "en",
+      "count": 74,
+      "issues": []
+    },
+    {
+      "locale": "fr",
+      "count": 74,
+      "issues": []
+    }
+  ],
+  "performance": {
+    "runs": [
+      {
+        "turn": 1,
+        "intervals": 39,
+        "maxMs": 209.90000000596046,
+        "over33ms": 4
+      },
+      {
+        "turn": 2,
+        "intervals": 57,
+        "maxMs": 11.399999991059303,
+        "over33ms": 0
+      },
+      {
+        "turn": 3,
+        "intervals": 58,
+        "maxMs": 9.799999997019768,
+        "over33ms": 0
+      },
+      {
+        "turn": 4,
+        "intervals": 58,
+        "maxMs": 9,
+        "over33ms": 0
+      },
+      {
+        "turn": 5,
+        "intervals": 57,
+        "maxMs": 14.400000005960464,
+        "over33ms": 0
+      },
+      {
+        "turn": 6,
+        "intervals": 52,
+        "maxMs": 16.799999997019768,
+        "over33ms": 0
+      }
+    ],
+    "intervals": 321,
+    "medianMs": 8.300000011920929,
+    "p95Ms": 11.399999991059303,
+    "maxMs": 209.90000000596046,
+    "over33ms": 4
+  }
+}

@@ -1,0 +1,456 @@
+{
+  "inspectedAt": "2026-12-16T19:31:57.788Z",
+  "documents": [
+    {
+      "id": "ref-01",
+      "filename": "Reference_01_Internship_Application_A4L_EN.pdf",
+      "sizeBytes": 4540315,
+      "sizeMB": 4.33,
+      "validHeader": true,
+      "embeddedGeistFonts": [
+        "Geist-Light-8438",
+        "Geist-Regular-2118",
+        "Geist-Medium-7606",
+        "GeistMono-Regular-2897",
+        "GeistMono-Medium-7633"
+      ],
+      "pageCount": 16,
+      "widthMm": 297,
+      "heightMm": 210,
+      "hasOutlines": true,
+      "embeddedFonts": [
+        "Geist-Light-8438",
+        "Geist-Regular-2118",
+        "Geist-Medium-7606",
+        "GeistMono-Regular-2897",
+        "GeistMono-Medium-7633"
+      ],
+      "totalLinks": 26,
+      "internalLinks": 13,
+      "externalLinks": 13,
+      "title": "Fernando Braga — PORTFOLIO (2026)",
+      "author": "Fernando Braga",
+      "emptyPages": [],
+      "totalExtractedChars": 4690,
+      "unicodeProbe": {
+        "hasAccentsPT": true,
+        "hasAccentsFR": true,
+        "hasEmDash": true,
+        "hasTimesSymbol": false,
+        "hasEdificioSolaris": false,
+        "hasSaoPaulo": true,
+        "hasArquitetura": true
+      },
+      "sampleCoverText": "PORTFOLIO Fernando Braga Architecture & Urbanism 2026",
+      "sampleTocText": "Contents 2026 Matriz 03 Alceu Amoroso Lima Library 06 Landscape Design 08 Casa do Lago 11 Experienced Daylight — Church of Pampulha 13 Public School 15 02"
+    },
+    {
+      "id": "ref-02",
+      "filename": "Reference_02_Selected_Works_A4L_PT.pdf",
+      "sizeBytes": 5514797,
+      "sizeMB": 5.26,
+      "validHeader": true,
+      "embeddedGeistFonts": [
+        "Geist-Light-4736",
+        "Geist-Regular-4859",
+        "Geist-Medium-1893",
+        "GeistMono-Regular-8040",
+        "GeistMono-Medium-8438"
+      ],
+      "pageCount": 15,
+      "widthMm": 297,
+      "heightMm": 210,
+      "hasOutlines": true,
+      "embeddedFonts": [
+        "Geist-Light-4736",
+        "Geist-Regular-4859",
+        "Geist-Medium-1893",
+        "GeistMono-Regular-8040",
+        "GeistMono-Medium-8438"
+      ],
+      "totalLinks": 24,
+      "internalLinks": 10,
+      "externalLinks": 14,
+      "title": "Fernando Braga — PORTFOLIO (2025 — 2026)",
+      "author": "Fernando Braga",
+      "emptyPages": [],
+      "totalExtractedChars": 4649,
+      "unicodeProbe": {
+        "hasAccentsPT": true,
+        "hasAccentsFR": true,
+        "hasEmDash": true,
+        "hasTimesSymbol": false,
+        "hasEdificioSolaris": true,
+        "hasSaoPaulo": true,
+        "hasArquitetura": true
+      },
+      "sampleCoverText": "PORTFOLIO Fernando Braga Arquitetura & Urbanismo 2025 — 2026",
+      "sampleTocText": "Índice 2026 Matriz 03 Biblioteca Alceu Amoroso Lima 08 Casa do Lago 12 2025 Edifício Solaris 14 02"
+    },
+    {
+      "id": "ref-03",
+      "filename": "Reference_03_Technical_Portfolio_A3L_FR.pdf",
+      "sizeBytes": 52310637,
+      "sizeMB": 49.89,
+      "validHeader": true,
+      "embeddedGeistFonts": [
+        "Geist-Light-5094",
+        "Geist-Regular-4254",
+        "Geist-Medium-2180",
+        "GeistMono-Regular-8863",
+        "GeistMono-Medium-7017"
+      ],
+      "pageCount": 47,
+      "widthMm": 420,
+      "heightMm": 297,
+      "hasOutlines": true,
+      "embeddedFonts": [
+        "Geist-Light-5094",
+        "Geist-Regular-4254",
+        "Geist-Medium-2180",
+        "GeistMono-Regular-8863",
+        "GeistMono-Medium-7017"
+      ],
+      "totalLinks": 59,
+      "internalLinks": 28,
+      "externalLinks": 31,
+      "title": "Fernando Braga — PORTFOLIO (2024 — 2026)",
+      "author": "Fernando Braga",
+      "emptyPages": [],
+      "totalExtractedChars": 13553,
+      "unicodeProbe": {
+        "hasAccentsPT": true,
+        "hasAccentsFR": true,
+        "hasEmDash": true,
+        "hasTimesSymbol": false,
+        "hasEdificioSolaris": true,
+        "hasSaoPaulo": true,
+        "hasArquitetura": true
+      },
+      "sampleCoverText": "PORTFOLIO Fernando Braga Architecture & Urbanisme 2024 — 2026",
+      "sampleTocText": "Sommaire 2026 Matriz 03 Bibliothèque Alceu Amoroso Lima 08 Projet de paysage 14 Casa do Lago 18 Lumière Expérimentée — Église de Pampulha 20 École publique 30 2025 École rurale transitoire 31 Edifício Solaris 33 Log Pape"
+    },
+    {
+      "id": "ref-04",
+      "filename": "Reference_04_Full_Portfolio_A4P_PT.pdf",
+      "sizeBytes": 18766774,
+      "sizeMB": 17.9,
+      "validHeader": true,
+      "embeddedGeistFonts": [
+        "Geist-Light-8394",
+        "Geist-Regular-6608",
+        "Geist-Medium-8794",
+        "GeistMono-Regular-8139",
+        "GeistMono-Medium-4995"
+      ],
+      "pageCount": 45,
+      "widthMm": 210,
+      "heightMm": 297,
+      "hasOutlines": true,
+      "embeddedFonts": [
+        "Geist-Light-8394",
+        "Geist-Regular-6608",
+        "Geist-Medium-8794",
+        "GeistMono-Regular-8139",
+        "GeistMono-Medium-4995"
+      ],
+      "totalLinks": 66,
+      "internalLinks": 32,
+      "externalLinks": 34,
+      "title": "Fernando Braga — PORTFOLIO (2024 — 2026)",
+      "author": "Fernando Braga",
+      "emptyPages": [],
+      "totalExtractedChars": 15546,
+      "unicodeProbe": {
+        "hasAccentsPT": true,
+        "hasAccentsFR": true,
+        "hasEmDash": true,
+        "hasTimesSymbol": false,
+        "hasEdificioSolaris": true,
+        "hasSaoPaulo": true,
+        "hasArquitetura": true
+      },
+      "sampleCoverText": "PORTFOLIO Fernando Braga Arquitetura & Urbanismo 2024 — 2026",
+      "sampleTocText": "Índice 2026 Matriz 04 Biblioteca Alceu Amoroso Lima 09 Projeto da Paisagem 13 Casa do Lago 15 Iluminação Experienciada — Igreja da Pampulha 17 Escola 23 2025 Escola Transitória Modelo Rural 25 Edifício Solaris 27 Log Pap"
+    },
+    {
+      "id": "ref-05",
+      "filename": "Reference_05_Dark_Digital_16_9_EN.pdf",
+      "sizeBytes": 3014472,
+      "sizeMB": 2.87,
+      "validHeader": true,
+      "embeddedGeistFonts": [
+        "Geist-Light-1315",
+        "Geist-Regular-9650",
+        "Geist-Medium-1301",
+        "GeistMono-Regular-5954",
+        "GeistMono-Medium-9082"
+      ],
+      "pageCount": 10,
+      "widthMm": 338.7,
+      "heightMm": 190.5,
+      "hasOutlines": true,
+      "embeddedFonts": [
+        "Geist-Light-1315",
+        "Geist-Regular-9650",
+        "Geist-Medium-1301",
+        "GeistMono-Regular-5954",
+        "GeistMono-Medium-9082"
+      ],
+      "totalLinks": 19,
+      "internalLinks": 10,
+      "externalLinks": 9,
+      "title": "Fernando Braga — PORTFOLIO (2025 — 2026)",
+      "author": "Fernando Braga",
+      "emptyPages": [],
+      "totalExtractedChars": 2985,
+      "unicodeProbe": {
+        "hasAccentsPT": true,
+        "hasAccentsFR": true,
+        "hasEmDash": true,
+        "hasTimesSymbol": false,
+        "hasEdificioSolaris": true,
+        "hasSaoPaulo": true,
+        "hasArquitetura": true
+      },
+      "sampleCoverText": "PORTFOLIO Fernando Braga Architecture & Urbanism 2025 — 2026",
+      "sampleTocText": "Contents 2026 Matriz 03 Alceu Amoroso Lima Library 05 Landscape Design 07 2025 Edifício Solaris 09 02"
+    },
+    {
+      "id": "ref-06",
+      "filename": "Reference_06_Square_250_FR.pdf",
+      "sizeBytes": 3677679,
+      "sizeMB": 3.51,
+      "validHeader": true,
+      "embeddedGeistFonts": [
+        "Geist-Light-1538",
+        "Geist-Regular-5145",
+        "Geist-Medium-2409",
+        "GeistMono-Regular-1973",
+        "GeistMono-Medium-2525"
+      ],
+      "pageCount": 13,
+      "widthMm": 250,
+      "heightMm": 250,
+      "hasOutlines": true,
+      "embeddedFonts": [
+        "Geist-Light-1538",
+        "Geist-Regular-5145",
+        "Geist-Medium-2409",
+        "GeistMono-Regular-1973",
+        "GeistMono-Medium-2525"
+      ],
+      "totalLinks": 23,
+      "internalLinks": 10,
+      "externalLinks": 13,
+      "title": "Fernando Braga — PORTFOLIO (2025 — 2026)",
+      "author": "Fernando Braga",
+      "emptyPages": [],
+      "totalExtractedChars": 4254,
+      "unicodeProbe": {
+        "hasAccentsPT": true,
+        "hasAccentsFR": true,
+        "hasEmDash": true,
+        "hasTimesSymbol": false,
+        "hasEdificioSolaris": true,
+        "hasSaoPaulo": true,
+        "hasArquitetura": true
+      },
+      "sampleCoverText": "PORTFOLIO Fernando Braga Architecture & Urbanisme 2025 — 2026",
+      "sampleTocText": "Sommaire 2026 Matriz 03 Casa do Lago 08 2025 École rurale transitoire 10 Edifício Solaris 12 02"
+    },
+    {
+      "id": "ref-07",
+      "filename": "Reference_07_A3_Portrait_PT.pdf",
+      "sizeBytes": 2278751,
+      "sizeMB": 2.17,
+      "validHeader": true,
+      "embeddedGeistFonts": [
+        "Geist-Light-4801",
+        "Geist-Regular-6171",
+        "Geist-Medium-8774",
+        "GeistMono-Regular-773",
+        "GeistMono-Medium-1812"
+      ],
+      "pageCount": 8,
+      "widthMm": 297,
+      "heightMm": 420,
+      "hasOutlines": true,
+      "embeddedFonts": [
+        "Geist-Light-4801",
+        "Geist-Regular-6171",
+        "Geist-Medium-8774",
+        "GeistMono-Regular-773",
+        "GeistMono-Medium-1812"
+      ],
+      "totalLinks": 16,
+      "internalLinks": 8,
+      "externalLinks": 8,
+      "title": "Fernando Braga — PORTFOLIO (2025 — 2026)",
+      "author": "Fernando Braga",
+      "emptyPages": [],
+      "totalExtractedChars": 2438,
+      "unicodeProbe": {
+        "hasAccentsPT": true,
+        "hasAccentsFR": true,
+        "hasEmDash": true,
+        "hasTimesSymbol": false,
+        "hasEdificioSolaris": true,
+        "hasSaoPaulo": true,
+        "hasArquitetura": true
+      },
+      "sampleCoverText": "PORTFOLIO Fernando Braga Arquitetura & Urbanismo 2025 — 2026",
+      "sampleTocText": "Índice 2026 Matriz 03 Casa do Lago 05 2025 Edifício Solaris 07 02"
+    },
+    {
+      "id": "browser-download",
+      "filename": "browser-download-Fernando_Braga_Internship_Portfolio_2026_EN.pdf",
+      "sizeBytes": 6090731,
+      "sizeMB": 5.81,
+      "validHeader": true,
+      "embeddedGeistFonts": [
+        "Geist-Light-8438",
+        "Geist-Regular-2118",
+        "Geist-Medium-7606",
+        "GeistMono-Regular-2897",
+        "GeistMono-Medium-7633"
+      ],
+      "pageCount": 16,
+      "widthMm": 297,
+      "heightMm": 210,
+      "hasOutlines": true,
+      "embeddedFonts": [
+        "Geist-Light-8438",
+        "Geist-Regular-2118",
+        "Geist-Medium-7606",
+        "GeistMono-Regular-2897",
+        "GeistMono-Medium-7633"
+      ],
+      "totalLinks": 26,
+      "internalLinks": 13,
+      "externalLinks": 13,
+      "title": "Fernando Braga — PORTFOLIO (2026)",
+      "author": "Fernando Braga",
+      "emptyPages": [],
+      "totalExtractedChars": 4690,
+      "unicodeProbe": {
+        "hasAccentsPT": true,
+        "hasAccentsFR": true,
+        "hasEmDash": true,
+        "hasTimesSymbol": false,
+        "hasEdificioSolaris": false,
+        "hasSaoPaulo": true,
+        "hasArquitetura": true
+      },
+      "sampleCoverText": "PORTFOLIO Fernando Braga Architecture & Urbanism 2026",
+      "sampleTocText": "Contents 2026 Matriz 03 Alceu Amoroso Lima Library 06 Landscape Design 08 Casa do Lago 11 Experienced Daylight — Church of Pampulha 13 Public School 15 02"
+    },
+    {
+      "id": "browser-print",
+      "filename": "browser-print-selected-works-a4l-pt.pdf",
+      "sizeBytes": 24975070,
+      "sizeMB": 23.82,
+      "validHeader": true,
+      "embeddedGeistFonts": [
+        "AAAAAA+Geist-Medium",
+        "BAAAAA+Geist-Regular",
+        "CAAAAA+GeistMono-Medium",
+        "DAAAAA+Geist-Light",
+        "EAAAAA+GeistMono-Regular"
+      ],
+      "pageCount": 15,
+      "widthMm": 297,
+      "heightMm": 209.9,
+      "hasOutlines": false,
+      "embeddedFonts": [
+        "AAAAAA+Geist-Medium",
+        "BAAAAA+Geist-Regular",
+        "CAAAAA+GeistMono-Medium",
+        "DAAAAA+Geist-Light",
+        "EAAAAA+GeistMono-Regular"
+      ],
+      "totalLinks": 24,
+      "internalLinks": 10,
+      "externalLinks": 14,
+      "title": "Portfólio — Imprimir edição — Fernando Braga",
+      "author": null,
+      "emptyPages": [],
+      "totalExtractedChars": 4649,
+      "unicodeProbe": {
+        "hasAccentsPT": true,
+        "hasAccentsFR": true,
+        "hasEmDash": true,
+        "hasTimesSymbol": false,
+        "hasEdificioSolaris": true,
+        "hasSaoPaulo": true,
+        "hasArquitetura": true
+      },
+      "sampleCoverText": "PORTFOLIO Fernando Braga Arquitetura & Urbanismo 2025 — 2026",
+      "sampleTocText": "Índice 2026 Matriz 03 Biblioteca Alceu Amoroso Lima 08 Casa do Lago 12 2025 Edifício Solaris 14 02"
+    }
+  ],
+  "contactSheets": [
+    {
+      "id": "ref-01",
+      "path": "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\contact-sheet-ref01-internship-binary-pdf.png",
+      "width": 1750,
+      "height": 1258,
+      "tiles": 16
+    },
+    {
+      "id": "ref-02",
+      "path": "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\contact-sheet-ref02-selected-works-binary-pdf.png",
+      "width": 1750,
+      "height": 1258,
+      "tiles": 15
+    },
+    {
+      "id": "ref-03",
+      "path": "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\contact-sheet-ref-03.png",
+      "width": 1750,
+      "height": 3746,
+      "tiles": 47
+    },
+    {
+      "id": "ref-04",
+      "path": "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\contact-sheet-ref04-full-portfolio-binary-pdf.png",
+      "width": 1384,
+      "height": 3452,
+      "tiles": 45
+    },
+    {
+      "id": "ref-05",
+      "path": "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\contact-sheet-ref-05.png",
+      "width": 1750,
+      "height": 764,
+      "tiles": 10
+    },
+    {
+      "id": "ref-06",
+      "path": "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\contact-sheet-ref-06.png",
+      "width": 1750,
+      "height": 1750,
+      "tiles": 13
+    },
+    {
+      "id": "ref-07",
+      "path": "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\contact-sheet-ref-07.png",
+      "width": 1750,
+      "height": 1230,
+      "tiles": 8
+    },
+    {
+      "id": "browser-print",
+      "path": "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\contact-sheet-browser-print-selected-works.png",
+      "width": 1750,
+      "height": 1258,
+      "tiles": 15
+    }
+  ],
+  "threeWayComparisons": [
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\fidelity-3way-page-01-cover.png",
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\fidelity-3way-page-02-toc.png",
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\fidelity-3way-page-03-matriz.png",
+    "C:\\Site\\main-site\\.next-rc4-qa\\evidence\\fidelity-3way-colophon.png"
+  ]
+}

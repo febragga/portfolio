@@ -1,24 +1,57 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PAGE } from '@/lib/portfolio/engine/magazine-layout'
+import { clearance } from './book-volume'
 
-const centered = { x: 0, y: 0, zoom: 1 }
+const centered = { x: 0, y: null, zoom: 1 }
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value))
 
-export function useCamera(stage, single, immersive, widthFit, index) {
+export function useCamera(stage, single, widthFit) {
   const [size, setSize] = useState({ width: 0, height: 0 })
-  const [saved, setSaved] = useState(centered)
+  const [position, setPosition] = useState(centered)
+  // Locale routes can remount the viewer. Save only on departure, never
+  // in the high-frequency pinch/pan path or across independent tabs.
+  const latest = useRef(position)
+  useLayoutEffect(() => { latest.current = position }, [position])
+  useLayoutEffect(() => {
+    const key = 'fb-magazine-camera'
+    const frame = requestAnimationFrame(() => {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key))
+        if (Number.isFinite(saved?.zoom) && saved.zoom >= 0.5 && saved.zoom <= 4
+          && Number.isFinite(saved.x) && (saved.y === null || Number.isFinite(saved.y))) {
+          setPosition(saved)
+        }
+      } catch { /* Storage is optional. */ }
+    })
+    function save() {
+      try { sessionStorage.setItem(key, JSON.stringify(latest.current)) } catch { /* Private browsing. */ }
+    }
+    window.addEventListener('pagehide', save)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('pagehide', save)
+      save()
+    }
+  }, [])
   const width = PAGE.width * (single ? 1 : 2)
-  const fit = Math.min(size.width / width, size.height / PAGE.height)
-  const base = widthFit ? size.width / width : fit
-  const key = [base, index, single, immersive, widthFit, size.height].join('/')
-  const initial = { ...centered, y: widthFit ? Math.max(0, (PAGE.height * base - size.height) / 2) : 0 }
-  const position = saved.key === key ? saved : initial
-  const setPosition = value => setSaved({ ...value, key })
-  const scale = position.zoom * base
-  const limitX = Math.max(0, (width * scale - size.width) / 2)
-  const limitY = Math.max(0, (PAGE.height * scale - size.height) / 2)
-  const x = clamp(position.x, limitX)
-  const y = clamp(position.y, limitY)
+  const outerWidth = width + 2 * clearance.x
+  const outerHeight = PAGE.height + 2 * clearance.y
+  const fitWidth = size.width / outerWidth
+  const base = widthFit ? fitWidth : Math.min(fitWidth, size.height / outerHeight)
+
+  // Store offsets as fractions of the book. Project into the current stage
+  // on resize. A null ordinate follows the top of an untouched width fit.
+  function project({ zoom, x, y }) {
+    const scale = zoom * base
+    const limitX = Math.max(0, (outerWidth * scale - size.width) / 2)
+    const limitY = Math.max(0, (outerHeight * scale - size.height) / 2)
+    return {
+      scale, limitX, limitY,
+      x: clamp(x * width * scale, limitX),
+      y: y === null && widthFit ? limitY : clamp((y ?? 0) * PAGE.height * scale, limitY),
+    }
+  }
+  const { x, y, scale, limitX, limitY } = project(position)
 
   useLayoutEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
@@ -29,18 +62,25 @@ export function useCamera(stage, single, immersive, widthFit, index) {
     return () => observer.disconnect()
   }, [stage])
 
-  const reset = () => setPosition(initial)
+  const reset = () => setPosition(centered)
   const zoom = (factor, point, shiftX = 0, shiftY = 0) => {
-    const next = Math.max(0.5, Math.min(4, position.zoom * factor))
-    const ratio = next / position.zoom
-    const rect = stage.current.getBoundingClientRect()
+    const rect = point && stage.current.getBoundingClientRect()
     const dx = point ? point.clientX - rect.left - rect.width / 2 : 0
     const dy = point ? point.clientY - rect.top - rect.height / 2 : 0
-    setPosition({ zoom: next, x: dx + (x - dx) * ratio + shiftX, y: dy + (y - dy) * ratio + shiftY })
+    setPosition(prev => {
+      if (!base) return prev
+      const current = project(prev)
+      const next = Math.max(0.5, Math.min(4, prev.zoom * factor))
+      const ratio = next / prev.zoom
+      const bounds = project({ ...prev, zoom: next })
+      return {
+        zoom: next,
+        x: clamp(dx + (current.x - dx) * ratio + shiftX, bounds.limitX) / (width * bounds.scale),
+        y: clamp(dy + (current.y - dy) * ratio + shiftY, bounds.limitY) / (PAGE.height * bounds.scale),
+      }
+    })
   }
-  const pan = (dx, dy) => {
-    setPosition({ zoom: position.zoom, x: clamp(x + dx, limitX), y: clamp(y + dy, limitY) })
-  }
+  const pan = (dx, dy) => zoom(1, null, dx, dy)
 
   useEffect(() => {
     const el = stage.current
@@ -59,119 +99,7 @@ export function useCamera(stage, single, immersive, widthFit, index) {
 
   return {
     transform: `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${scale})`,
-    viewport: [size.width, size.height, single, immersive, widthFit, scale].join('/'),
-    panning: limitX > 0.5 || limitY > 0.5, reset, pan, zoom, ratio: position.zoom, scale, width,
-  }
-}
-
-function pinch(points) {
-  const [a, b] = points.values()
-  return {
-    clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2,
-    distance: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
-  }
-}
-
-export function useGestures(book, camera, turn, instant) {
-  const pointers = useRef(new Map())
-  const gesture = useRef(null)
-  const suppress = useRef(false)
-  useLayoutEffect(() => {
-    const points = pointers.current
-    return () => { points.clear(); gesture.current = null }
-  }, [camera.width])
-
-  function down(e) {
-    if (e.button !== 0 || e.target.closest('video, input, .pf-plate__video-frame')) return
-    const points = pointers.current
-    if (e.isPrimary) points.clear()
-    points.set(e.pointerId, e.nativeEvent)
-    suppress.current = false
-    if (points.size >= 2) {
-      turn.cancel()
-      suppress.current = true
-      gesture.current = { pinch: pinch(points) }
-      for (const id of points.keys()) e.currentTarget.setPointerCapture(id)
-      return
-    }
-    const rect = book.current.getBoundingClientRect()
-    const offset = e.clientX - rect.left
-    const edge = Math.min(42, rect.width * 0.075)
-    const inside = offset >= 0 && offset <= rect.width && e.clientY >= rect.top && e.clientY <= rect.bottom
-    const dir = inside && offset < edge ? -1 : inside && offset > rect.width - edge ? 1 : 0
-    const interactive = e.target.closest('button,a,select,[contenteditable]')
-    const image = e.target.closest('.pf-plate__inspect-trigger')
-    if (!camera.panning && ((interactive && !image) || (!dir && e.pointerType !== 'touch'))) return
-    gesture.current = {
-      x: e.clientX, y: e.clientY, time: e.timeStamp, dir, distance: rect.width,
-      corner: e.clientY < rect.top + rect.height / 2 ? -1 : 1,
-      pan: camera.panning, image,
-    }
-    if ((dir && !image) || camera.panning) {
-      e.preventDefault()
-      if (!interactive) e.currentTarget.setPointerCapture(e.pointerId)
-    }
-  }
-
-  function move(e) {
-    const g = gesture.current
-    const points = pointers.current
-    if (!g || !points.has(e.pointerId)) return
-    points.set(e.pointerId, e.nativeEvent)
-    if (g.pinch) {
-      if (points.size < 2) return
-      const next = pinch(points)
-      camera.zoom(next.distance / g.pinch.distance, g.pinch, next.clientX - g.pinch.clientX, next.clientY - g.pinch.clientY)
-      g.pinch = next
-      return
-    }
-    const dx = e.clientX - g.x
-    const dy = e.clientY - g.y
-    if (!g.moved && Math.hypot(dx, dy) < 6) return
-    if (!g.moved && !g.pan) {
-      if (Math.abs(dx) <= Math.abs(dy) * 1.3 || window.getSelection()?.type === 'Range') {
-        gesture.current = null
-        return
-      }
-      g.dir ||= -Math.sign(dx)
-      turn.start(g.dir, true, g.corner)
-    }
-    if (!g.moved) e.currentTarget.setPointerCapture(e.pointerId)
-    suppress.current = g.moved = true
-    if (g.pan) {
-      camera.pan(dx, dy)
-      g.x = e.clientX
-      g.y = e.clientY
-    } else turn.drag(-g.dir * dx / g.distance)
-  }
-
-  function end(e) {
-    const points = pointers.current
-    if (!points.delete(e.pointerId)) return
-    const g = gesture.current
-    gesture.current = null
-    if (!g || g.pan || g.pinch) return
-    if (e.type === 'pointercancel') {
-      turn.release(false)
-      return
-    }
-    if (!g.moved) {
-      if (g.dir && !g.image) turn.start(g.dir)
-      return
-    }
-    const distance = (g.x - e.clientX) * g.dir
-    const commit = distance > g.distance * 0.32 || (distance > 54 && distance / (e.timeStamp - g.time) > 0.55)
-    if (instant && commit) turn.start(g.dir)
-    else turn.release(commit)
-  }
-  return {
-    onPointerDown: down, onPointerMove: move, onPointerUp: end, onPointerCancel: end,
-    onClickCapture(e) {
-      if (suppress.current && e.detail) {
-        e.preventDefault()
-        e.stopPropagation()
-      }
-    },
-    onDragStart(e) { if (gesture.current) e.preventDefault() },
+    viewport: [size.width, size.height, single].join('/'),
+    panning: limitX > 0.5 || limitY > 0.5, reset, pan, zoom, ratio: position.zoom, width,
   }
 }

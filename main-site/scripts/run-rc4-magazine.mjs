@@ -5,7 +5,7 @@ import sharp from 'sharp'
 
 const executablePath = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const url = process.env.PORTFOLIO_URL || 'http://localhost:3102'
-const dir = '../docs/portfolio-rc4/'
+const dir = (process.env.PORTFOLIO_QA_DIR || '../docs/portfolio-rc4') + '/'
 fs.mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch({ executablePath, headless: true })
 const report = { chromium: browser.version(), viewports: [], checks: [], errors: [], scans: [] }
@@ -261,7 +261,7 @@ async function interactions() {
   const immersiveBox = await box()
   await wait(2300)
   await shot('immersive')
-  await page.mouse.move(450, 480)
+  await page.mouse.move(450, 8)
   await wait(200)
   assert.deepEqual(immersiveBox, await box())
   await step(1)
@@ -301,6 +301,7 @@ async function interactions() {
 }
 
 async function scan() {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const locale of ['pt', 'en', 'fr']) {
     await open(page, '/' + locale + '/portfolio#cover')
     const issues = []
@@ -366,7 +367,11 @@ async function recordings() {
 
 try {
   const tasks = { interactions, matrix, scan, recordings }
-  for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(tasks)) await tasks[name]()
+  if (process.argv[2] === 'performance') {
+    await open(page)
+    await idle(1)
+    await performanceSample()
+  } else for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(tasks)) await tasks[name]()
   assert.deepEqual(report.errors, [])
 } finally {
   fs.writeFileSync(dir + (process.argv[2] || 'validation') + '.json', JSON.stringify(report, null, 2))

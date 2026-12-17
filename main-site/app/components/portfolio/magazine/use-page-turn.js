@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { paintVolume } from './book-volume'
 import { flushSync } from 'react-dom'
 import { PAGE } from '@/lib/portfolio/engine/magazine-layout'
 
@@ -29,6 +30,7 @@ function fold({ front, back, shade, cast, dir, corner }, t) {
 function paint(turn, progress) {
   turn.progress = progress
   if (!turn.ready) return
+  paintVolume(turn.stacks, turn.model, turn.fromLeaf + (turn.toLeaf - turn.fromLeaf) * progress)
   if (turn.mode === 'physical') fold(turn, progress)
   else {
     turn.outgoing.style.transform = `translate3d(${-100 * turn.dir * progress}%,0,0)`
@@ -36,7 +38,8 @@ function paint(turn, progress) {
   }
 }
 
-function clear(turn) {
+function clear(turn, commit = false) {
+  paintVolume(turn.stacks, turn.model, commit ? turn.toLeaf : turn.fromLeaf)
   cancelAnimationFrame(turn.raf)
   clearTimeout(turn.timeout)
   for (const el of [turn.front, turn.back, turn.incoming, turn.outgoing, turn.shade, turn.cast]) {
@@ -44,9 +47,15 @@ function clear(turn) {
   }
 }
 
-export function usePageTurn({ book, index, total, mode, onCommit, blocked, viewport }) {
+export function usePageTurn({ book, index, total, mode, onCommit, blocked, viewport, model, singlePage, reduced }) {
+  const leafAt = i => model.positions[singlePage ? i : i * 2]
+  const fromLeaf = leafAt(index)
+  useLayoutEffect(() => {
+    paintVolume(book.current.querySelectorAll('.mg-stack'), model, fromLeaf)
+  }, [book, fromLeaf, model])
+
   const active = useRef(null)
-  const slow = useRef(false)
+  const slowTurns = useRef(0)
   const [target, setTarget] = useState(null)
 
   function phase(turn, state) {
@@ -57,7 +66,7 @@ export function usePageTurn({ book, index, total, mode, onCommit, blocked, viewp
   function finish(turn, commit) {
     if (active.current !== turn) return
     phase(turn, commit ? 'committing' : 'cancelling')
-    clear(turn)
+    clear(turn, commit)
     active.current = null
     flushSync(() => {
       setTarget(null)
@@ -92,7 +101,8 @@ export function usePageTurn({ book, index, total, mode, onCommit, blocked, viewp
       paint(turn, from + distance * eased)
       if (t < 1) turn.raf = requestAnimationFrame(tick)
       else {
-        if (stalls >= 4 && turn.mode === 'physical') slow.current = true
+        // A cold image or compositor must not permanently change the reader's preference.
+        if (commit && turn.mode === 'physical') slowTurns.current = stalls >= 4 ? slowTurns.current + 1 : 0
         finish(turn, commit)
       }
     }
@@ -103,14 +113,19 @@ export function usePageTurn({ book, index, total, mode, onCommit, blocked, viewp
   function start(dir, drag = false, corner = 1) {
     const to = index + dir
     if (blocked || active.current || to < 0 || to >= total) return
+    const reason = reduced ? 'reduced-motion' : mode !== 'physical' ? 'preference'
+      : slowTurns.current >= 2 ? 'frame-stalls' : !CSS.supports('clip-path', 'polygon(0 0,100% 0,0 100%)') ? 'clip-path' : ''
+    if (reason === 'frame-stalls') slowTurns.current = 0
+    book.current.setAttribute('data-fallback', reason)
+    if (reason && process.env.NODE_ENV === 'development') console.debug('[magazine]', reason)
     if (mode === 'instant') {
       if (!drag) onCommit(to)
       return
     }
-    const physical = mode === 'physical' && !slow.current && CSS.supports('clip-path', 'polygon(0 0,100% 0,0 100%)')
     const turn = {
       to, dir, corner, progress: 0, ready: false, intent: drag ? 'drag' : 'commit',
-      mode: physical ? 'physical' : 'slide',
+      mode: reason ? 'slide' : 'physical',
+      stacks: book.current.querySelectorAll('.mg-stack'), model, fromLeaf, toLeaf: leafAt(to),
     }
     active.current = turn
     phase(turn, 'preparing')
@@ -135,7 +150,7 @@ export function usePageTurn({ book, index, total, mode, onCommit, blocked, viewp
       document.removeEventListener('visibilitychange', abort)
       abort()
     }
-  }, [book, index, mode, blocked, viewport])
+  }, [book, index, mode, blocked, viewport, model])
 
   useLayoutEffect(() => {
     const turn = active.current
@@ -157,7 +172,7 @@ export function usePageTurn({ book, index, total, mode, onCommit, blocked, viewp
       else settle(turn, true)
     }
     // Never hold input indefinitely on a slow network. The plate owns its error fallback.
-    turn.timeout = setTimeout(() => finish(turn, turn.intent === 'commit'), 850)
+    turn.timeout = setTimeout(reveal, 850)
     Promise.allSettled(Array.from(turn.incoming.querySelectorAll('img'), img => img.decode())).then(reveal)
   }, [target]) // eslint-disable-line react-hooks/exhaustive-deps
 

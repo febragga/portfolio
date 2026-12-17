@@ -1,0 +1,17 @@
+{
+  "engine": "chromium",
+  "version": "159.0.8154.107",
+  "checks": [
+    "portrait zoom",
+    "portrait 140% → 86",
+    "landscape zoom",
+    "en right page",
+    "fr right page",
+    "pt right page",
+    "thumbnail, project and chapter",
+    "width immersive 140% → 3",
+    "preserve width",
+    "zoom during turn"
+  ],
+  "errors": []
+}

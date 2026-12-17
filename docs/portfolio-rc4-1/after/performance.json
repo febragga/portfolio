@@ -1,0 +1,54 @@
+{
+  "chromium": "159.0.8154.107",
+  "viewports": [],
+  "checks": [
+    "forward and reverse physical turns"
+  ],
+  "errors": [],
+  "scans": [],
+  "performance": {
+    "runs": [
+      {
+        "turn": 1,
+        "intervals": 47,
+        "maxMs": 51.70000000298023,
+        "over33ms": 1
+      },
+      {
+        "turn": 2,
+        "intervals": 57,
+        "maxMs": 8.900000005960464,
+        "over33ms": 0
+      },
+      {
+        "turn": 3,
+        "intervals": 57,
+        "maxMs": 8.600000008940697,
+        "over33ms": 0
+      },
+      {
+        "turn": 4,
+        "intervals": 57,
+        "maxMs": 8.900000005960464,
+        "over33ms": 0
+      },
+      {
+        "turn": 5,
+        "intervals": 58,
+        "maxMs": 8.799999997019768,
+        "over33ms": 0
+      },
+      {
+        "turn": 6,
+        "intervals": 57,
+        "maxMs": 8.699999988079071,
+        "over33ms": 0
+      }
+    ],
+    "intervals": 333,
+    "medianMs": 8.300000011920929,
+    "p95Ms": 8.700000002980232,
+    "maxMs": 51.70000000298023,
+    "over33ms": 1
+  }
+}

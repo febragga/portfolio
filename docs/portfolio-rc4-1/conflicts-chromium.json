@@ -1,0 +1,14 @@
+{
+  "engine": "chromium",
+  "version": "159.0.8154.107",
+  "checks": [
+    "second finger cancels curl and zooms",
+    "image tap and lightbox isolation",
+    "system cancellation restores volume",
+    "four immediate taps after pan",
+    "reveal during turn",
+    "one instant advance per tap",
+    "recording decodes and seeks"
+  ],
+  "errors": []
+}

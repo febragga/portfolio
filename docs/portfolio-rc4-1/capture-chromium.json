@@ -1,0 +1,51 @@
+{
+  "engine": "chromium",
+  "version": "159.0.8154.107",
+  "checks": [
+    "distribution",
+    "record 100% → 3",
+    "record 101% → 5",
+    "record 140% → 3",
+    "swipe 90% → 5",
+    "synchronized transfer",
+    "cancel restores stacks",
+    "central pan",
+    "clipped edge 200% → 9",
+    "pinch without turn",
+    "immersive swipe 100% → 11",
+    "swipe stays quiet",
+    "pinch and pan stay quiet",
+    "immersive next 140% → 13",
+    "next stays quiet",
+    "immersive keyboard 140% → 11",
+    "keyboard stays quiet",
+    "overlay geometry",
+    "open menu prevents hiding",
+    "escape exit"
+  ],
+  "errors": [],
+  "stacks": {
+    "first": [
+      -1.2599999904632568,
+      13.52400016784668
+    ],
+    "middle": [
+      -7.308000087738037,
+      7.47599983215332
+    ],
+    "end": [
+      -13.52400016784668,
+      1.2599999904632568
+    ]
+  },
+  "transfer": {
+    "before": [
+      -1.7640000581741333,
+      13.020000457763672
+    ],
+    "halfway": [
+      -1.8395999670028687,
+      12.9443998336792
+    ]
+  }
+}

@@ -198,10 +198,10 @@ try {
 
   // Keyboard right arrow -> Index spread -> Chapter 2026
   await page.keyboard.press('ArrowRight')
-  await page.waitForTimeout(250)
+  await page.waitForSelector('.mg-book[data-phase="idle"] [data-current] [data-page="3"]')
   const spreadAfterRight = await page.locator('.pf-mag-folio__folio-code').textContent()
   await page.keyboard.press('ArrowLeft')
-  await page.waitForTimeout(250)
+  await page.waitForSelector('.mg-book[data-phase="idle"] [data-current] [data-page="1"]')
   const spreadAfterLeft = await page.locator('.pf-mag-folio__folio-code').textContent()
 
   // Navigate directly to Edifício Solaris via bare slug deep link

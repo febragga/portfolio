@@ -202,6 +202,48 @@ body:has(.pf-mag-shell) .site-footer { display: none; }
   top: 50%;
   left: 50%;
   isolation: isolate;
+}
+.mg-volume, .mg-surface { position: absolute; inset: 0; }
+.mg-volume {
+  pointer-events: none;
+  --edge: color-mix(in srgb, var(--color-surface), var(--color-ink) 12%);
+  --rule: color-mix(in srgb, var(--color-ink) 21%, transparent);
+  --cover: color-mix(in srgb, var(--color-surface), var(--color-ink) 39%);
+  --curve: 7px;
+  --contact: light-dark(#171a1d23, #0007);
+  --ambient: light-dark(#171a1d13, #0004);
+  opacity: .96;
+  box-shadow: 0 12px 26px var(--ambient);
+}
+.mg-stack {
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: var(--edge);
+  outline: var(--board) solid var(--cover);
+  box-shadow: 0 4px 7px var(--contact);
+  border-bottom-right-radius: var(--curve);
+}
+.mg-stack--right { inset: 0 0 0 50%; border-radius: 0 0 0 var(--curve); }
+.mg-stack::before, .mg-stack::after {
+  content: "";
+  position: absolute;
+  background: repeating-linear-gradient(var(--axis), var(--rule) 0 1px, transparent 1px 3px);
+}
+.mg-stack::before { inset: 0 auto 0 0; width: 18px; --axis: 90deg; }
+.mg-stack--right::before { left: auto; right: 0; --axis: -90deg; }
+.mg-stack::after { inset: auto 0 0; height: 12px; --axis: 0deg; }
+.mg-volume::before {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 20px;
+  border-radius: 0 0 var(--curve) var(--curve);
+  background: linear-gradient(90deg, var(--edge), var(--cover), var(--edge));
+  box-shadow: 0 4px 6px var(--contact);
+}
+.mg-surface {
   outline: 1px solid var(--color-line);
   box-shadow: 0 4px 14px light-dark(#2426270c, #0002);
 }
@@ -209,7 +251,17 @@ body:has(.pf-mag-shell) .site-footer { display: none; }
 .mg-sheet[data-incoming] { visibility: hidden; }
 .mg-leaf { position: relative; flex: 1; min-width: 0; z-index: 2; }
 [data-incoming] .mg-leaf { z-index: 1; }
-.mg-book[data-motion] { user-select: none; overflow: clip; }
+.mg-book[data-motion] .mg-surface { user-select: none; overflow: clip; }
+
+/* The verso rolls past the binding outside the single-page window. */
+.mg-reverse {
+  position: absolute; inset: 0 100% 0 -100%; z-index: 5;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+[data-direction="-1"] .mg-reverse { inset-inline: 100% -100%; }
+.pf-mag-shell--single [data-direction="1"] .mg-cast { left: 0; }
+.pf-mag-shell--single [data-direction="-1"] .mg-cast { right: 0; }
 
 .mg-book .mg-leaf[data-back] { z-index: 5; }
 .mg-book .mg-leaf[data-back]::after {
@@ -338,8 +390,37 @@ body:has(.pf-mag-shell) .site-footer { display: none; }
 .pf-publication--immersive :is(.mg-title,.mg-step span,.mg-actions button:not(.mg-step),.mg-location form) { display: none; }
 .pf-publication--immersive .mg-navigation { padding-block: 2px; border: 0; }
 .pf-publication--immersive .pf-mag-bar__scrubber { height: 10px; }
-.pf-mag-shell[data-quiet] .pf-toolbar:not(:has(:focus-visible)):not(:has([data-popup-open])),
-.pf-mag-shell[data-quiet] .mg-step:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.pf-publication--immersive .pf-mag-shell .pf-toolbar {
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.pf-mag-shell[data-quiet] .pf-toolbar {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+.mg-reveal {
+  display: none;
+  position: absolute;
+  z-index: 11;
+  top: env(safe-area-inset-top);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 42px;
+  background: transparent;
+  border: none;
+}
+.mg-reveal::before {
+  content: "";
+  position: absolute;
+  inset: 7px 20px auto;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--color-ink-dim);
+  box-shadow: 0 0 0 1px var(--color-surface);
+}
+.pf-mag-shell[data-quiet] .mg-reveal { display: block; }
+.pf-mag-shell[data-quiet] .mg-step:not(:focus-visible) { opacity: .45; }
 @media (hover: hover) and (pointer: fine) {
   .pf-mag-shell :is(.mg-navigation,.mg-page) button:not(:disabled):hover { color: var(--color-accent); background-color: var(--color-accent-wash); }
   .pf-mag-shell .mg-page .pf-plate__inspect-trigger:not(:disabled):hover { background: transparent; }
@@ -374,5 +455,6 @@ body:has(.pf-mag-shell) .site-footer { display: none; }
   .mg-location { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .pf-mag-shell[data-quiet] .pf-toolbar { transform: none; }
   .pf-publication--immersive .pf-mag-shell .pf-toolbar, .pf-publication--immersive .mg-navigation { transition: none; }
 }

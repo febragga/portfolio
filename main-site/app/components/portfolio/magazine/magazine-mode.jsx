@@ -1,16 +1,41 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale } from '@/components/locale-provider'
 import ArchSelect from '@/components/arch-select'
 import EditorialToolbar from '@/components/portfolio/navigation/editorial-toolbar'
 import MagazinePage from './magazine-page'
-import { useCamera, useGestures } from './use-camera'
+import { useCamera } from './use-camera'
+import { useGestures } from './use-gestures'
+import { useImmersiveControls } from './use-immersive-controls'
+import { binding, paper } from './book-volume'
 import { usePageTurn } from './use-page-turn'
 import { PAGE } from '@/lib/portfolio/engine/magazine-layout'
 
 function Tool({ label, children, ...props }) {
   return <button type="button" aria-label={label} title={label} {...props}>{children}</button>
+}
+
+// A touch immediately after a pan can produce pointerup without a click.
+// Consume a matching compatibility click, preserving mouse and keyboard activation.
+function StepButton({ dir, label, disabled, start }) {
+  const touch = useRef(null)
+  return <Tool className="mg-step" label={label} disabled={disabled}
+    onPointerDown={e => {
+      touch.current = e.pointerType === 'touch' && e.isPrimary
+        ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null
+    }}
+    onPointerCancel={() => { touch.current = null }}
+    onPointerUp={e => {
+      const point = touch.current
+      if (point?.id !== e.pointerId) return
+      point.released = true
+      if (!disabled && Math.hypot(e.clientX - point.x, e.clientY - point.y) < 12) start(dir)
+    }}
+    onClick={e => {
+      if (!e.detail || !touch.current?.released) start(dir)
+      touch.current = null
+    }}>{dir < 0 && '←'}<span>{label}</span>{dir > 0 && '→'}</Tool>
 }
 
 function ZoomIcon({ kind }) {
@@ -135,36 +160,19 @@ export default function MagazineMode({
   const total = singlePage ? pages.length : spreads.length
   const blocked = lightboxOpen || anyDrawerOpen
   const { motion, widthFit, reduced, fullscreen, save } = useReaderPreferences()
-  const fitWidth = widthFit && !immersive
-  const camera = useCamera(stage, singlePage, immersive, fitWidth, index)
-  const selectedMode = reduced ? 'instant' : singlePage && motion === 'physical' ? 'slide' : motion
-  const mode = camera.panning ? 'instant' : selectedMode
+  const camera = useCamera(stage, singlePage, widthFit)
+  const model = useMemo(() => binding(pages), [pages])
+  const mode = reduced ? 'instant' : motion
   const commit = i => onChangePage(singlePage ? i : spreads[i].pageLeft - 1)
-  const turn = usePageTurn({ book, index, total, mode, onCommit: commit, blocked, viewport: camera.viewport })
-  const gestures = useGestures(book, camera, turn, mode === 'instant')
+  const turn = usePageTurn({
+    book, index, total, mode, onCommit: commit, blocked, viewport: camera.viewport,
+    model, singlePage, reduced,
+  })
+  const gestures = useGestures(book, camera, turn, mode === 'instant', blocked)
   const { target } = turn
   useAdjacentImages(spreads, spreadIndex)
 
-  useEffect(() => {
-    if (!immersive) return
-    const node = shell.current
-    let timer
-    const reveal = () => {
-      clearTimeout(timer)
-      delete node.dataset.quiet
-      timer = setTimeout(() => {
-        if (!node.querySelector('[data-popup-open]')) node.dataset.quiet = 'true'
-      }, 2100)
-    }
-    reveal()
-    const events = ['pointermove', 'pointerdown', 'keydown', 'focusin']
-    events.forEach(name => window.addEventListener(name, reveal))
-    return () => {
-      clearTimeout(timer)
-      delete node.dataset.quiet
-      events.forEach(name => window.removeEventListener(name, reveal))
-    }
-  }, [immersive])
+  useImmersiveControls(shell, immersive)
 
   useEffect(() => {
     if (blocked) return
@@ -177,9 +185,10 @@ export default function MagazineMode({
       else if (event.key === '+' || event.key === '=') camera.zoom(1.25)
       else if (event.key === '-') camera.zoom(0.8)
       else if (event.key === '0') camera.reset()
-      else if (delta || event.key === 'Home' || event.key === 'End') {
+      else if (delta) turn.start(delta)
+      else if (event.key === 'Home' || event.key === 'End') {
         turn.cancel()
-        const to = delta ? index + delta : event.key === 'Home' ? 0 : total - 1
+        const to = event.key === 'Home' ? 0 : total - 1
         if (to >= 0 && to < total) commit(to)
       } else return
       event.preventDefault()
@@ -198,8 +207,7 @@ export default function MagazineMode({
   }
   function stepButton(dir) {
     const label = dir > 0 ? sp.nextSpread : sp.prevSpread
-    return <Tool className="mg-step" label={label} disabled={index + dir < 0 || index + dir >= total}
-      onClick={() => turn.start(dir)}>{dir < 0 && '←'}<span>{label}</span>{dir > 0 && '→'}</Tool>
+    return <StepButton dir={dir} label={label} disabled={index + dir < 0 || index + dir >= total} start={turn.start} />
   }
 
   function sheet(i, incoming) {
@@ -209,7 +217,7 @@ export default function MagazineMode({
     return <div className="mg-sheet" key={items[0].id} data-current={!incoming || undefined}
       data-incoming={incoming || undefined} inert={incoming || Boolean(target)}>
       {items.map(page => {
-        const movingSide = physical && (page.side === 'right') === (target.dir > 0)
+        const movingSide = physical && (singlePage || (page.side === 'right') === (target.dir > 0))
         const back = physical && incoming && !movingSide
         return <div key={page.id} className="mg-leaf" data-front={(!incoming && movingSide) || undefined}
           data-back={back || undefined}>
@@ -220,14 +228,12 @@ export default function MagazineMode({
       })}
     </div>
   }
-  const fitOptions = immersive
-    ? [{ value: 'fit', label: singlePage ? m.page : m.spread }]
-    : [
-        { value: 'fit', label: singlePage ? m.page : m.spread },
-        { value: 'width', label: m.width },
-      ]
+  const fitOptions = [
+    { value: 'fit', label: singlePage ? m.page : m.spread },
+    { value: 'width', label: m.width },
+  ]
   const motionOptions = [
-    ...(!singlePage ? [{ value: 'physical', label: m.physical }] : []),
+    { value: 'physical', label: m.physical },
     { value: 'slide', label: m.slide },
     { value: 'instant', label: m.instant },
   ]
@@ -236,6 +242,7 @@ export default function MagazineMode({
     : m.pair + ' ' + String(index + 1).padStart(2, '0')
   return <section className={'pf-mag-shell pf-mag-shell--' + (singlePage ? 'single' : 'spread')}
     ref={shell} aria-label={singlePage ? sp.singleViewerAria : sp.viewerAria}>
+    {immersive && <Tool className="mg-reveal" label={tb.ariaLabel} />}
     <EditorialToolbar {...toolbar}>
       <div className="mg-tools">
         <div className="mg-zoom" role="group" aria-label={p.lightbox.zoomControlsAria}>
@@ -251,7 +258,7 @@ export default function MagazineMode({
         </div>
 
         <ArchSelect
-          value={fitWidth ? 'width' : 'fit'}
+          value={widthFit ? 'width' : 'fit'}
           onValueChange={next => {
             if (!next) return
             save(motion, next === 'width')
@@ -260,7 +267,6 @@ export default function MagazineMode({
           options={fitOptions}
           label={singlePage ? m.page : m.spread}
           title={singlePage ? m.page : m.spread}
-          disabled={immersive}
           className="mg-select"
           popupClassName="mg-select__popup"
           sideOffset={4}
@@ -268,7 +274,7 @@ export default function MagazineMode({
         />
 
         <ArchSelect
-          value={selectedMode}
+          value={mode}
           onValueChange={next => {
             if (!next) return
             save(next, widthFit)
@@ -302,9 +308,18 @@ export default function MagazineMode({
       <div className="mg-book" ref={book} data-phase="idle" data-motion={target?.mode} data-direction={target?.dir}
         style={{ width: camera.width, height: PAGE.height, transform: camera.transform,
           '--outer': PAGE.outer + 'px', '--inner': PAGE.inner + 'px', '--top': PAGE.top + 'px', '--bottom': PAGE.bottom + 'px' }}>
-        {sheet(index, false)}
-        {target && target.to < total && sheet(target.to, true)}
-        {target?.mode === 'physical' && <div className="mg-cast" />}
+        <div className="mg-volume" aria-hidden="true" style={{ '--board': paper.cover + 'px' }}>
+          <div className="mg-stack mg-stack--left" />
+          <div className="mg-stack mg-stack--right" />
+        </div>
+        <div className="mg-surface">
+          {sheet(index, false)}
+          {target && target.to < total && sheet(target.to, true)}
+          {target?.mode === 'physical' && <>
+            {singlePage && <div className="mg-reverse" data-back="" aria-hidden="true"><div className="mg-shade" /></div>}
+            <div className="mg-cast" />
+          </>}
+        </div>
       </div>
     </div>
     {debugMode && <aside className="pf-diagnostics">{current.spreadFamily} · {JSON.stringify(current.diagnostics)}</aside>}
